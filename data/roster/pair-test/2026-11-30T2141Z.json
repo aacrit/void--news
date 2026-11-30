@@ -1,0 +1,101 @@
+{
+ "collected_at": "2026-11-30T21:41:18Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16333799/celebrities-red-carpet-2026-Fashion-Awards.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Maya Jama and Michelle Keegan turn heads in racy cut-out gowns while Pamela Anderson brings Hollywood glamour to London at Fashion Awards",
+      "published": "Mon, 30 Nov 2026 21:39:56 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/gallery/fashion-awards-2026-boldest-red-37930693",
+      "title": "Fashion Awards 2026 boldest red carpet looks - and a very unexpected guest",
+      "published": "Mon, 30 Nov 2026 21:09:41 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16334041/Go-Wests-Richard-Drummie-dead-67-Guitarists-bandmate-Peter-Cox-pays-tribute-friend-sparring-partner-confirms-news.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Go West's Richard Drummie dead at 67: Guitarist's bandmate Peter Cox pays tribute to his 'friend and sparring partner' as he confirms news",
+      "published": "Mon, 30 Nov 2026 20:55:56 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/richard-drummie-dead-go-west-37930864",
+      "title": "Richard Drummie dead: Go West guitarist dies as bandmate pays touching tribute to 'sparring partner'",
+      "published": "Mon, 30 Nov 2026 20:40:15 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 175,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/defense-news/article-916651",
+      "title": "Netanyahu warns Trump's delay in launching Iran strikes shows US won't resume war against regime",
+      "published": "Mon, 30 Nov 2026 20:39:51 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-11-30/ty-article/.premium/report-trump-says-israel-must-form-a-new-govt-before-renewing-iran-offensive/000001a2-2c12-d4e3-a3a6-ff3b58dd0000",
+      "title": "Trump says Israel cannot strike Iran until its new government takes office",
+      "published": "Mon, 30 Nov 2026 12:57:28 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/11/islamic-school-in-new-jersey-reports-no-foreign-ties-in-irs-filings-despite-proven-links-to-turkey/",
+      "title": "Islamic school in New Jersey reports no foreign ties in IRS filings despite proven links to Turkey",
+      "published": "Tue, 17 Nov 2026 23:01:12 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 319,
+    "left": 10
+   }
+  }
+ }
+}
