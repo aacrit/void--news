@@ -1,67 +1,41 @@
 {
-  "builtAt": "2026-11-29T14:30:39.082875Z",
+  "builtAt": "2026-12-01T17:45:50.565225Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "007d643e-598b-4fac-9c75-6a4b734f500f",
-      "title": "Israeli Strike Kills Two Doctors Without Borders Staff in Gaza",
+      "id": "f5b0a0f4-9ead-4d42-bf9e-892366ebd875",
+      "title": "Israeli Strikes Kill Four in Gaza Despite Peacekeeper Deployment Plan",
       "sentences": [
         {
-          "text": "An Israeli strike killed two staff members working as watchmen at a clinic in Gaza City on November 27, drawing condemnation from United Nations Secretary-General Antonio Guterres and World Health Organization chief Tedros Adhanom Ghebreyesus.",
+          "text": "Hamas has agreed to store weapons under an US-backed Palestinian committee but insists that Israel must first implement outstanding commitments from the 2025 ceasefire, accusing Israel of expanding beyond armistice lines and continuing strikes that have killed over 1,700 people since the ceasefire and 74,795 since October 2023.",
           "rule": "E-13",
-          "message": "summary puts 27 beside \"gaza city\", but no source sentence carrying 27 names it and one names another \"gaza ...\": \"An Israeli strike killed two staff members working as watchmen at a clinic in Gaza City on\""
+          "message": "summary states 1700, which appears in none of the source articles: source it or cut it"
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "e5b2edb1-4dab-4165-9a3e-41152beac0cf",
-      "title": "Russian Air Attacks Kill Three Across Ukraine While Moscow Intercepts Drones",
+      "id": "6a8466f6-b936-420d-9c6b-00d03c8b698d",
+      "title": "British Ambassador Residence in Kyiv Damaged by Shrapnel From Russian Attack",
       "sentences": [
         {
-          "text": "Russian aerial bombardments killed at least three people and injured more than 20 across Ukraine overnight, while the Russian Defense Ministry stated that its air defenses intercepted 1,017 Ukrainian drones across 19 regions and annexed Crimea.",
+          "text": "Shrapnel from a Russian drone and missile strike hit the official residence of the British ambassador in central Kyiv at approximately 6:00 a.m. local time.",
           "rule": "E-13",
-          "message": "summary puts 20 beside \"russian defense ministry\", but no source sentence carrying 20 names it and one names another \"russian ...\": \"Russian aerial bombardments killed at least three people and injured more than 20 across U\""
+          "message": "summary states 0, which appears in none of the source articles: source it or cut it"
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "4c5db0f9-cc31-4e3c-8ed2-59acd382aae8",
-      "title": "Quebec Premier Criticizes Manitoba Counterpart Over Secularism Law Remarks",
+      "id": "2e8eb669-93b8-4de6-a973-554b8b5d9311",
+      "title": "Lok Sabha Passes Constitution Amendment Bill Implementing Women Reservation for 2029",
       "sentences": [
         {
-          "text": "Separate survey data from the Canadian Medical Association released concurrently shows that physician burnout in Quebec reached 80 percent in 2026, up from 48 percent in 2025, with respondents pointing to lingering tensions from previous health legislation.",
+          "text": "The proposal increases the maximum strength of the Lok Sabha from 543 to 850, allocating up to 815 seats to states and 35 to union territories, while raising the ceiling for state assemblies from 500 to 650.",
           "rule": "E-13",
-          "message": "summary puts 48 beside \"canadian medical association\", but no source sentence carrying 48 names it and one names another \"canadian ...\": \"Separate survey data from the Canadian Medical Association released concurrently shows tha\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "f46ebead-629d-4dab-b44d-a6858dbb111b",
-      "title": "EPA Reports No Lead Contamination in Iowa Water After Detonation",
-      "sentences": [
-        {
-          "text": "Initial laboratory tests released by the U.S. Environmental Protection Agency on November 28, 2026, showed no elevated lead contamination in southeastern Iowa drinking water and lakes following the Army's controlled detonation of 5 tons of lead azide.",
-          "rule": "E-13",
-          "message": "summary puts 28 beside \"us environmental protection agency\", but no source sentence carrying 28 names it and one names another \"us ...\": \"Initial laboratory tests released by the U.S. Environmental Protection Agency on November \""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "a98cd2b9-c016-43f1-be83-5f0bc8855454",
-      "title": "Argentine Legislature Votes to Ban Central Bank From Printing Money for Spending",
-      "sentences": [
-        {
-          "text": "Argentina's Chamber of Deputies voted 141 to 0 with 99 abstentions to pass a new central bank charter banning the institution from printing money to fund government spending.",
-          "rule": "E-13",
-          "message": "summary puts 141 beside \"argentina chamber of deputies\", but no source sentence carrying 141 names it and one names another \"argentina ...\": \"Argentina's Chamber of Deputies voted 141 to 0 with 99 abstentions to pass a new central b\""
+          "message": "summary puts 500 beside \"lok sabha\", but no source sentence carrying 500 names it and one names another \"lok ...\": \"The proposal increases the maximum strength of the Lok Sabha from 543 to 850, allocating u\""
         }
       ],
       "points": [],
