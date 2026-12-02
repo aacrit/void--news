@@ -1,0 +1,86 @@
+{
+ "brief": {
+  "cut_sentences": 5,
+  "cuts_by_reason": {
+   "date": 1,
+   "name": 2,
+   "number": 2
+  },
+  "edition": "world",
+  "grounding_ran": {
+   "opinion": true,
+   "script": true,
+   "tldr": true
+  }
+ },
+ "onair": {
+  "cut_sentences": 4,
+  "cuts_by_reason": {
+   "name": 1,
+   "number": 3
+  },
+  "grounding_ran": true
+ },
+ "stage2": {
+  "candidates": 45,
+  "critique_read": 44,
+  "critique_unread": 0,
+  "cut_sentences": 11,
+  "cuts_by_reason": {
+   "number": 9,
+   "other story": 2
+  },
+  "dropped": 0,
+  "fresh_ids": [
+   "14a74b54-709b-4d78-8795-3499939c6ac1",
+   "150f8a93-839d-4899-9fca-ad84d722e641",
+   "1baf52e0-eb13-4e1a-9bb6-70747259cad0",
+   "1e2edcf9-1049-46f6-bcd2-065abaff9939",
+   "1e6eb1a3-25b2-480a-bb49-aa5d0860d32f",
+   "29d94cb9-ec47-4e7e-927b-086854724058",
+   "2a448b51-6e41-4ea4-b823-8c80091836a9",
+   "2f418450-7e4d-4887-8a7d-a45cfa0df020",
+   "30bccddb-1d9f-4e3c-90a9-e32be99720fb",
+   "32f61823-a59d-44ae-a704-299801017862",
+   "33eda105-b4fc-4bb9-b045-0e50262b65d4",
+   "421b857f-c818-4679-a214-aa8c9a631fb0",
+   "4ca0af7f-f482-4700-a32d-cc4a410c15a0",
+   "4d1afe97-a994-467e-8e24-e4bb3c12ed7a",
+   "507555ca-5eff-4607-8ba9-73718fbc0da9",
+   "6678258e-163d-4024-9bcb-89dde1e2fbf3",
+   "6d65c396-198c-4ef1-96da-9ccbe76d2557",
+   "701f848f-766b-4925-b84c-37a3a7680dd2",
+   "7946f1ce-d6ec-4755-b260-60d072c7c7dd",
+   "7e096a89-e823-4f10-bab6-ddb82a444d5d",
+   "84b3a781-3259-4f1c-bad2-7eb29030ba2a",
+   "8764cba7-5a67-4820-b572-fbab012bb7b9",
+   "8c0940ae-1793-4207-be3a-4f76478d13bc",
+   "9092288f-69a0-4d2b-9ecd-048553b8250e",
+   "9953282d-0cf1-4723-bb0e-1420c93a0a98",
+   "a290293b-bb7c-463e-a269-09baa97ab160",
+   "a7b93cf6-2fbb-4d77-934a-eaed6e05cce0",
+   "b5df4cd0-1135-4735-ac97-92fb0801d259",
+   "b5f5e672-fb48-4ed3-a588-8f5b510535d1",
+   "bc067d68-63cf-4e08-9dcf-ff4f5bf6b207",
+   "c28b12f9-be8f-41aa-b684-1a6d4c88a1fb",
+   "c664e22e-c717-4f7c-bfe8-e15902d2bf12",
+   "c9b6e42d-7289-4780-8846-9afbf9e1b25d",
+   "d5bf238d-472d-41f4-94ad-c03134ffbc28",
+   "e4c2c415-bcc3-48c7-bb2d-e38e5007950f",
+   "e8f3505d-1ba1-455c-8574-d3645289ab52",
+   "ec37bc6e-f365-4b90-a993-11c5a0c2bb34",
+   "ed24f436-ca58-4a4f-a8d3-71167757c847",
+   "f0316326-48a8-47b0-878a-63b6958d8957",
+   "f1ef788c-0ca9-4b98-babe-862426ec7432",
+   "f3648e89-be68-4c44-b92e-0953a297b999",
+   "f9a2f6bc-1103-4f9e-9307-c05ee1f88a71",
+   "fae59b07-3d58-457e-93be-c479b316d8f2",
+   "fc0419d7-660a-444f-9446-b766f00b2d4d",
+   "fc42fbd4-3c35-49e9-a2b8-ec2684a16f76"
+  ],
+  "kept_failing": 0,
+  "regenerated": 4,
+  "reviewed": true
+ },
+ "startedAt": "2026-12-02T08:49:29Z"
+}

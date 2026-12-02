@@ -1,0 +1,152 @@
+{
+ "collected_at": "2026-12-02T06:11:30Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 32,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16337009/Girl-18-dies-weeks-crash-West-Yorkshire-Man-arrested.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Girl, 18, dies weeks after crash in West Yorkshire: Man is arrested",
+      "published": "Tue, 01 Dec 2026 20:54:58 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/amelia-khan-calderdale-crash-police-37935095",
+      "title": "'Beautiful' teen dies weeks after West Yorkshire crash as man, 18, is arrested",
+      "published": "Tue, 1 Dec 2026 21:10:17 +0000"
+     }
+    },
+    {
+     "score": 26,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16336441/timothee-chalamet-kylie-jenner-thanksgiving.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Timothee Chalamet hints at tension with his family as he lifts lid on Thanksgiving with Kylie Jenner: 'You can't make everyone happy'",
+      "published": "Wed, 02 Dec 2026 01:44:12 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/us-celebrity-news/timothee-chalamet-thanksgiving-kylie-jenner-37935115",
+      "title": "Timothée Chalamet 'bailed' on sister to spend time with Kylie Jenner's family",
+      "published": "Tue, 1 Dec 2026 22:59:19 +0000"
+     }
+    },
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16336903/Emma-Corrin-wears-daring-sheer-dress-join-onscreen-love-Jack-Lowden-Olivia-Colman-red-carpet-Netflixs-TV-adaptation-Pride-Prejudice.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Emma Corrin wears daring sheer dress to join onscreen love interest Jack Lowden and Olivia Colman on the red carpet of Netflix's TV adaptation of Pride And Prejudice",
+      "published": "Tue, 01 Dec 2026 23:06:55 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/gallery/pride-and-prejudice-premiere-london-37934830",
+      "title": "Jack Lowden leads arrivals at Pride and Prejudice premiere after missing out on James Bond role",
+      "published": "Tue, 1 Dec 2026 22:27:42 +0000"
+     }
+    },
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16336709/Piers-Morgan-leads-tributes-time-great-movie-star-Sir-Michael-Caine-following-death-aged-93.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Succession star Brian Cox leads celebrity tributes to Sir Michael Caine following his death aged 93",
+      "published": "Tue, 01 Dec 2026 22:55:16 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/sir-michael-caine-dead-updates-37934406",
+      "title": "Sir Michael Caine dies aged 93 as tributes flood in for Oscar winning legend",
+      "published": "Tue, 1 Dec 2026 23:12:13 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16336583/Jealous-man-stabbed-love-rival-ice-cream-seller-death-hunting-knife-outside-van-showing-girlfriend.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "'Jealous' man stabbed love rival ice cream seller to death with hunting knife outside van 'for showing an interest in his girlfriend'",
+      "published": "Tue, 01 Dec 2026 20:28:50 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/ice-cream-zaher-zaarour-murder-37935146",
+      "title": "Ice cream vendor 'stabbed to death after showing interest in jealous man's girlfriend'",
+      "published": "Tue, 1 Dec 2026 21:44:03 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 131,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 25,
+     "right": {
+      "url": "https://www.jpost.com/american-politics/article-916778",
+      "title": "What does Chuck Schumer's Senate victory over Chris Van Hollen mean for Israel? - analysis",
+      "published": "Tue, 01 Dec 2026 19:42:20 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-01/ty-article/.premium/schumer-defeats-israel-critic-van-hollen-to-remain-u-s-senate-democratic-leader/000001a2-321d-d839-a9bf-363d973e0000",
+      "title": "Chuck Schumer defeats Israel critic Chris Van Hollen to remain U.S. Senate Democratic leader",
+      "published": "Tue, 01 Dec 2026 18:00:30 +0200"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/influencers-26/50jews-26/article-908123",
+      "title": "No. 2: Benjamin Netanyahu: Shaping Israel’s politics and global image for a generation",
+      "published": "Thu, 10 Sep 2026 18:30:37 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-11-30/ty-article/.premium/report-trump-says-israel-must-form-a-new-govt-before-renewing-iran-offensive/000001a2-2c12-d4e3-a3a6-ff3b58dd0000",
+      "title": "Trump says Israel cannot strike Iran until its new government takes office",
+      "published": "Mon, 30 Nov 2026 12:57:28 +0200"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.jpost.com/international/article-916801",
+      "title": "Warren Buffett, the ‘Oracle of Omaha’ who bet big on Israel’s Iscar, dies at 96",
+      "published": "Wed, 02 Dec 2026 01:24:32 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-02/ty-article/.premium/warren-buffett-who-invested-billions-in-israel-and-inspired-jewish-giving-dies/000001a2-33ec-d763-a5aa-7bfcae570000",
+      "title": "Warren Buffett, who invested billions in Israel and inspired a Jewish giving movement, dies at 96",
+      "published": "Wed, 02 Dec 2026 05:04:25 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 311,
+    "left": 10
+   }
+  }
+ }
+}

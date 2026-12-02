@@ -1,0 +1,186 @@
+{
+ "builtAt": "2026-12-02T09:01:18.196691Z",
+ "briefCreatedAt": "2026-12-02T09:01:00.530294+00:00",
+ "products": {
+  "card_headline": {
+   "sentences": 30,
+   "anchored": 5,
+   "checked": 4,
+   "byAnchor": {
+    "number": 5
+   },
+   "anchorTypes": [
+    "number",
+    "quote"
+   ],
+   "coverage": 13.3
+  },
+  "card_summary": {
+   "sentences": 176,
+   "anchored": 45,
+   "checked": 28,
+   "byAnchor": {
+    "number": 45
+   },
+   "anchorTypes": [
+    "number",
+    "quote"
+   ],
+   "coverage": 15.9
+  },
+  "points": {
+   "sentences": 171,
+   "anchored": 33,
+   "checked": 23,
+   "anchorTypes": [
+    "number",
+    "quote"
+   ],
+   "byAnchor": {
+    "number": 33
+   },
+   "coverage": 13.5,
+   "machinePointsExcluded": 3
+  },
+  "tldr": {
+   "sentences": 31,
+   "anchored": 25,
+   "checked": 25,
+   "coverage": 80.6,
+   "anchorTypes": [
+    "number",
+    "name",
+    "date",
+    "quote"
+   ],
+   "byAnchor": {
+    "date": 6,
+    "name": 20,
+    "number": 14
+   },
+   "groundingRan": true,
+   "shipped": true
+  },
+  "opinion": {
+   "sentences": 18,
+   "anchored": 7,
+   "checked": 7,
+   "coverage": 38.9,
+   "anchorTypes": [
+    "number",
+    "name",
+    "date",
+    "quote"
+   ],
+   "byAnchor": {
+    "name": 6,
+    "number": 2
+   },
+   "groundingRan": true,
+   "shipped": true
+  },
+  "onair": {
+   "sentences": 65,
+   "anchored": 44,
+   "checked": 44,
+   "coverage": 67.7,
+   "anchorTypes": [
+    "number",
+    "name",
+    "date",
+    "quote"
+   ],
+   "byAnchor": {
+    "date": 1,
+    "name": 34,
+    "number": 18
+   },
+   "groundingRan": true,
+   "shipped": true
+  }
+ },
+ "evidence": {
+  "shipped": 30,
+  "freshKnown": true,
+  "fresh": 30,
+  "states": {
+   "confirmable": 22,
+   "index cap below writer window": 8
+  }
+ },
+ "audit": {
+  "shipped": {
+   "advisory": {
+    "E-13 misattached": 1
+   },
+   "cannot confirm": {
+    "E-13 misattached": 1
+   }
+  },
+  "bench": {
+   "cannot confirm": {
+    "E-14 absent": 1
+   }
+  }
+ },
+ "run": {
+  "brief": {
+   "cut_sentences": 5,
+   "cuts_by_reason": {
+    "date": 1,
+    "name": 2,
+    "number": 2
+   },
+   "edition": "world",
+   "grounding_ran": {
+    "opinion": true,
+    "script": true,
+    "tldr": true
+   }
+  },
+  "onair": {
+   "cut_sentences": 4,
+   "cuts_by_reason": {
+    "name": 1,
+    "number": 3
+   },
+   "grounding_ran": true
+  },
+  "startedAt": "2026-12-02T08:49:29Z",
+  "stage2": {
+   "candidates": 45,
+   "critique_read": 44,
+   "critique_unread": 0,
+   "cut_sentences": 11,
+   "cuts_by_reason": {
+    "number": 9,
+    "other story": 2
+   },
+   "dropped": 0,
+   "kept_failing": 0,
+   "regenerated": 4,
+   "reviewed": true,
+   "fresh": 45
+  }
+ },
+ "corrections": {
+  "entries": 18,
+  "ungated": [],
+  "unapplied": 0,
+  "bySurface": {
+   "card": 7,
+   "deepdive": 1,
+   "brief": 3,
+   "opinion": 3,
+   "radio": 4
+  }
+ },
+ "floors": {
+  "F-1": "pass",
+  "F-2": "pass",
+  "F-3": "pass",
+  "F-5": "pass"
+ },
+ "floorDetail": {},
+ "computedAt": "2026-12-02T09:01:29Z"
+}
