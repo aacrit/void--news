@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Tuesday 01 December 2026",
+ "title": "On Air \u00b7 Wednesday 02 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 37.299
+   "endTime": 34.249
   },
   {
-   "startTime": 37.299,
-   "title": "Over 100 Migrants Die After Boat",
+   "startTime": 34.249,
+   "title": "Mauritania Boat Disaster",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "51b1280d-d8a2-442b-8e5b-86f546be8c61",
-   "endTime": 173.505
+   "cluster_id": "701f848f-766b-4925-b84c-37a3a7680dd2",
+   "endTime": 160.789
   },
   {
-   "startTime": 173.505,
-   "title": "Israeli Settlers Attack Churches and Monastery",
+   "startTime": 160.789,
+   "title": "Israeli Coalition Talks",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "6535043f-1dcf-4952-9abc-5a4e8ee9cfb6",
-   "endTime": 269.455
+   "cluster_id": "c664e22e-c717-4f7c-bfe8-e15902d2bf12",
+   "endTime": 232.929
   },
   {
-   "startTime": 269.455,
+   "startTime": 232.929,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 419.255
+   "endTime": 383.109
   },
   {
-   "startTime": 419.255,
+   "startTime": 383.109,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Impunity Feeds the Flames at West Bank Altars",
-   "endTime": 664.054
+   "subtitle": "Gadi Eisenkot Secures Coalition Deals To Replace Netanyahu Government",
+   "endTime": 601.698
   },
   {
-   "startTime": 664.054,
-   "endTime": 678.255,
+   "startTime": 601.698,
+   "endTime": 615.899,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "Void News",
-   "promo": "site-01-twenty"
+   "subtitle": "History",
+   "promo": "history-03-particular"
   }
  ]
 }

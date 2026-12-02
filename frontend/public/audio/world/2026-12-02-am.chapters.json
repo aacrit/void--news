@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Wednesday 02 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 34.249
+  },
+  {
+   "startTime": 34.249,
+   "title": "Mauritania Boat Disaster",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "701f848f-766b-4925-b84c-37a3a7680dd2",
+   "endTime": 160.789
+  },
+  {
+   "startTime": 160.789,
+   "title": "Israeli Coalition Talks",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "c664e22e-c717-4f7c-bfe8-e15902d2bf12",
+   "endTime": 232.929
+  },
+  {
+   "startTime": 232.929,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 383.109
+  },
+  {
+   "startTime": 383.109,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Gadi Eisenkot Secures Coalition Deals To Replace Netanyahu Government",
+   "endTime": 601.698
+  },
+  {
+   "startTime": 601.698,
+   "endTime": 615.899,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "History",
+   "promo": "history-03-particular"
+  }
+ ]
+}

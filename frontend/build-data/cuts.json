@@ -1,41 +1,28 @@
 {
-  "builtAt": "2026-12-01T17:45:50.565225Z",
+  "builtAt": "2026-12-02T09:01:18.196691Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "f5b0a0f4-9ead-4d42-bf9e-892366ebd875",
-      "title": "Israeli Strikes Kill Four in Gaza Despite Peacekeeper Deployment Plan",
+      "id": "a7b93cf6-2fbb-4d77-934a-eaed6e05cce0",
+      "title": "Russian Missile and Drone Strikes Kill Five People in Kyiv",
       "sentences": [
         {
-          "text": "Hamas has agreed to store weapons under an US-backed Palestinian committee but insists that Israel must first implement outstanding commitments from the 2025 ceasefire, accusing Israel of expanding beyond armistice lines and continuing strikes that have killed over 1,700 people since the ceasefire and 74,795 since October 2023.",
+          "text": "Ukrainian President Volodymyr Zelenskyy reported that the aerial barrage involved four ballistic missiles, 36 cruise missiles, and nearly 100 drones targeting residential buildings and infrastructure.",
           "rule": "E-13",
-          "message": "summary states 1700, which appears in none of the source articles: source it or cut it"
+          "message": "summary puts 100 beside \"ukrainian president volodymyr zelenskyy\", but no source sentence carrying 100 names it and one names another \"ukrainian ...\": \"Ukrainian President Volodymyr Zelenskyy reported that the aerial barrage involved four bal\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "6a8466f6-b936-420d-9c6b-00d03c8b698d",
-      "title": "British Ambassador Residence in Kyiv Damaged by Shrapnel From Russian Attack",
+      "id": "ec37bc6e-f365-4b90-a993-11c5a0c2bb34",
+      "title": "US Southern Command Kinetic Strike Kills Six Individuals on Vessel in Caribbean Sea",
       "sentences": [
         {
-          "text": "Shrapnel from a Russian drone and missile strike hit the official residence of the British ambassador in central Kyiv at approximately 6:00 a.m. local time.",
+          "text": "The United States military carried out a lethal kinetic strike on a go-fast vessel operating along narco-trafficking routes in the Caribbean Sea on November 30, resulting in six deaths.",
           "rule": "E-13",
-          "message": "summary states 0, which appears in none of the source articles: source it or cut it"
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "2e8eb669-93b8-4de6-a973-554b8b5d9311",
-      "title": "Lok Sabha Passes Constitution Amendment Bill Implementing Women Reservation for 2029",
-      "sentences": [
-        {
-          "text": "The proposal increases the maximum strength of the Lok Sabha from 543 to 850, allocating up to 815 seats to states and 35 to union territories, while raising the ceiling for state assemblies from 500 to 650.",
-          "rule": "E-13",
-          "message": "summary puts 500 beside \"lok sabha\", but no source sentence carrying 500 names it and one names another \"lok ...\": \"The proposal increases the maximum strength of the Lok Sabha from 543 to 850, allocating u\""
+          "message": "summary puts 30 beside \"caribbean sea\", but no source sentence carrying 30 names it and one names another \"caribbean ...\": \"The United States military carried out a lethal kinetic strike on a go-fast vessel operati\""
         }
       ],
       "points": [],
