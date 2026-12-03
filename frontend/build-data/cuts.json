@@ -1,28 +1,15 @@
 {
-  "builtAt": "2026-12-02T09:01:18.196691Z",
+  "builtAt": "2026-12-03T13:42:36.585152Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "a7b93cf6-2fbb-4d77-934a-eaed6e05cce0",
-      "title": "Russian Missile and Drone Strikes Kill Five People in Kyiv",
+      "id": "fc2c2c89-b225-41c4-a8c3-92357ff15c93",
+      "title": "Commerce Secretary Howard Lutnick Agrees to Public Senate Hearing on December 17",
       "sentences": [
         {
-          "text": "Ukrainian President Volodymyr Zelenskyy reported that the aerial barrage involved four ballistic missiles, 36 cruise missiles, and nearly 100 drones targeting residential buildings and infrastructure.",
+          "text": "Senators Elizabeth Warren and Thom Tillis also criticized the closed-door format that was initially floated for December 17, with Tillis suggesting that Lutnick should resign if he cannot handle basic accountability.",
           "rule": "E-13",
-          "message": "summary puts 100 beside \"ukrainian president volodymyr zelenskyy\", but no source sentence carrying 100 names it and one names another \"ukrainian ...\": \"Ukrainian President Volodymyr Zelenskyy reported that the aerial barrage involved four bal\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "ec37bc6e-f365-4b90-a993-11c5a0c2bb34",
-      "title": "US Southern Command Kinetic Strike Kills Six Individuals on Vessel in Caribbean Sea",
-      "sentences": [
-        {
-          "text": "The United States military carried out a lethal kinetic strike on a go-fast vessel operating along narco-trafficking routes in the Caribbean Sea on November 30, resulting in six deaths.",
-          "rule": "E-13",
-          "message": "summary puts 30 beside \"caribbean sea\", but no source sentence carrying 30 names it and one names another \"caribbean ...\": \"The United States military carried out a lethal kinetic strike on a go-fast vessel operati\""
+          "message": "summary puts 17 beside \"thom tillis\", but no source sentence carrying 17 names it and one names another \"thom ...\": \"Senators Elizabeth Warren and Thom Tillis also criticized the closed-door format that was \""
         }
       ],
       "points": [],
