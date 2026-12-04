@@ -1,15 +1,28 @@
 {
-  "builtAt": "2026-12-03T13:42:36.585152Z",
+  "builtAt": "2026-12-04T20:19:50.127052Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "fc2c2c89-b225-41c4-a8c3-92357ff15c93",
-      "title": "Commerce Secretary Howard Lutnick Agrees to Public Senate Hearing on December 17",
+      "id": "0ecb6958-abab-4da3-a566-0d96e9b3f843",
+      "title": "France Returns Remains of Six Indigenous People Exhibited in Paris Human Zoos",
       "sentences": [
         {
-          "text": "Senators Elizabeth Warren and Thom Tillis also criticized the closed-door format that was initially floated for December 17, with Tillis suggesting that Lutnick should resign if he cannot handle basic accountability.",
+          "text": "The repatriated individuals were identified as Couani, Miacapo, Ibipio Ouramana, Mayare, Emo-Marita, and Pekape, who died in March and April 1892 at ages ranging from 18 to 25.",
           "rule": "E-13",
-          "message": "summary puts 17 beside \"thom tillis\", but no source sentence carrying 17 names it and one names another \"thom ...\": \"Senators Elizabeth Warren and Thom Tillis also criticized the closed-door format that was \""
+          "message": "summary puts 18 beside \"ibipio ouramana\", but no source sentence carrying 18 names it and one names another \"ibipio ...\": \"The repatriated individuals were identified as Couani, Miacapo, Ibipio Ouramana, Mayare, E\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "ee63ec1a-b69d-4b1a-ab7e-2b9ea800cb8f",
+      "title": "Ousted Bangladesh Prime Minister Sheikh Hasina Postpones Return From Exile Amid Security Fears",
+      "sentences": [
+        {
+          "text": "Political violence following her initial return announcement resulted in 17 fatalities amid clashes between supporters of her Awami League party and the ruling Bangladesh Nationalist Party.",
+          "rule": "E-13",
+          "message": "summary puts 17 beside \"bangladesh nationalist party\", but no source sentence carrying 17 names it and one names another \"bangladesh ...\": \"Political violence following her initial return announcement resulted in 17 fatalities ami\""
         }
       ],
       "points": [],

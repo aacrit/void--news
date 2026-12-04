@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Thursday 03 December 2026",
+ "title": "On Air \u00b7 Friday 04 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 36.889
+   "endTime": 34.509
   },
   {
-   "startTime": 36.889,
-   "title": "Supreme Court Considers Semiautomatic Rifle Bans",
+   "startTime": 34.509,
+   "title": "Gaza Deployment and Winter Storms",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "5f15a53a-3e08-4397-973f-efeaed298898",
-   "endTime": 152.819
+   "cluster_id": "27f74c42-e1e2-46ca-ae91-68bd432db6a4",
+   "endTime": 137.309
   },
   {
-   "startTime": 152.819,
-   "title": "Nepal Declares Missing Flood Victims Dead",
+   "startTime": 137.309,
+   "title": "US Job Losses and Interest Rates",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "661f4156-db86-4202-ae5a-d26f36278d59",
-   "endTime": 258.029
+   "cluster_id": "d6a1001c-36d9-4ee7-9c40-c53071961150",
+   "endTime": 219.669
   },
   {
-   "startTime": 258.029,
+   "startTime": 219.669,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 395.819
+   "endTime": 388.197
   },
   {
-   "startTime": 395.819,
+   "startTime": 388.197,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "The Court Confronts the Boundaries of Semiautomatic Firearm Bans",
-   "endTime": 617.298
+   "subtitle": "The Cost of Writing Blank Checks in Gaza",
+   "endTime": 601.616
   },
   {
-   "startTime": 617.298,
-   "endTime": 631.499,
+   "startTime": 601.616,
+   "endTime": 615.817,
    "title": "Also from Void",
    "kind": "promo",
    "subtitle": "Void News",
-   "promo": "site-01-twenty"
+   "promo": "site-03-both"
   }
  ]
 }
