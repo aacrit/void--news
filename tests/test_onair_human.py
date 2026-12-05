@@ -237,6 +237,12 @@ def publish(tmp: Path) -> None:
           "H-07 rollback restores every audio field exactly")
     xml = (ROOT / "frontend" / "public" / "podcast-world.xml").read_text(encoding="utf-8")
     guid = str(brief["id"])
+    if f">{guid}</guid>" in xml and PUB.PUBLIC_BASE in xml:
+        # the committed feed is already published (a recorded read is live): start from its rolled-back form,
+        # which is what a fresh publish edits
+        k = F.SITE_URL + brief["audio_url"].split("?")[0]
+        xml = PUB.edit_feed_item(xml, guid, k, int(brief["audio_file_size"]), float(brief["audio_duration_seconds"]),
+                                 k[:-4] + ".chapters.json")
     if f">{guid}</guid>" in xml:
         nx = PUB.edit_feed_item(xml, guid, p["url"], 11_000_000, 701.2, p["chapters_url"])
         check(p["url"] in nx and nx.count("<item>") == xml.count("<item>") and "<itunes:duration>11:41<" in nx,

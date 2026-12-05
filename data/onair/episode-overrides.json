@@ -1,1 +1,56 @@
-{}
+{
+  "44b03c8e-fd8f-4f94-838d-832d96112887": {
+    "audio_url": "https://audio.voidvision.org/onair/world/2026-12-05-am.mp3?v=7a238716",
+    "audio_duration_seconds": 660.8,
+    "audio_file_size": 10586271,
+    "audio_chapters": [
+      {
+        "startTime": 0.0,
+        "title": "Today",
+        "kind": "headlines",
+        "endTime": 42.129
+      },
+      {
+        "startTime": 42.129,
+        "title": "Supreme Court Clears Way for Military",
+        "kind": "story",
+        "rank": 1,
+        "cluster_id": "6f91bd2f-5ff1-4d44-9d49-5a9948ab76dc",
+        "url": "https://news.voidvision.org/story/08e0ad88-4974-457c-b767-313951ec001d/",
+        "endTime": 147.909
+      },
+      {
+        "startTime": 147.909,
+        "title": "US Economy Sheds 6000 Jobs in",
+        "kind": "story",
+        "rank": 2,
+        "cluster_id": "c2ed377e-694f-40cc-a24e-f6184e0f61c2",
+        "url": "https://news.voidvision.org/story/938244b7-4520-414c-a2bf-483d8d0089df/",
+        "endTime": 267.209
+      },
+      {
+        "startTime": 267.209,
+        "title": "The desk",
+        "kind": "briefs",
+        "endTime": 417.729
+      },
+      {
+        "startTime": 417.729,
+        "title": "Void Opinion",
+        "kind": "opinion",
+        "subtitle": "Reviving the Military Firing Squad Demands Cold Institutional Scrutiny",
+        "endTime": 646.588
+      },
+      {
+        "startTime": 646.588,
+        "endTime": 660.789,
+        "title": "Also from Void",
+        "kind": "promo",
+        "subtitle": "Void News",
+        "promo": "site-02-outlets"
+      }
+    ],
+    "audio_voice": "human:founder",
+    "audio_voice_label": "Read by void's founder"
+  }
+}
