@@ -54,6 +54,7 @@ try:
         _HOST_NAME_ADDRESS_RE, _SAY_RE, _UUID_RE, _sentences,
     )
     from utils.prohibited_terms import strip_significance
+    from utils.sentences import split_sentences, sentence_end_kind, is_boundary
 except ImportError:  # pragma: no cover - imported as pipeline.briefing.onair_show
     from pipeline.briefing.spoken_text import spoken_date, strip_quotation_marks, has_quotation_marks, has_numerals  # type: ignore
     from pipeline.briefing.radio_script_generator import (  # type: ignore
@@ -62,6 +63,7 @@ except ImportError:  # pragma: no cover - imported as pipeline.briefing.onair_sh
         _HOST_NAME_ADDRESS_RE, _SAY_RE, _UUID_RE, _sentences,
     )
     from pipeline.utils.prohibited_terms import strip_significance  # type: ignore
+    from pipeline.utils.sentences import split_sentences, sentence_end_kind, is_boundary  # type: ignore
 
 # ---------------------------------------------------------------------------
 # Void's lines. Everything expressible is Void's own.
@@ -1192,6 +1194,151 @@ def ground_and_log(show: Show, ctx: Context) -> None:
         print(f"  [onair] grounding cut {len(cuts)} sentence(s) its story does not carry")
 
 
+
+# ---------------------------------------------------------------------------
+# The seal: no passage ends on a cut sentence (2026-12-05)
+# ---------------------------------------------------------------------------
+# The 5 Dec edition read "... clearing the way for the John F." and stopped,
+# and handed "the 10th U.S. / Circuit Court" from one anchor to the other.
+# The splitter is fixed (utils.sentences); this is the guard behind it, for
+# any script, the model's or the template's. Degrade, don't block:
+#   1. re-extract the whole sentence from the story's own text;
+#   2. else join the next passage of the same segment when it continues the
+#      sentence (never across desk items: each is another story);
+#   3. else drop the passage and say so loudly. A cut sentence is never read.
+# A passage ending on a dotted or listed abbreviation ("moved to the U.S.")
+# is a real sentence end unless the source or the next passage shows it is
+# not; one ending on an initial or a title, or with no stop, is always a cut.
+
+_HARD_ENDS = ("unclosed", "initial", "title")
+
+
+def _seal_norm(text: str) -> str:
+    return re.sub(r"\s+", " ", strip_quotation_marks(str(text or ""))).strip()
+
+
+def _seal_sources(ctx: Context | None) -> list[str]:
+    out: list[str] = []
+    if ctx is None:
+        return out
+    for row in ctx.top or []:
+        for key in ("summary", "title"):
+            if row.get(key):
+                out.append(_seal_norm(row[key]))
+        for key in ("consensus_points", "divergence_points"):
+            pts = row.get(key) or []
+            if isinstance(pts, str):
+                pts = [pts]
+            for p in pts:
+                text = p.get("text") if isinstance(p, dict) else p
+                if text:
+                    out.append(_seal_norm(text))
+    if ctx.opinion_text:
+        out.extend(_seal_norm(p) for p in re.split(r"\n\s*\n", ctx.opinion_text) if p.strip())
+    return [x for x in out if x]
+
+
+def _complete_from_source(text: str, sources: list[str]) -> tuple[str, str] | None:
+    """(fragment, full sentence) when a source carries the passage's last
+    sentence and continues it; (fragment, fragment) when the source ends the
+    sentence where the passage does; None when no source carries it."""
+    sents = split_sentences(_seal_norm(text))
+    if not sents:
+        return None
+    frag = sents[-1]
+    if len(frag.split()) < 4:
+        return None
+    for src in sources:
+        at = src.find(frag)
+        if at < 0:
+            continue
+        rest = split_sentences(src[at:])
+        if rest and rest[0].startswith(frag):
+            return frag, rest[0]
+    return None
+
+
+def _drop_leading_words(text: str, words: str) -> str | None:
+    """`text` without its leading `words` (compared without quotation marks),
+    or None when it does not start with them."""
+    want = _seal_norm(words).split()
+    have = text.split()
+    if not want or len(have) < len(want):
+        return None
+    if _seal_norm(" ".join(have[:len(want)])).split() != want:
+        return None
+    return " ".join(have[len(want):])
+
+
+def seal_sentences(show: Show, ctx: Context | None = None) -> list[str]:
+    """Repair, or drop, every passage that ends on a cut sentence. Returns a
+    note per action; prints each repair and, loudly, every drop."""
+    sources = _seal_sources(ctx)
+    notes: list[str] = []
+    for seg in show.segments:
+        i = 0
+        tried: set[int] = set()
+        while i < len(seg.turns):
+            t = seg.turns[i]
+            kind = sentence_end_kind(t.text)
+            if kind is None:
+                i += 1
+                continue
+            nxt = seg.turns[i + 1] if i + 1 < len(seg.turns) else None
+            # 1. the story's own words
+            if id(t) not in tried:
+                tried.add(id(t))
+                found = _complete_from_source(t.text, sources)
+                if found is not None:
+                    frag, full = found
+                    if full == frag:
+                        if kind == "abbreviation":
+                            i += 1      # the story ends the sentence there too
+                            continue
+                    else:
+                        sents = split_sentences(_seal_norm(t.text))
+                        t.text = " ".join(sents[:-1] + [full])
+                        remainder = full[len(frag):].strip()
+                        if nxt is not None and remainder:
+                            left = _drop_leading_words(nxt.text, remainder)
+                            if left is not None:
+                                if left.strip():
+                                    nxt.text = left.strip()
+                                else:
+                                    del seg.turns[i + 1]
+                        notes.append(f"{seg.kind}: completed from the story: ...{full[-70:]!r}")
+                        print(f"  [onair][seal] {seg.kind} passage {i + 1} ended mid-sentence ({kind}); "
+                              f"completed from the story: ...{full[-90:]!r}")
+                        continue
+            # 2. the next passage continues the sentence
+            if nxt is not None and seg.kind != "DESK" and (
+                    kind in _HARD_ENDS
+                    or (kind == "abbreviation" and nxt.text.lstrip()[:1].islower())
+                    or (kind == "abbreviation" and not is_boundary(t.text, nxt.text))):
+                t.text = f"{t.text.rstrip()} {nxt.text.lstrip()}"
+                del seg.turns[i + 1]
+                notes.append(f"{seg.kind}: joined passage {i + 2} into {i + 1}, one sentence")
+                print(f"  [onair][seal] {seg.kind} passage {i + 1} ended mid-sentence "
+                      f"({kind}); the next passage continues it, joined")
+                continue
+            if kind == "abbreviation":
+                i += 1                  # "moved to the U.S." is a sentence end
+                continue
+            # 3. never read a cut sentence
+            notes.append(f"{seg.kind}: DROPPED a passage ending mid-sentence ({kind}): {t.text[-80:]!r}")
+            print(f"  [onair][seal][DROPPED] {seg.kind} passage {i + 1} ends mid-sentence ({kind}) and "
+                  f"nothing repairs it; it is not read: ...{t.text[-110:]!r}")
+            if seg.kind == "DESK" and seg.desk_ranks:
+                items = [k for k, x in enumerate(seg.turns) if not x.text.startswith(DESK_LEAD)]
+                if i in items and items.index(i) < len(seg.desk_ranks):
+                    del seg.desk_ranks[items.index(i)]
+            del seg.turns[i]
+    show.segments = [sg for sg in show.segments if sg.turns]
+    if notes:
+        print(f"  [onair][seal] {len(notes)} cut-sentence repair(s)/drop(s) in this script")
+    return notes
+
+
 def deterministic_repairs(show: Show, kinds: set[str]) -> None:
     for s in show.segments:
         for t in s.turns:
@@ -1242,6 +1389,7 @@ def generate_show(top: list[dict], *, date: datetime | None = None, previous_tit
             show = parse_show(raw)
             remember(show)
             bind_ranks(show, ctx)
+            seal_sentences(show, ctx)
             report = validate_show(show, ctx)
             n_fail = len(report.failures)
             print(f"  [onair] attempt {attempt + 1}: {show.words} words, {len(show.segments)} segments, "
@@ -1277,6 +1425,7 @@ def generate_show(top: list[dict], *, date: datetime | None = None, previous_tit
                          opinion_lean=opinion_lean)
     remember(show)
     bind_ranks(show, ctx)
+    seal_sentences(show, ctx)
     report = validate_show(show, ctx)
     for f in report.findings:
         print(f"    [onair:template] {f.id} {f.level:4} [{f.segment}] {f.detail[:110]}")
