@@ -1,28 +1,15 @@
 {
-  "builtAt": "2026-12-04T20:19:50.127052Z",
+  "builtAt": "2026-12-05T09:14:39.392564Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "0ecb6958-abab-4da3-a566-0d96e9b3f843",
-      "title": "France Returns Remains of Six Indigenous People Exhibited in Paris Human Zoos",
+      "id": "4ebcdfe9-259b-417c-8b91-3989eb981885",
+      "title": "Donald Trump Says Vladimir Putin Will Skip Miami G20 Summit",
       "sentences": [
         {
-          "text": "The repatriated individuals were identified as Couani, Miacapo, Ibipio Ouramana, Mayare, Emo-Marita, and Pekape, who died in March and April 1892 at ages ranging from 18 to 25.",
+          "text": "Trump announced that up to 15 non-member world leaders have been invited to the evening event in a nonspeaking capacity, including Nigerian President Bola Tinubu and Australian Prime Minister Anthony Albanese.",
           "rule": "E-13",
-          "message": "summary puts 18 beside \"ibipio ouramana\", but no source sentence carrying 18 names it and one names another \"ibipio ...\": \"The repatriated individuals were identified as Couani, Miacapo, Ibipio Ouramana, Mayare, E\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "ee63ec1a-b69d-4b1a-ab7e-2b9ea800cb8f",
-      "title": "Ousted Bangladesh Prime Minister Sheikh Hasina Postpones Return From Exile Amid Security Fears",
-      "sentences": [
-        {
-          "text": "Political violence following her initial return announcement resulted in 17 fatalities amid clashes between supporters of her Awami League party and the ruling Bangladesh Nationalist Party.",
-          "rule": "E-13",
-          "message": "summary puts 17 beside \"bangladesh nationalist party\", but no source sentence carrying 17 names it and one names another \"bangladesh ...\": \"Political violence following her initial return announcement resulted in 17 fatalities ami\""
+          "message": "summary puts 15 beside \"australian prime minister anthony albanese\", but no source sentence carrying 15 names it and one names another \"australian ...\": \"Trump announced that up to 15 non-member world leaders have been invited to the evening ev\""
         }
       ],
       "points": [],

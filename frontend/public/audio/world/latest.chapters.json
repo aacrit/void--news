@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Friday 04 December 2026",
+ "title": "On Air \u00b7 Saturday 05 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 34.509
+   "endTime": 39.039
   },
   {
-   "startTime": 34.509,
-   "title": "Gaza Deployment and Winter Storms",
+   "startTime": 39.039,
+   "title": "Supreme Court Clears Way for Military",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "27f74c42-e1e2-46ca-ae91-68bd432db6a4",
-   "endTime": 137.309
+   "cluster_id": "6f91bd2f-5ff1-4d44-9d49-5a9948ab76dc",
+   "endTime": 141.509
   },
   {
-   "startTime": 137.309,
-   "title": "US Job Losses and Interest Rates",
+   "startTime": 141.509,
+   "title": "US Economy Sheds 6000 Jobs in",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "d6a1001c-36d9-4ee7-9c40-c53071961150",
-   "endTime": 219.669
+   "cluster_id": "c2ed377e-694f-40cc-a24e-f6184e0f61c2",
+   "endTime": 245.429
   },
   {
-   "startTime": 219.669,
+   "startTime": 245.429,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 388.197
+   "endTime": 374.779
   },
   {
-   "startTime": 388.197,
+   "startTime": 374.779,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "The Cost of Writing Blank Checks in Gaza",
-   "endTime": 601.616
+   "subtitle": "Reviving the Military Firing Squad Demands Cold Institutional Scrutiny",
+   "endTime": 577.518
   },
   {
-   "startTime": 601.616,
-   "endTime": 615.817,
+   "startTime": 577.518,
+   "endTime": 591.719,
    "title": "Also from Void",
    "kind": "promo",
    "subtitle": "Void News",
-   "promo": "site-03-both"
+   "promo": "site-02-outlets"
   }
  ]
 }
