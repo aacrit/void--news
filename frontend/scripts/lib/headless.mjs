@@ -82,10 +82,12 @@ export function serve(base, port) {
    a binary that does not exist on the runner. Prefer the env var, then the
    known local path if it is real, then let Playwright resolve. */
 const LOCAL_CHROMIUM = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
-export function launchChromium() {
+export function launchChromium(args = []) {
   const explicit = process.env.VOID_CHROMIUM
     || (existsSync(LOCAL_CHROMIUM) ? LOCAL_CHROMIUM : undefined);
-  return chromium.launch(explicit ? { executablePath: explicit } : {});
+  const opts = explicit ? { executablePath: explicit } : {};
+  if (args.length) opts.args = args;
+  return chromium.launch(opts);
 }
 
 /* Elements that sit outside the viewport ON PURPOSE. Each needs a reason, so
