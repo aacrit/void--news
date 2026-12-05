@@ -26,6 +26,8 @@ Checks:
         and a real substitution still fails
   S-06  brief.json's voice label is not a roster name the legacy path never
         used (a Gemini roster id over an edge-tts file)
+  S-07  a recorded read served off-site (R2): its URL is on an allowed base,
+        audio_fallback names the Kokoro file latest.mp3 is, the label names the reader
 """
 
 from __future__ import annotations
@@ -98,16 +100,33 @@ def committed_tree() -> None:
     url = (brief.get("audio_url") or "").split("?")[0]
     if not url:
         return
-    d = AUDIO / Path(url).parent.name
-    named = Path(url).name[:-4] if url.endswith(".mp3") else None
-    stem = latest_stem(d)
-    check(named == stem, f"S-02 brief.json names {named}, latest.mp3 is {stem}")
     chapters = brief.get("audio_chapters")
     if isinstance(chapters, str):
         try:
             chapters = json.loads(chapters)
         except ValueError:
             chapters = None
+    if url.startswith("http"):
+        # S-07: a recorded read is served from R2, never git. The Kokoro render of
+        # the same edition stays in the tree as latest.mp3 and brief.json keeps it
+        # as audio_fallback (the rollback); the read's own chapters ride with it.
+        from briefing.podcast_feed_generator import REMOTE_AUDIO_BASES
+        check(any(url.startswith(b) for b in REMOTE_AUDIO_BASES), f"S-07 off-site audio_url {url} is on an allowed base")
+        fb = (brief.get("audio_fallback") or {}).get("audio_url") or ""
+        fb = fb.split("?")[0]
+        d = AUDIO / Path(fb).parent.name
+        named = Path(fb).name[:-4] if fb.endswith(".mp3") else None
+        stem = latest_stem(d) if fb else None
+        check(bool(fb) and named == stem, f"S-07 brief.json's audio_fallback names {named}, latest.mp3 is {stem}")
+        check(Path(url).name == Path(fb).name, f"S-07 the read and its fallback are one edition ({Path(url).name} / {Path(fb).name})")
+        check(bool(chapters), "S-07 the read carries its own chapters")
+        check(bool(brief.get("audio_voice_label")) and brief.get("audio_voice_label") != "Two voices",
+              f"S-07 the read's voice label names its reader ({brief.get('audio_voice_label')!r})")
+        return
+    d = AUDIO / Path(url).parent.name
+    named = Path(url).name[:-4] if url.endswith(".mp3") else None
+    stem = latest_stem(d)
+    check(named == stem, f"S-02 brief.json names {named}, latest.mp3 is {stem}")
     lc = d / "latest.chapters.json"
     if not chapters:
         check(not lc.exists(), "S-02 brief.json carries no chapters, so none may be served as latest")
