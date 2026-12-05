@@ -65,6 +65,9 @@ ALLOWLIST: dict[str, str] = {
     "test_asr_words.py": "Orpheus word check (2026-10-07): the check runs only inside the local GPU "
                          "History render; this test runs locally until a CEO-merged .github change "
                          "adds it to auto-merge-claude.yml's gates",
+    "test_sentences.py": "One sentence splitter + the On Air seal (2026-12-05): gated already, "
+                         "tests/test_onair_show.py imports it and fails on any of its failures; "
+                         "a CEO-merged .github change may list it on its own line",
 }
 
 FOUR_GATES = ("tests/test_grounding.py", "tests/test_bias_defaults_gate.py",
