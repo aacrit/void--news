@@ -133,6 +133,7 @@ DESK_BREATH_EVERY = 2            # a breath after every second desk item
 # last paragraph). A long segment gets one visit in its middle.
 BED_OUT_AFTER_PASSAGES = {"LEAD": 2, "SECOND": 1, "OPINION": 2}
 ANCHOR_OPINION_VOICE = "A"       # rev 5: the anchor reads Void Opinion
+DEFAULT_VOICE_LABEL = "Two voices"   # rev 5: two voices with or without the Opinion (the anchor reads it)
 OPINION_CHAPTER_TITLE = "Void Opinion"   # CEO 2026-11-07; the chapter's kind stays "opinion"
 
 
@@ -190,6 +191,10 @@ class ShowResult:
     timing: dict = field(default_factory=dict)
     audio_script: str = ""
     local_path: str | None = None
+    # Who read the episode, as the listener sees it. Per episode: the engine
+    # that voiced it says (a recorded read names its reader); Kokoro is the
+    # default and reads as "Two voices" (rev 5).
+    voice_label: str = DEFAULT_VOICE_LABEL
 
     def as_row_fields(self) -> dict:
         return {
@@ -200,8 +205,7 @@ class ShowResult:
             "news_start_seconds": self.news_start_seconds,
             "audio_chapters": self.chapters,
             "audio_voice": self.voices,
-            # rev 5: two voices with or without the Opinion (the anchor reads it)
-            "audio_voice_label": "Two voices",
+            "audio_voice_label": self.voice_label,
         }
 
 
@@ -457,14 +461,20 @@ def spectral_gate(x: np.ndarray, *, reduction_db: float = 14.0, ratio: float = 2
     return y
 
 
-def voice_chain(x: np.ndarray) -> tuple[np.ndarray, dict]:
+def voice_chain(x: np.ndarray, *, human: bool = False) -> tuple[np.ndarray, dict]:
     """A13/A38 for one synthetic line: trim, a light spectral gate, level to
     the dialogue target, the house warmth, re-level, then peak control that
-    only touches a line whose crest would reach the ceiling."""
+    only touches a line whose crest would reach the ceiling.
+
+    A human take (``human=True``) skips the two TTS-tuned stages, the spectral
+    gate and the house warmth EQ (the recording hub's rule: no narrator EQ on
+    a real read); it is trimmed, levelled and peak-controlled the same way."""
     x = trim_silence(x)
-    x = spectral_gate(x)
+    if not human:
+        x = spectral_gate(x)
     x, g1 = S.level_to(x, S.DIALOGUE_LUFS)
-    x = S.voice_house_eq(x)
+    if not human:
+        x = S.voice_house_eq(x)
     x, g2 = S.level_to(x, S.DIALOGUE_LUFS)
     peak = float(np.max(np.abs(x))) if len(x) else 0.0
     reduced = 0.0
@@ -488,13 +498,14 @@ def synthesize(cues: list[Cue], *, engines: list | None = None) -> tuple[dict[in
     res = synthesize_with_fallback(turns, engines=engines, required=required, min_coverage=0.98)
     if res is None:
         return None
+    human = any(getattr(e, "human", False) and getattr(e, "name", None) == res.engine for e in engines)
     voiced: dict[int, np.ndarray] = {}
     stats = []
     for c in cues:
         seg = res.audio.get(c.idx)
         if seg is None:
-            continue
-        x, st = voice_chain(_seg_to_np(seg))
+            continue   # unvoiced, or joined into the cue before it (res.joined)
+        x, st = voice_chain(_seg_to_np(seg), human=human)
         voiced[c.idx] = x
         stats.append(st)
     if stats:
@@ -881,13 +892,16 @@ def produce_show(show: Show, opinion_script: str | None = None, edition: str = "
           f"opinion at {tl.opinion_start if tl.opinion_start is not None else '-'}; "
           f"score {v.tempo_bpm} bpm seed {v.seed}")
 
+    eng = next((e for e in (engines or []) if getattr(e, "name", None) == res.engine), None)
+    # one reader is one position: a single-voice engine sits in the centre
+    pan = {} if getattr(eng, "single_voice", False) else PAN
     n = int(math.ceil(tl.total * SR)) + SR
     voice_mono = np.zeros(n)
     voice_st = np.zeros((n, 2))
     for c in cues:
         x = voiced[c.idx]
         S.place(voice_mono, x, c.start)
-        st = _to_stereo(x, PAN.get(c.role, 0.0))
+        st = _to_stereo(x, pan.get(c.role, 0.0))
         i = int(c.start * SR)
         m = min(len(st), n - i)
         voice_st[i:i + m] += st[:m]
@@ -982,15 +996,17 @@ def produce_show(show: Show, opinion_script: str | None = None, edition: str = "
             if not audio_url:
                 return None
 
-        eng = (engines or [None])[0]
         voices = f"{res.engine}:{VOICES['A']}+{VOICES['B']}"
-        if eng is not None and hasattr(eng, "voice_id"):
+        if eng is not None and getattr(eng, "single_voice", False):
+            voices = f"{res.engine}:{eng.voice_id('A')}"
+        elif eng is not None and hasattr(eng, "voice_id"):
             voices = f"{res.engine}:{eng.voice_id('A')}+{eng.voice_id('B')}"
         return ShowResult(
             audio_url=audio_url, duration_seconds=duration_s, file_size=len(audio_bytes),
             news_start_seconds=round(tl.news_start, 3),
             opinion_start_seconds=round(tl.opinion_start, 3) if tl.opinion_start is not None else None,
             chapters=chapters, engine=res.engine, voices=voices,
+            voice_label=getattr(eng, "voice_label", None) or DEFAULT_VOICE_LABEL,
             timing={"tts_s": round(tts_s, 1), "total_s": round(time.time() - t0, 1), "wpm": round(wpm),
                     "engine": res.timing, "loudness": o, "bitrate": chosen[0], "channels": chosen[1],
                     "score": {"tempo_bpm": v.tempo_bpm, "seed": v.seed, "notes": notes,

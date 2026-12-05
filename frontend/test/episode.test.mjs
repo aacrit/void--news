@@ -189,6 +189,20 @@ check("stripCacheBust leaves a plain url alone",
 check("stripCacheBust drops the query",
   ep.stripCacheBust("/audio/a.mp3?v=1&x=2") === "/audio/a.mp3");
 
+/* A recorded read is served from R2, not the site (2026-12-05): the episode
+   carries the absolute URL as given, and the label names who read it. The
+   label is the episode's own; nothing falls back to "Two voices" when it is set. */
+const read = ep.episodeFromBrief({
+  ...BRIEF,
+  audio_url: "https://audio.voidvision.org/onair/world/2026-12-05-am.mp3?v=9963552c",
+  audio_voice_label: "Read by void's founder",
+});
+check("a remote read keeps its absolute url",
+  read.audioUrl === "https://audio.voidvision.org/onair/world/2026-12-05-am.mp3?v=9963552c");
+check("a remote read is labelled by its reader", read.voiceLabel === "Read by void's founder");
+check("stripCacheBust handles an absolute url",
+  ep.stripCacheBust(read.audioUrl) === "https://audio.voidvision.org/onair/world/2026-12-05-am.mp3");
+
 /* ---- 4. one press rule ----------------------------------------------- */
 
 /* The measured defect: Play on a History episode LOADED it and played

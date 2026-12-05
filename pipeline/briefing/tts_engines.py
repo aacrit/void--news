@@ -116,9 +116,16 @@ class EngineResult:
     audio: dict[int, "AudioSegment"] = field(default_factory=dict)
     failed: dict[int, str] = field(default_factory=dict)
     timing: dict = field(default_factory=dict)
+    # A recorded read can join two turns into one take (a sentence the
+    # template split across turns): absorbed turn idx -> the idx whose audio
+    # carries it. Kokoro never joins, so this stays empty there.
+    joined: dict[int, int] = field(default_factory=dict)
+
+    def covered(self) -> set[int]:
+        return set(self.audio) | {i for i, host in self.joined.items() if host in self.audio}
 
     def coverage(self, turns: list[TurnSpec]) -> float:
-        return len(self.audio) / len(turns) if turns else 0.0
+        return len(self.covered() & {t.idx for t in turns}) / len(turns) if turns else 0.0
 
 
 class TtsEngine(Protocol):
@@ -427,7 +434,7 @@ def synthesize_with_fallback(turns: list[TurnSpec], *, engines: list | None = No
               + ", ".join(f"{r}={eng.voice_id(r)}" for r in roles) + ")")
         res = eng.synthesize_batch(turns, deadline_s=deadline_s)
         cov = res.coverage(turns)
-        missing_required = [i for i in (required or set()) if i not in res.audio]
+        missing_required = [i for i in (required or set()) if i not in res.covered()]
         print(f"  [tts] {eng.name}: {len(res.audio)}/{len(turns)} turns, coverage {cov:.0%}, "
               f"timing {res.timing}")
         if res.failed:
