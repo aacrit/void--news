@@ -54,7 +54,10 @@ export default function LeadStory({ story, rank = 0, onStoryClick, kbdFocused, t
   const HeadingTag: "h1" | "h2" = rank === 0 ? "h1" : "h2";
   const textContent = (
     <div data-slot="text" className={useSplit ? "lead-split__text" : undefined}>
-      <HeadingTag className={useSplit ? "lead-headline" : "lead-story__headline"}>
+      {/* The lead wears the card's own anatomy (2026-12-06): head at full
+          measure, then a hairline and one slug line with the mark, the same
+          as every card below it. Only size marks the rank. */}
+      <HeadingTag className={useSplit ? "lead-headline story-card__headline" : "lead-story__headline"}>
         {/* Screen-reader-only "Top story" — the visual badge was removed
             2026-08-06 (the accented divider + position #1 carry the signal),
             but the semantic cue is preserved for assistive tech. */}

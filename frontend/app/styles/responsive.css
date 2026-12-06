@@ -42,24 +42,18 @@
    card drop their right border so no line dangles into empty space. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .feed-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0 var(--space-5);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin-inline: calc(-1 * var(--space-5));
   }
 
   .feed-grid__item {
+    padding-inline: var(--space-5);
     border-right: var(--rule-thin);
-    padding-right: var(--space-5);
   }
 
-  .feed-grid__item:nth-child(2n),
-  .feed-grid__item:last-child {
+  .feed-grid__item:nth-child(2n) {
     border-right: none;
-    padding-right: 0;
-  }
-
-  /* No orphan row: an odd card out takes the full row. */
-  .feed-grid__item:nth-child(2n+1):last-child {
-    grid-column: 1 / -1;
   }
 }
 
@@ -81,90 +75,31 @@
    the first-in-row (3n+1) drops its left padding to sit flush at the canvas
    edge; the last-in-row (3n) and the final card drop the right border/padding
    so the column rule never dangles. No leaked 2-col compensation needed. */
-/* A card that takes a wider share of a short last row keeps a reading
-   measure rather than running its summary the full width. */
-@media (min-width: 768px) {
-  .story-card__summary { max-width: 68ch; }
-}
-
-/* NO ORPHAN ROW (2026-09-26). The 3- and 4-column bands lay the cards on a
-   6- and 12-track grid, so a short last row can share the full width out
-   instead of leaving it empty: 2 plus 18 cards at 1440 left two cards alone
-   under a blank half-row, with the column rules stopping at two heights.
-   Tracks and gaps are chosen so a normal card is exactly as wide as before
-   (3 of 12 tracks plus their 2 inner gaps is a quarter of the row). */
-@media (min-width: 1024px) and (max-width: 1439px) {
+/* ---- Desktop feed: ONE 3-column grid from 1024px (2026-12-06) ----------
+   It was 3 columns to 1439px and 4 from 1440, each on a 6- or 12-track grid
+   so a short last row could stretch: 2 leads plus 18 cards at 1440 left
+   cards 19 and 20 at half width with a 2.4x measure, and the leads sat on a
+   1.3fr / 1fr split that shared no edge with either grid. 18 is six rows of
+   three, so there is no short row to stretch. Every column is the same
+   width: each item carries a symmetric gutter and the grid pulls itself out
+   by one gutter, so the column rule is the true boundary and the outer text
+   edges stay flush with the masthead. The leads sit on the same three
+   columns (layout-zones.css). */
+@media (min-width: 1024px) {
   .feed-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0 var(--space-5);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    margin-inline: calc(-1 * var(--space-5));
   }
 
   .feed-grid__item {
-    grid-column: span 2;
+    grid-column: auto;
+    padding-inline: var(--space-5);
     border-right: var(--rule-thin);
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
   }
 
-  .feed-grid__item:nth-child(3n+1) {
-    padding-left: 0;
-  }
-
-  .feed-grid__item:nth-child(3n),
-  .feed-grid__item:last-child {
+  .feed-grid__item:nth-child(3n) {
     border-right: none;
-    padding-right: 0;
-  }
-
-  /* Last row of 2: each takes half. Last row of 1: the whole row. */
-  .feed-grid__item:nth-child(3n+1):nth-last-child(2),
-  .feed-grid__item:nth-child(3n+1):nth-last-child(2) + .feed-grid__item {
-    grid-column: span 3;
-  }
-  .feed-grid__item:nth-child(3n+1):last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-/* ---- Feed column rules: 4-col (1440+) ---------------------------------
-   Ultra-wide 4-column unified grid. Same self-contained pattern as the 3-col
-   band, re-derived for 4 columns (4n+1 first-in-row, 4n last-in-row). Bounding
-   the 3-col band to <=1439 stops its 3n / 3n+1 rules from misaligning the
-   4-col gutters (the prior cause of uneven column padding at 1440). */
-@media (min-width: 1440px) {
-  .feed-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 0 var(--space-5);
-  }
-
-  .feed-grid__item {
-    grid-column: span 3;
-    border-right: var(--rule-thin);
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
-  }
-
-  .feed-grid__item:nth-child(4n+1) {
-    padding-left: 0;
-  }
-
-  .feed-grid__item:nth-child(4n),
-  .feed-grid__item:last-child {
-    border-right: none;
-    padding-right: 0;
-  }
-
-  /* Last row of 3: thirds. Of 2: halves. Of 1: the whole row. */
-  .feed-grid__item:nth-child(4n+1):nth-last-child(3),
-  .feed-grid__item:nth-child(4n+1):nth-last-child(3) ~ .feed-grid__item {
-    grid-column: span 4;
-  }
-  .feed-grid__item:nth-child(4n+1):nth-last-child(2),
-  .feed-grid__item:nth-child(4n+1):nth-last-child(2) + .feed-grid__item {
-    grid-column: span 6;
-  }
-  .feed-grid__item:nth-child(4n+1):last-child {
-    grid-column: 1 / -1;
   }
 }
 
@@ -721,66 +656,21 @@
    the grid picks its column count from the VIEWPORT, so at 1440 with the pane
    open four columns ran in about 960px and headlines broke inside words
    ("Palestin-ian", "Govern-ment", 2026-09-27). With the pane open the grid
-   drops one band: three columns from 1440, two below. The rules are the
+   drops to two columns at every desktop width (18 is nine rows of two). The rules are the
    bands' own, re-stated under html[data-onair-pane] (which outranks the
    plain nth-child rules), and lib/useGridColumns.ts reads the same attribute
    so the Deep Dive still opens after the end of the opened card's row. */
-@media (min-width: 1440px) {
-  html[data-onair-pane] .feed-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-
-  html[data-onair-pane] .feed-grid__item {
-    grid-column: span 2;
-    border-right: var(--rule-thin);
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
-  }
-
-  html[data-onair-pane] .feed-grid__item:nth-child(3n+1) {
-    padding-left: 0;
-  }
-
-  html[data-onair-pane] .feed-grid__item:nth-child(3n),
-  html[data-onair-pane] .feed-grid__item:last-child {
-    border-right: none;
-    padding-right: 0;
-  }
-
-  html[data-onair-pane] .feed-grid__item:nth-child(3n+1):nth-last-child(2),
-  html[data-onair-pane] .feed-grid__item:nth-child(3n+1):nth-last-child(2) + .feed-grid__item {
-    grid-column: span 3;
-  }
-
-  html[data-onair-pane] .feed-grid__item:nth-child(3n+1):last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1439px) {
+@media (min-width: 1024px) {
   html[data-onair-pane] .feed-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   html[data-onair-pane] .feed-grid__item {
-    grid-column: auto;
     border-right: var(--rule-thin);
-    padding-left: var(--space-5);
-    padding-right: var(--space-5);
   }
 
-  html[data-onair-pane] .feed-grid__item:nth-child(2n+1) {
-    padding-left: 0;
-  }
-
-  html[data-onair-pane] .feed-grid__item:nth-child(2n),
-  html[data-onair-pane] .feed-grid__item:last-child {
+  html[data-onair-pane] .feed-grid__item:nth-child(2n) {
     border-right: none;
-    padding-right: 0;
-  }
-
-  html[data-onair-pane] .feed-grid__item:nth-child(2n+1):last-child {
-    grid-column: 1 / -1;
   }
 }
 

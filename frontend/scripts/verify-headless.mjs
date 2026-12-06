@@ -1079,7 +1079,7 @@ async function scenarios(browser) {
     const pane = await page.evaluate(() => document.documentElement.hasAttribute("data-onair-pane"));
     if (!pane) { skip("onair-pane-grid", "the pane did not open as a desktop pane"); return; }
     const after = await cols();
-    assert(before === 4 && after === 3, "onair-pane-grid", `${before} columns closed, ${after} with the pane open`);
+    assert(before === 3 && after === 2, "onair-pane-grid", `${before} columns closed, ${after} with the pane open`);
   });
   /* One lean word per story (2026-09-26). The card printed the roster's word
      while its aria-label and popup heading read the gated mean, so a card
@@ -1157,7 +1157,10 @@ async function scenarios(browser) {
   });
   /* The Sigil: hover opens, and the popup it points at exists. */
   await withPage(browser, { width: 1440, route: "/" }, "sigil", async (page) => {
-    const sigil = page.locator(".sigil[role='button']").first();
+    // The mark, not the box's centre: on a slug line (every card, and the
+    // leads since 2026-12-06) only the mark and the strokes take the pointer;
+    // the words fall through to the story link.
+    const sigil = page.locator(".sigil[role='button']").first().locator("svg").first();
     await sigil.hover({ force: true });
     await page.waitForTimeout(400);
     const s = await page.evaluate(() => {
@@ -2048,7 +2051,7 @@ async function brandChecks(browser) {
   await withPage(browser, { width: 1440, route: "/" }, "sigil-hover-does-not-eat-clicks", async (page) => {
     const sigil = page.locator("article .sigil").first();
     if (!assert(await sigil.count() === 1, "sigil-hover-does-not-eat-clicks", "a card Sigil to hover")) return;
-    await sigil.hover();
+    await sigil.locator("svg").first().hover();
     await page.waitForTimeout(400);
     const btn = page.locator(".lean-legend__btn").first();
     await btn.click();

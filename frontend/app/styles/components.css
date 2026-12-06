@@ -476,7 +476,11 @@
   text-wrap: pretty;
 }
 
-.story-card__headline .story-card__headline-text { grid-column: 1; grid-row: 1; }
+.story-card__headline .story-card__headline-text,
+.story-card__headline .lead-headline__text { grid-column: 1; grid-row: 1; }
+/* The lead's title keeps its own single class on purpose: the served-page
+   gates (scripts/verify_production.py, verify_sections.py, test_paper.py,
+   verify-headless paper-parity) find headlines by the exact class value. */
 .story-card__headline .story-card__headline-icon { grid-column: 2; grid-row: 1; }
 
 /* The slug: the mark, then two short lines beside it. The word and the
@@ -526,7 +530,10 @@
 
 .story-card .story-card__headline .sigil__lean-label,
 .story-card .story-card__headline .sigil__tally,
-.story-card .story-card__headline .sigil__count {
+.story-card .story-card__headline .sigil__count,
+.lead-story .story-card__headline .sigil__lean-label,
+.lead-story .story-card__headline .sigil__tally,
+.lead-story .story-card__headline .sigil__count {
   display: inline;
   margin: 0;
   font-size: 11px;

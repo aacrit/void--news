@@ -134,6 +134,7 @@ body:has(.mms--open) .fp {
 
 /* Void logo */
 .fp__logo { flex-shrink: 0; }
+.fp__logo-wrap { display: inline-flex; flex-shrink: 0; }
 
 /* Play button */
 .fp__play {
@@ -882,6 +883,15 @@ body:has(.mms--open) .fp {
     left: var(--space-4);
   }
 
+}
+
+/* Off the first column's text (2026-12-06). Between 768 and 1439px the
+   canvas starts 85 to 101px in, and the idle pill (16px in, about 90 wide)
+   sat over column one's headline. Tucked to the edge and without the brand
+   glyph it ends inside the margin. From 1440 the margin is wide enough. */
+@media (min-width: 768px) and (max-width: 1439px) {
+  .fp--compact { left: var(--space-2); }
+  .fp--compact .fp__logo-wrap { display: none; }
 }
 
 /* Desktop (1024px+) */

@@ -16,8 +16,8 @@
 .mf__cards {
   display: flex;
   flex-direction: column;
-  /* Predictable lead-in so the compact band starts on a steady rhythm. */
-  padding-top: var(--space-2);
+  /* No lead-in: the cards' own padding is the rhythm (2026-12-06). */
+  padding-top: 0;
 }
 
 /* v3 (2026-05-14): twin top stories on mobile — both heroes stacked
@@ -28,11 +28,7 @@
   flex-direction: column;
 }
 
-.mf__twin-leads > .msc--hero:not(:last-child) {
-  margin-bottom: var(--space-3);
-  /* Border-bottom is already on .msc--hero; just tighten the spacing so the
-     twins read as a paired unit rather than two unrelated stories. */
-}
+
 
 /* Mobile badge — same visual language as the desktop .lead-story__badge,
    scaled down slightly for the mobile hero context. */
@@ -47,12 +43,18 @@
   /* Stretch link coverage */
 }
 
+/* One rhythm for every card (2026-12-06): the leads take the compact
+   card's padding, and a single stronger rule closes the lead pair. The old
+   section gap plus the list's top padding left about 43px after lead 2
+   against about 15px between every other card. */
 .msc--hero {
-  padding: var(--space-3) 0 var(--space-4);
-  /* Hero is its own zone: larger gap before the compact stream so the eye
-     rests on the lead before scanning the list. */
-  margin-bottom: var(--space-mobile-section-gap, var(--space-6));
-  border-bottom: var(--rule-thin);
+  padding: var(--space-mobile-card-gap, var(--space-4)) 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.mf__twin-leads > .msc--hero:last-child {
+  border-bottom: var(--rule-strong);
 }
 
 /* .msc__hero-image* styles removed 2026-05-13 — mobile lead is text-only. */
@@ -71,27 +73,16 @@
   word-break: break-word;
 }
 
-.msc__headline--hero span {
+/* The title span only: a descendant selector also caught the slug's word
+   and counts once the lead carried the slug line (2026-12-06), and gave each
+   an equal share, so "18 left, 19 right" overprinted "74 sources". */
+.msc__headline--hero > span {
   flex: 1;
   min-width: 0;
 }
 
-/* The lead's margin column (2026-10-17): head and summary in the measure,
-   the Sigil beside both. The summary starts under the head, not under the
-   dial's caption, and takes a fourth line for the width the column costs. */
-.msc__hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  column-gap: var(--space-3);
-  align-items: start;
-}
-.msc__hero-grid > .msc__headline--hero { grid-column: 1; grid-row: 1; }
-.msc__hero-grid > .msc__summary { grid-column: 1; grid-row: 2; -webkit-line-clamp: 6; }
-.msc__hero-grid > .msc__sigil-wrapper--hero { grid-column: 2; grid-row: 1 / span 2; }
 
 /* Sigil stacks vertically in mobile headlines */
-.msc__sigil-wrapper--hero .sigil,
 .msc__headline--compact .sigil {
   flex-direction: column;
   align-items: center;
@@ -106,7 +97,6 @@
    exists on desktop and not on the phone is the same card saying two
    things. Floored at 10px (9px until 2026-09-26), nowrap, allowed to run
    wider than the mark. */
-.msc__sigil-wrapper--hero .sigil__lean-label,
 .msc__headline--compact .sigil__lean-label {
   display: block;
   font-size: 10px;
@@ -204,6 +194,21 @@
 
 .msc__headline--compact > span {
   min-width: 0;
+}
+
+/* The leads: the compact anatomy one and two sizes up. */
+.msc__headline--compact.msc__headline--hero {
+  font-size: clamp(1.375rem, 5.6vw, 1.625rem);
+  line-height: 1.12;
+  margin-bottom: 0;
+}
+
+.mf__twin-leads > .msc--hero:first-child .msc__headline--hero {
+  font-size: clamp(1.625rem, 7vw, 2rem);
+}
+
+.msc__summary--hero {
+  -webkit-line-clamp: 5;
 }
 
 .msc__headline--compact .msc__sigil-wrapper {
@@ -329,7 +334,7 @@
    (hero + pill sit outside .mf__cards; nth-child(n+5) there would drift). */
 .mf__cards > .msc--compact:nth-child(n+5) {
   content-visibility: auto;
-  contain-intrinsic-size: auto 88px;
+  contain-intrinsic-size: auto 180px;
 }
 
 /* ---------------------------------------------------------------------------

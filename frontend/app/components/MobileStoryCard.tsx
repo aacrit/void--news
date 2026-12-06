@@ -132,36 +132,39 @@ export default function MobileStoryCard({
           {/* Hero headline is page <h1> when this card is rank 0 (the
               feed's top story on mobile). Falls back to <h2> for any other
               "hero" usage. UAT 2026-05-13 P0-5 — zero-<h1> page outline. */}
-          {/* The Sigil takes a margin column beside the headline AND the
-              summary (2026-10-17). Inside the headline it set the row's
-              height, so a three-line head sat above an empty block the
-              height of the dial and its caption before the summary began. */}
-          <div className="msc__hero-grid">
-            {globalIndex === 0 ? (
-              <h1 className="msc__headline msc__headline--hero"><span>{story.title}</span></h1>
-            ) : (
-              <h2 className="msc__headline msc__headline--hero"><span>{story.title}</span></h2>
-            )}
-            <div
-              className="msc__sigil-wrapper msc__sigil-wrapper--hero"
-              onPointerDown={handleSigilPointerDown}
-              onPointerUp={handleSigilPointerUp}
-              onPointerLeave={handleSigilPointerUp}
-            >
-              <Sigil data={story.sigilData} size="xl" instant tabbable={false} />
-            </div>
-            {story.summary?.trim() && <p className="msc__summary"><CardSummary text={story.summary} max={140} /></p>}
-            {!story.summary?.trim() && story.summaryWithheld && (
-              <p className="msc__summary story-card__summary--withheld">
-                {withheldSummaryLine(story.source.count)}
-              </p>
-            )}
-            {!story.summary?.trim() && !story.summaryWithheld && (
-              <p className="msc__summary msc__summary--pending">
-                {story.source.count} source{story.source.count !== 1 ? 's' : ''} covering this story
-              </p>
-            )}
-          </div>
+          {/* The phone's leads wear the compact card's anatomy (2026-12-06):
+              head at full measure, a hairline, one slug line, then the
+              summary. The 72px dial in a margin column beside them gave the
+              two leads different text widths (the column was as wide as each
+              caption) and a narrower summary than every card below. Only the
+              headline size marks the rank now. */}
+          {(() => {
+            const Head = globalIndex === 0 ? "h1" : "h2";
+            return (
+              <Head className="msc__headline msc__headline--compact msc__headline--hero">
+                <span>{story.title}</span>
+                <div
+                  className="msc__sigil-wrapper"
+                  onPointerDown={handleSigilPointerDown}
+                  onPointerUp={handleSigilPointerUp}
+                  onPointerLeave={handleSigilPointerUp}
+                >
+                  <Sigil data={story.sigilData} size="sm" instant tabbable={false} />
+                </div>
+              </Head>
+            );
+          })()}
+          {story.summary?.trim() && <p className="msc__summary msc__summary--compact msc__summary--hero"><CardSummary text={story.summary} max={140} /></p>}
+          {!story.summary?.trim() && story.summaryWithheld && (
+            <p className="msc__summary msc__summary--compact story-card__summary--withheld">
+              {withheldSummaryLine(story.source.count)}
+            </p>
+          )}
+          {!story.summary?.trim() && !story.summaryWithheld && (
+            <p className="msc__summary msc__summary--compact msc__summary--pending">
+              {story.source.count} source{story.source.count !== 1 ? 's' : ''} covering this story
+            </p>
+          )}
         </>
       ) : (
         /* Compact layout: headline + inline sm Sigil (40px) + (optional) category row.

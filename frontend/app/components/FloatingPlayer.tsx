@@ -119,7 +119,11 @@ export default function FloatingPlayer() {
       aria-label="Audio player"
     >
       <div className="fp__pill" onClick={openPanel}>
-        <LogoIcon size={16} animation={isPlaying ? "analyzing" : "idle"} className="fp__logo" />
+        {/* Wrapped: LogoIcon sets display inline, so a stylesheet can only hide
+            the wrapper (floating-player.css, 768 to 1439px). */}
+        <span className="fp__logo-wrap" aria-hidden="true">
+          <LogoIcon size={16} animation={isPlaying ? "analyzing" : "idle"} className="fp__logo" />
+        </span>
 
         {isPlaying && (
           <div className="fp__pill-eq" aria-hidden="true">
