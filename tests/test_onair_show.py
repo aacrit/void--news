@@ -707,6 +707,13 @@ def main() -> int:
     score()
     print("--- the timeline ---")
     timeline()
+    # 2026-12-05: the shared sentence splitter and the On Air seal
+    # (tests/test_sentences.py), run here so the gate runs it without a
+    # .github change, which auto-merge refuses.
+    print("--- one sentence splitter, and the seal ---")
+    sys.path.insert(0, str(ROOT / "tests"))
+    import test_sentences  # noqa: E402
+    check(test_sentences.main() == 0, "tests/test_sentences.py passes")
     # 2026-11-08: room_tone(n / SR) came back one sample short of n and the
     # mix's broadcast killed a render after synthesis. Every caller passes n / SR.
     for n in (33408283, 30000001, 48000 * 695 + 1, 7):

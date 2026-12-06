@@ -185,6 +185,13 @@ def produce(tmp: Path) -> None:
     r = P.ShowResult(audio_url="x", duration_seconds=1.0, file_size=1, news_start_seconds=1.0,
                      opinion_start_seconds=None, chapters=[], engine="kokoro", voices="kokoro:a+b")
     check(r.as_row_fields()["audio_voice_label"] == "Two voices", "H-06 the default label is unchanged (Two voices)")
+    # The render encodes an MP3, which needs ffmpeg. The gate's build-check
+    # job has none (only radio-audio installs it), so there the render is
+    # skipped out loud; everywhere ffmpeg exists it runs (2026-12-05).
+    import shutil
+    if not shutil.which("ffmpeg"):
+        print("  [skip] H-06 produce_show render: no ffmpeg on this runner")
+        return
     from briefing.onair_show import parse_show
     show = parse_show(FIXTURE.read_text(encoding="utf-8"))
     cues = P.build_cues(show, None)

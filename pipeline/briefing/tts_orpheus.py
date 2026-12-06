@@ -27,6 +27,7 @@ import time
 from pathlib import Path
 
 from briefing.tts_engines import EngineResult, TurnSpec, _to_24k_mono, PYDUB_AVAILABLE
+from utils.sentences import is_boundary
 
 try:
     from pydub import AudioSegment
@@ -81,7 +82,6 @@ SENTENCE_GAP_MS = 160
 EDGE_KEEP_MS = 120
 MIN_UNIT_WORDS = 4
 
-_ABBR = {"mr", "mrs", "ms", "dr", "st", "sir", "gen", "lt", "col", "no", "vol", "mt", "jr", "sr"}
 _BOUNDARY = re.compile(r"[.!?][\"')\]]?\s+(?=[\"'(]?[A-Z])")
 
 
@@ -146,9 +146,8 @@ def split_sentences(text: str, min_words: int = MIN_UNIT_WORDS) -> list[str]:
     text = re.sub(r"\s+", " ", text).strip()
     pieces, start = [], 0
     for m in _BOUNDARY.finditer(text):
-        tok = re.search(r"(\S+)$", text[start:m.start() + 1])
-        word = (tok.group(1) if tok else "").rstrip(".!?\"')]").lower()
-        if (len(word) == 1 and word.isalpha()) or word in _ABBR:
+        # the shared rule (utils.sentences): no end at an initial, a title or "U.S." before a name
+        if not is_boundary(text[:m.end()], text[m.end():]):
             continue
         pieces.append(text[start:m.end()].strip())
         start = m.end()

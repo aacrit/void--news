@@ -124,11 +124,12 @@ def _sanitize_multiline(text: str | None) -> str | None:
 # JSON-era artifact: a model can emit literal backslash-n instead of real
 # newlines. Always an artifact in editorial text — normalize early.
 _LITERAL_NL_RE = re.compile(r"\s*\\n\s*")
-# Sentence-boundary split, tolerant of a closing quote/paren after the stop.
-_SENT_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|(?<=[.!?][\"'”’])\s+")
-_ABBREV_END_RE = re.compile(
-    r"\b(?:[A-Z]|Mr|Mrs|Ms|Dr|St|Gen|Sen|Gov|Lt|Col|vs|No)\.$"
-)
+# Sentence boundaries: the one shared splitter (utils.sentences, 2026-12-05),
+# which never ends a sentence at an initial, a title or "U.S." before a name.
+try:
+    from utils.sentences import split_sentences as _split_sentences
+except ImportError:  # pragma: no cover - imported as pipeline.briefing.*
+    from pipeline.utils.sentences import split_sentences as _split_sentences  # type: ignore
 
 
 # Sentences per paragraph in the last-resort repair below. Only used when the
@@ -162,17 +163,7 @@ def _ensure_paragraph_structure(text: str) -> str:
         para = para.strip()
         if not para:
             continue
-        buf: list[str] = []
-        for tok in _SENT_SPLIT_RE.split(para):
-            if not tok:
-                continue
-            buf.append(tok)
-            if _ABBREV_END_RE.search(tok.rstrip()):
-                continue  # don't break after "U.S." / "Gen." etc.
-            sentences.append(" ".join(buf))
-            buf = []
-        if buf:
-            sentences.append(" ".join(buf))
+        sentences.extend(_split_sentences(para))
 
     n = _FALLBACK_SENTENCES_PER_PARA
     return "\n\n".join(
@@ -609,7 +600,7 @@ def _check_quality(result: dict, edition: str) -> tuple[bool, dict]:
     # count. It no longer does -- a line is a whole story.
     paragraphs = [p.strip() for p in re.split(r"\n\s*\n", tldr) if p.strip()]
     sentences = [
-        s for p in paragraphs for s in _SENT_SPLIT_RE.split(p) if s and s.strip()
+        s for p in paragraphs for s in _split_sentences(p)
     ]
     words = len(tldr.split())
     report["metrics"]["tldr_paragraphs"] = len(paragraphs)
@@ -785,7 +776,7 @@ def _check_quality(result: dict, edition: str) -> tuple[bool, dict]:
     dash_count = 0
     total_markers = 0
     if script.strip():
-        sentences = re.split(r'(?<=[.!?])\s+', script.strip())
+        sentences = [x for line in script.strip().splitlines() for x in _split_sentences(line)]
         word_counts = []
         for s in sentences:
             cleaned = re.sub(r'^[AB]:\s*', '', s.strip())
