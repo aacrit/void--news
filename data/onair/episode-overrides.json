@@ -52,5 +52,59 @@
     ],
     "audio_voice": "human:founder",
     "audio_voice_label": "Read by void's founder"
+  },
+  "b13a0d99-bb45-4989-98fe-bcebaa7f38f1": {
+    "audio_url": "https://audio.voidvision.org/onair/world/2026-12-06-am.mp3?v=10ab484e",
+    "audio_duration_seconds": 628.5,
+    "audio_file_size": 10069571,
+    "audio_chapters": [
+      {
+        "startTime": 0.0,
+        "title": "Today",
+        "kind": "headlines",
+        "endTime": 38.899
+      },
+      {
+        "startTime": 38.899,
+        "title": "Military Executes Fort Hood Shooter",
+        "kind": "story",
+        "rank": 1,
+        "cluster_id": "4bb4b308-cc71-4e4b-86a6-cd8596463e07",
+        "url": "https://news.voidvision.org/story/1f16decb-e156-4577-a09d-2182b6325780/",
+        "endTime": 153.369
+      },
+      {
+        "startTime": 153.369,
+        "title": "Friendly Fire Inquiry Near Hormuz",
+        "kind": "story",
+        "rank": 2,
+        "cluster_id": "59e39eeb-abe7-4470-b58f-8402c5e0c713",
+        "url": "https://news.voidvision.org/story/cdd37fea-6354-4abf-a957-f4ea5e70b5cf/",
+        "endTime": 260.019
+      },
+      {
+        "startTime": 260.019,
+        "title": "The desk",
+        "kind": "briefs",
+        "endTime": 441.479
+      },
+      {
+        "startTime": 441.479,
+        "title": "Void Opinion",
+        "kind": "opinion",
+        "subtitle": "The Military Execution At Fort Hood Restores Law And Finality",
+        "endTime": 614.308
+      },
+      {
+        "startTime": 614.308,
+        "endTime": 628.509,
+        "title": "Also from Void",
+        "kind": "promo",
+        "subtitle": "Void News",
+        "promo": "site-05-nothing-to-sign"
+      }
+    ],
+    "audio_voice": "human:founder",
+    "audio_voice_label": "Read by void's founder"
   }
 }
