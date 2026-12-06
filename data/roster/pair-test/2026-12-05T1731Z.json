@@ -1,0 +1,100 @@
+{
+ "collected_at": "2026-12-05T17:31:52Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 30,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16347023/AI-lead-human-extinction-years-unless-safeguards-place-Anthropic-investor-warns.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "AI could lead to 'human extinction' within years unless safeguards put in place, Anthropic investor warns",
+      "published": "Sat, 05 Dec 2026 15:28:11 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/anthropic-ai-bbc-laura-kuenssberg-37948413",
+      "title": "Anthropic investor warns of ‘human extinction’ in years without AI safeguards",
+      "published": "Sat, 5 Dec 2026 15:48:57 +0000"
+     }
+    },
+    {
+     "score": 27,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16347211/Man-United-CHAOS-Protestors-hold-team-bus-outside-training-ground-bid-STOP-Coventry-game-Old-Trafford-Mauricio-Pochettino-confronts-fans-amid-anger-Sir-Jim-Ratcliffe-Glazer-family.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Man United stars show the strain after Carrington chaos: Captain Bruno Fernandes apologises to Coventry after protesters delayed match by 95 MINUTES - with police forcing supporters aside in tense scenes",
+      "published": "Sat, 05 Dec 2026 16:41:57 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/man-utd-protest-carrington-live-37948252",
+      "title": "Man Utd vs Coventry LIVE: Pochettino heading for first win after protest chaos delays kick-off",
+      "published": "Sat, 5 Dec 2026 17:20:49 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16346287/fort-hood-execution-shooting-firing-squad-nidal-hassan-live-blog.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Fort Hood killer Nidal Hasan launches last-ditch appeal to Supreme Court to stop firing squad execution",
+      "published": "Sat, 05 Dec 2026 17:25:41 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/us-news/firing-squad-witness-nerve-wracking-37948264",
+      "title": "Firing squad witness on 'nerve wracking' moment as Fort Hood mass killer faces execution today",
+      "published": "Sat, 5 Dec 2026 14:59:24 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 91,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 25,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 315,
+    "left": 10
+   }
+  }
+ }
+}

@@ -1,0 +1,114 @@
+{
+ "collected_at": "2026-11-29T17:12:37Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16330863/Woman-walking-dog-attacked-sexually-assaulted-footpath-police-launch-manhunt-suspect-bitten-animal.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Woman walking dog is attacked and sexually assaulted on footpath as police launch manhunt for suspect 'who was bitten by animal'",
+      "published": "Sun, 29 Nov 2026 16:25:48 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/woman-assault-doncaster-dog-walk-37926983",
+      "title": "Woman 'sexually and physically assaulted' by masked man while walking dog in Doncaster",
+      "published": "Sun, 29 Nov 2026 15:54:40 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16330391/dannii-minogue-russell-brand-encounter-sexual-predator-sentencing.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Dannii Minogue recounts how Russell Brand 'used his height' to intimidate her and 'would not take no for an answer' while cornering her in hallway - and says her warnings that he was a 'vile predator' were ignored",
+      "published": "Sun, 29 Nov 2026 09:02:19 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/dannii-minogue-russell-brand-predator-37926955",
+      "title": "Dannii Minogue slams 'vile predator' Russell Brand who made her feel 'unsafe'",
+      "published": "Sun, 29 Nov 2026 15:49:06 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16330791/Manchester-Uniteds-training-ground-lockdown.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Man United's training ground in lockdown: Police keep guard at Carrington over fan protest after dismal 4-0 defeat by Brentford - as officers with dog handlers patrol outside",
+      "published": "Sun, 29 Nov 2026 16:38:44 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/news/breaking-man-utd-training-ground-37837079",
+      "title": "Police descend on Man Utd training ground after 'balaclava-clad protesters' show up",
+      "published": "Sun, 29 Nov 2026 14:03:16 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 127,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.indiatoday.in/india/story/delimitation-bill-2026-live-updates-parliament-special-session-india-lok-sabha-rajya-sabha-bjp-congress-rahul-gandhi-narendra-modi-3049449-2026-11-29?utm_source=rss",
+      "title": "Live: INDIA bloc leaders meet Pawar in Mumbai hospital over delimitation Bill",
+      "published": "Sun, 29 Nov 2026 08:48:19 +0530"
+     },
+     "left": {
+      "url": "https://www.thehindu.com/news/national/delimitation-bill-special-parliament-session-shiv-sena-mps-in-delhi-live-updates-november-29-2026/article71756744.ece",
+      "title": "Delimitation Bill Live: INDIA bloc leaders reach Mumbai to meet Sharad Pawar",
+      "published": "Sun, 29 Nov 2026 22:27:32 +0530"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/11/islamic-school-in-new-jersey-reports-no-foreign-ties-in-irs-filings-despite-proven-links-to-turkey/",
+      "title": "Islamic school in New Jersey reports no foreign ties in IRS filings despite proven links to Turkey",
+      "published": "Tue, 17 Nov 2026 23:01:12 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 315,
+    "left": 10
+   }
+  }
+ }
+}

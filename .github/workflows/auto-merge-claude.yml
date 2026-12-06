@@ -197,6 +197,8 @@ jobs:
           python tests/test_onair_show.py          # On Air, the conversation: C-01..C-15, the template edition, the score standard, the timeline
           python tests/test_brief_inputs.py           # the brief writer is never handed a story with no summary
           python tests/test_onair_sidecar.py         # the chapters served beside On Air are that episode's; the voice label names who read it
+          python tests/test_onair_human.py           # a recorded read: takes as an engine, the reader's label, the R2 publish and its rollback
+          python tests/test_audio_custody.py         # a person's recorded voice never enters the served audio in git
           python tests/test_history_audio.py
           python tests/test_weekly.py
           python tests/test_weekly_killlist.py      # the kill list in the committed issues, before W-10 can see it served

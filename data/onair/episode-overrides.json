@@ -1,0 +1,110 @@
+{
+  "44b03c8e-fd8f-4f94-838d-832d96112887": {
+    "audio_url": "https://audio.voidvision.org/onair/world/2026-12-05-am.mp3?v=7a238716",
+    "audio_duration_seconds": 660.8,
+    "audio_file_size": 10586271,
+    "audio_chapters": [
+      {
+        "startTime": 0.0,
+        "title": "Today",
+        "kind": "headlines",
+        "endTime": 42.129
+      },
+      {
+        "startTime": 42.129,
+        "title": "Supreme Court Clears Way for Military",
+        "kind": "story",
+        "rank": 1,
+        "cluster_id": "6f91bd2f-5ff1-4d44-9d49-5a9948ab76dc",
+        "url": "https://news.voidvision.org/story/08e0ad88-4974-457c-b767-313951ec001d/",
+        "endTime": 147.909
+      },
+      {
+        "startTime": 147.909,
+        "title": "US Economy Sheds 6000 Jobs in",
+        "kind": "story",
+        "rank": 2,
+        "cluster_id": "c2ed377e-694f-40cc-a24e-f6184e0f61c2",
+        "url": "https://news.voidvision.org/story/938244b7-4520-414c-a2bf-483d8d0089df/",
+        "endTime": 267.209
+      },
+      {
+        "startTime": 267.209,
+        "title": "The desk",
+        "kind": "briefs",
+        "endTime": 417.729
+      },
+      {
+        "startTime": 417.729,
+        "title": "Void Opinion",
+        "kind": "opinion",
+        "subtitle": "Reviving the Military Firing Squad Demands Cold Institutional Scrutiny",
+        "endTime": 646.588
+      },
+      {
+        "startTime": 646.588,
+        "endTime": 660.789,
+        "title": "Also from Void",
+        "kind": "promo",
+        "subtitle": "Void News",
+        "promo": "site-02-outlets"
+      }
+    ],
+    "audio_voice": "human:founder",
+    "audio_voice_label": "Read by void's founder"
+  },
+  "b13a0d99-bb45-4989-98fe-bcebaa7f38f1": {
+    "audio_url": "https://audio.voidvision.org/onair/world/2026-12-06-am.mp3?v=10ab484e",
+    "audio_duration_seconds": 628.5,
+    "audio_file_size": 10069571,
+    "audio_chapters": [
+      {
+        "startTime": 0.0,
+        "title": "Today",
+        "kind": "headlines",
+        "endTime": 38.899
+      },
+      {
+        "startTime": 38.899,
+        "title": "Military Executes Fort Hood Shooter",
+        "kind": "story",
+        "rank": 1,
+        "cluster_id": "4bb4b308-cc71-4e4b-86a6-cd8596463e07",
+        "url": "https://news.voidvision.org/story/1f16decb-e156-4577-a09d-2182b6325780/",
+        "endTime": 153.369
+      },
+      {
+        "startTime": 153.369,
+        "title": "Friendly Fire Inquiry Near Hormuz",
+        "kind": "story",
+        "rank": 2,
+        "cluster_id": "59e39eeb-abe7-4470-b58f-8402c5e0c713",
+        "url": "https://news.voidvision.org/story/cdd37fea-6354-4abf-a957-f4ea5e70b5cf/",
+        "endTime": 260.019
+      },
+      {
+        "startTime": 260.019,
+        "title": "The desk",
+        "kind": "briefs",
+        "endTime": 441.479
+      },
+      {
+        "startTime": 441.479,
+        "title": "Void Opinion",
+        "kind": "opinion",
+        "subtitle": "The Military Execution At Fort Hood Restores Law And Finality",
+        "endTime": 614.308
+      },
+      {
+        "startTime": 614.308,
+        "endTime": 628.509,
+        "title": "Also from Void",
+        "kind": "promo",
+        "subtitle": "Void News",
+        "promo": "site-05-nothing-to-sign"
+      }
+    ],
+    "audio_voice": "human:founder",
+    "audio_voice_label": "Read by void's founder"
+  }
+}

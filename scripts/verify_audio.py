@@ -151,12 +151,24 @@ def main(base: str) -> int:
         _, h, _ = fetch(url, head=True)
         return int(h.get("Content-Length", h.get("content-length", "0")) or 0)
 
+    # A recorded read is served from R2 (never git), so latest.mp3 stays the
+    # Kokoro render of the same edition and brief.json keeps it as
+    # audio_fallback: then the FALLBACK must be the file latest.mp3 is, and the
+    # remote file must simply serve.
+    fallback = brief.get("audio_fallback") if clean.startswith("http") else None
     try:
-        named_size = _size(full)
         latest_size = _size(f"{base}/audio/world/latest.mp3")
-        report("A-07", named_size > 0 and named_size == latest_size,
-               f"audio_url is {named_size} bytes, latest.mp3 is {latest_size} bytes "
-               f"(a mismatch means brief.json names a different episode than the one on air)")
+        if isinstance(fallback, dict) and fallback.get("audio_url"):
+            fb = fallback["audio_url"].split("?")[0]
+            fb_size = _size(fb if fb.startswith("http") else f"{base}{fb}")
+            report("A-07", fb_size > 0 and fb_size == latest_size,
+                   f"remote read; its fallback is {fb_size} bytes, latest.mp3 is {latest_size} bytes "
+                   f"(a mismatch means the fallback names a different episode than the one in git)")
+        else:
+            named_size = _size(full)
+            report("A-07", named_size > 0 and named_size == latest_size,
+                   f"audio_url is {named_size} bytes, latest.mp3 is {latest_size} bytes "
+                   f"(a mismatch means brief.json names a different episode than the one on air)")
     except Exception as e:
         report("A-07", False, f"could not compare audio_url with latest.mp3: {e}")
 

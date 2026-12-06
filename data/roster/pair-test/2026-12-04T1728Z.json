@@ -1,0 +1,126 @@
+{
+ "collected_at": "2026-12-04T17:28:19Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 29,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16345617/Joshua-Kerry-pleads-not-guilty-murdering-Ann-Widdecombe.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Man pleads not guilty to murdering former MP Ann Widdecombe and preparing terrorist attacks against Nigel Farage",
+      "published": "Fri, 04 Dec 2026 16:16:51 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/joshua-kerry-ann-widdecombe-farage-37946095",
+      "title": "Joshua Kerry denies murdering Ann Widdecombe and preparing terrorist acts",
+      "published": "Fri, 4 Dec 2026 15:19:15 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16345643/King-Charles-warns-little-time-lose-harness-risks-AI-convinces-tech-leaders-agree-new-rulebook-protect-humanity.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "King Charles warns 'we have little time to lose' to harness risks of AI as he convinces tech leaders to agree to new rulebook to 'protect humanity'",
+      "published": "Fri, 04 Dec 2026 16:52:54 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/king-charles-warns-theres-little-37945995",
+      "title": "King Charles warns there's 'little time to lose' in protecting humanity from AI threat",
+      "published": "Fri, 4 Dec 2026 15:54:59 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16343231/This-not-drill-Unprecedented-not-ignore-warning-NSA-GCHQ-Google-Microsoft-Anthropic-AI-cracking-encryption-codes-NCSC-urged-bring-forward-guidance-says-ready-2035.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "This is not a drill: Unprecedented 'do not ignore this' warning from NSA, GCHQ, Google, Microsoft and Anthropic on AI cracking encryption codes as NCSC urged to bring forward guidance that says get ready by 2035",
+      "published": "Fri, 04 Dec 2026 00:37:42 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/world-news/ai-threat-microsoft-google-amazon-37940030",
+      "title": "Microsoft, Google, and Amazon among tech giants issuing urgent AI encryption threat warning - 'do not ignore this'",
+      "published": "Fri, 4 Dec 2026 16:14:38 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/crime-desk/article-16339439/Inside-real-life-Dexter-kill-room-Moment-murderer-grins-police-compare-chilling-bedroom-lined-plastic-sheets-scene-serial-killer-show.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Inside the real-life Dexter kill room: Moment murderer grins as police compare chilling bedroom he lined with plastic sheets to a scene out of serial killer show - as he is jailed for life",
+      "published": "Fri, 04 Dec 2026 15:03:59 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/benjamin-day-dexter-airbnb-killer-37945802",
+      "title": "Teen obsessed with TV show Dexter jailed for life for brutal murder of sex worker he lured to Airbnb 'kill room'",
+      "published": "Fri, 4 Dec 2026 15:33:18 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16344945/Chris-Hemsworth-rushed-man-Avengers-Doomsday.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Chris Hemsworth is rushed at by a man while doing an interview at Avengers Doomsday event - as he dramatically shields reporter",
+      "published": "Fri, 04 Dec 2026 17:22:29 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/chris-hemsworth-fan-attack-australia-37945956",
+      "title": "Deranged fan lunges at Chris Hemsworth in terrifying security breach",
+      "published": "Fri, 4 Dec 2026 15:27:33 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 149,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 25,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 313,
+    "left": 10
+   }
+  }
+ }
+}

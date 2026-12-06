@@ -1,0 +1,88 @@
+{
+ "collected_at": "2026-12-03T10:43:20Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 26,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16340117/Maura-Higgins-swipe-Love-Island-host-Olivia-Attwood-ITV-rejected.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Maura Higgins takes swipe at 'new Love Island host' Olivia Attwood as she confirms she was ITV's 'first choice' for job but rejected the offer",
+      "published": "Thu, 03 Dec 2026 08:41:49 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/olivia-attwood-maura-higgins-love-37940215",
+      "title": "Olivia Attwood's awkward response after Maura Higgins takes savage swing at her",
+      "published": "Thu, 3 Dec 2026 10:24:48 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 122,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-916932",
+      "title": "Resisting Arab support for Eisenkot drives up UTJ's demands, delays his swearing-in - analysis",
+      "published": "Thu, 03 Dec 2026 05:55:10 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-02/ty-article/.premium/arab-parties-set-no-conditions-for-eisenkot-but-diverge-ahead-of-confidence-vote/000001a2-3593-de26-afe7-37d7376c0000",
+      "title": "Arab parties set no conditions for Eisenkot, split on backing his PM bid or abstaining",
+      "published": "Wed, 02 Dec 2026 10:30:49 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 315,
+    "left": 10
+   }
+  }
+ }
+}

@@ -61,6 +61,23 @@ SITE_URL = os.environ.get(
     "PODCAST_SITE_URL", "https://news.voidvision.org"
 ).rstrip("/")
 
+# Audio served from outside git (2026-12-05: a recorded read lives in R2 so
+# it can be taken down and never enters the public history). An enclosure on
+# one of these bases needs no local MP3; any other absolute URL still does.
+REMOTE_AUDIO_BASES = tuple(
+    b.strip().rstrip("/") + "/"
+    for b in os.environ.get("PODCAST_REMOTE_AUDIO_BASES", "https://audio.voidvision.org").split(",")
+    if b.strip()
+)
+
+# Per-episode audio that differs from the archived row (keyed by the brief's
+# id): written by scripts/onair_publish_human.py, removed by its --rollback.
+# Without it the next run would rebuild the feed from the row and quietly put
+# the Kokoro file back under that episode.
+EPISODE_OVERRIDES = REPO_ROOT / "data" / "onair" / "episode-overrides.json"
+_OVERRIDE_FIELDS = ("audio_url", "audio_duration_seconds", "audio_file_size", "audio_chapters",
+                    "audio_voice", "audio_voice_label")
+
 ITUNES_NS = "http://www.itunes.com/dtds/podcast-1.0.dtd"
 PODCAST_NS = "https://podcastindex.org/namespace/1.0"
 CONTENT_NS = "http://purl.org/rss/1.0/modules/content/"
@@ -175,6 +192,29 @@ def _local_audio_path(clean_url: str) -> Path | None:
     if not rel or ".." in rel.split("/"):
         return None
     return PUBLIC_DIR / rel
+
+
+def _is_remote(clean_url: str) -> bool:
+    return any(clean_url.startswith(b) for b in REMOTE_AUDIO_BASES)
+
+
+def apply_episode_overrides(rows: list[dict], path: Path | None = None) -> list[str]:
+    """Apply data/onair/episode-overrides.json to the archived rows, in place.
+    Only the audio fields move; a row with no override is untouched."""
+    path = path or EPISODE_OVERRIDES
+    if not path.exists():
+        return []
+    try:
+        overrides = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return [f"episode overrides unreadable ({e}); ignored"]
+    notes = []
+    for row in rows:
+        o = overrides.get(str(row.get("id") or ""))
+        if isinstance(o, dict) and o.get("audio_url"):
+            row.update({k: o[k] for k in _OVERRIDE_FIELDS if k in o})
+            notes.append(f"{row.get('id')}: audio from the override ({o['audio_url'].split('?')[0]})")
+    return notes
 
 
 def _sanitize(text: str) -> str:
@@ -334,9 +374,10 @@ def _playable(episodes: list[dict], edition: str) -> list[dict]:
         clean = _clean_url(audio_url)
         if clean in seen:
             continue
-        local = _local_audio_path(clean)
-        if local is None or not local.is_file():
-            continue
+        if not _is_remote(clean):
+            local = _local_audio_path(clean)
+            if local is None or not local.is_file():
+                continue
         seen.add(clean)
         kept.append(brief)
     if len(kept) != len(episodes):
@@ -465,6 +506,8 @@ def generate_podcast_feeds(editions: list[str] | None = None) -> dict[str, str]:
                 from editorial import corrections as _corr
             except ImportError:
                 from pipeline.editorial import corrections as _corr  # type: ignore
+            for _line in apply_episode_overrides(rows):
+                print(f"  [podcast][override] {_line}")
             for _row in rows:
                 for _line in _corr.apply_brief(_row):
                     print(f"  [podcast][correction] {_line}")

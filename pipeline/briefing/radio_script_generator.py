@@ -51,6 +51,10 @@ try:
     from utils.prohibited_terms import strip_significance
 except ImportError:  # pragma: no cover - package-relative import
     from pipeline.utils.prohibited_terms import strip_significance  # type: ignore
+try:
+    from utils.sentences import split_sentences as _split_sentences
+except ImportError:  # pragma: no cover - package-relative import
+    from pipeline.utils.sentences import split_sentences as _split_sentences  # type: ignore
 
 # ---------------------------------------------------------------------------
 # Void's own lines (original; never borrowed)
@@ -305,7 +309,6 @@ _AMPM_RE = re.compile(r"\b\d{1,2}(?::\d{2})?\s?(?:a\.m\.|p\.m\.|am|pm)(?![\w])",
 _DATELINE_RE = re.compile(r"^[A-Z][A-Z .]{2,}\s*[—–-]\s")
 _TRAILING_ATTR_RE = re.compile(
     r",\s*(?:[A-Z][\w.'-]*\s){0,5}(?:said|says|told|added|noted|announced|stated|according to)[^.]{0,40}\.?\s*$")
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"“])")
 _UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
 
 # ``## STORY 2 | <uuid> | Fed raises rates``  (tolerant: #, ###, **, colons)
@@ -562,7 +565,9 @@ def _seg_label(s: RadioSegment) -> str:
 
 
 def _sentences(text: str) -> list[str]:
-    return [x for x in _SENTENCE_SPLIT_RE.split(text.strip()) if x.strip()]
+    # 2026-12-05: the shared splitter (utils.sentences). The old split at any
+    # stop before a capital cut "the John F. / Kennedy Center" on air.
+    return _split_sentences(text)
 
 
 def _hamming_close(a: str, b: str, max_diff: int = 3) -> bool:

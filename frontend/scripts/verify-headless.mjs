@@ -513,6 +513,21 @@ const dailyAudioWithdrawn = (() => {
   } catch { return false; }
 })();
 
+/* Today's On Air served from the audio bucket (2026-12-05, #62: a recorded
+   read lives on R2, not in the export). The bucket's CORS policy names the
+   production origin, and the player sets crossOrigin=anonymous, so from this
+   sweep's localhost the element loads nothing and every playback scenario
+   reads "paused". The sweep then runs Chromium without the CORS check, so
+   the scenarios play the real file, and asserts separately that the bucket
+   answers the production origin (offsite-audio-cors), which is what a
+   reader's browser needs. */
+const dailyAudioOffsite = (() => {
+  try {
+    const u = JSON.parse(readFileSync(join(OUT, "data/brief.json"), "utf8")).audio_url;
+    return /^https?:\/\//.test(u || "") ? u : null;
+  } catch { return null; }
+})();
+
 /* --scenario=<text>: run only the scenarios whose name contains it, and no
    route audits (for working on one scenario; CI never passes it). */
 const SCENARIO = args.find((a) => a.startsWith("--scenario="))?.slice("--scenario=".length);
@@ -2313,7 +2328,18 @@ function checkSitemap() {
 
 /* ── Run ── */
 const server = await serve(BASE, PORT);
-const browser = await launchChromium();
+const browser = await launchChromium(dailyAudioOffsite ? ["--disable-web-security"] : []);
+if (dailyAudioOffsite) {
+  current = "offsite audio";
+  try {
+    const r = await fetch(dailyAudioOffsite, { headers: { Origin: SITE, Range: "bytes=0-1" } });
+    const acao = r.headers.get("access-control-allow-origin");
+    assert(r.ok && (acao === SITE || acao === "*"), "offsite-audio-cors",
+      `${dailyAudioOffsite.split("?")[0]}: HTTP ${r.status}, Access-Control-Allow-Origin ${acao ?? "none"} for ${SITE}`);
+  } catch (e) {
+    warn("offsite-audio-cors", `could not reach ${dailyAudioOffsite.split("?")[0]}: ${e?.message ?? e}`);
+  }
+}
 const axePath = new URL("../node_modules/axe-core/axe.min.js", import.meta.url).pathname;
 const axeSource = existsSync(axePath) ? readFileSync(axePath, "utf8") : null;
 if (!axeSource) console.log("[warn] axe-core not installed; accessibility rules skipped");

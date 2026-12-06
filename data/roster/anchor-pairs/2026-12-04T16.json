@@ -1,0 +1,38 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 19,
+  "a": {
+   "title": "Kanal-Centre Pompidou, Brussels&apos; most anticipated new art museum, opens its doors",
+   "summary": "A major addition to Europe&apos;s cultural scene: Kanal-Centre Pompidou, the new contemporary art museum in a former Citroen factory complex, is celebrating its opening with a free, nonstop weekend program.",
+   "link": "https://www.dw.com/en/kanal-centre-pompidou-brussels-most-anticipated-new-art-museum-opens-its-doors/a-80001444?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Citroën-Fabrik wird zum Kunstmuseum: In Brüssel eröffnet das mit Spannung erwartete &quot;Kanal-Centre Pompidou&quot;.",
+   "summary": "Europas Kulturlandschaft bekommt Zuwachs: Auf dem Areal der einstigen Citroën-Fabrik in Brüssel öffnet das &quot;Kanal-Centre Pompidou&quot; seine Tore. Ein Museum, das auch Begegnungsstätte und Ideenschmiede sein will.",
+   "link": "https://www.dw.com/de/citroën-fabrik-wird-zum-kunstmuseum-in-brüssel-eröffnet-das-mit-spannung-erwartete-kanal-centre-pompidou/a-80075866?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "RFI",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 21,
+  "a": {
+   "title": "Le Pen and Meloni to meet in Rome despite a ‘dividing line’ over Russia",
+   "summary": "French far-right leader Marine Le Pen is due to meet Italian Prime Minister Giorgia Meloni in Rome on Sunday. Journalist Marion Van Renterghem, whose latest book examines the rise of three of Europe’s leading far-right women, tells RFI what the two stand to gain from the meeting despite their deep divisions over Russia and support for Ukraine.",
+   "link": "https://www.rfi.fr/en/international/20261204-le-pen-and-meloni-to-meet-in-rome-despite-a-dividing-line-over-russia",
+   "published": "Fri, 04 Dec 2026 16:00:14 GMT"
+  },
+  "b": {
+   "title": "Le Pen et Meloni: le rapport à la Russie, «une ligne de fracture difficilement franchissable»",
+   "summary": "Notre grande invitée est Marion Van Renterghem, grand reporter et autrice du livre « Femmes extrêmes », consacré à Marine Le Pen, Giorgia Meloni et Alice Weidel. Elle revient sur les parcours de ces trois figures de l'extrême droite européenne, leurs différences idéologiques, leurs rapports au nationalisme et au progressisme, mais aussi leurs positions sur la Russie et l'Ukraine et leurs conséquen",
+   "link": "https://www.rfi.fr/fr/podcasts/le-grand-invit%C3%A9-international/20261204-le-pen-et-meloni-le-rapport-%C3%A0-la-russie-une-ligne-de-fracture-difficilement-franchissable",
+   "published": "Fri, 04 Dec 2026 07:28:30 GMT"
+  }
+ }
+]
