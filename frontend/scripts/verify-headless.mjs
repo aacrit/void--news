@@ -721,7 +721,15 @@ async function scenarios(browser) {
     await withPage(browser, { width: 1440, route: "/", scheme }, `lean-label-contrast ${scheme}`, async (page) => {
       /* Settled state only. Every card fades in from opacity 0 over 260ms and
          a colour measured through that fade is the animation, not the
-         palette. Finite animations only, or the wordmark's beam never ends. */
+         palette. Finite animations only, or the wordmark's beam never ends.
+         Cards below the fold are content-visibility: auto, so a label's stamp
+         does not exist until something resolves its style, and the contrast
+         read below used to be that something: it started the stamp at its
+         first frame (opacity 0, backwards fill) and measured 1:1. Resolve
+         every label's style first so its animation is in the list. */
+      await page.evaluate(() => {
+        for (const el of document.querySelectorAll(".sigil__lean-label")) void getComputedStyle(el).opacity;
+      }).catch(() => {});
       await page.evaluate(() => Promise.race([
         Promise.all(document.getAnimations()
           .filter((a) => a.effect?.getTiming?.().iterations !== Infinity)
