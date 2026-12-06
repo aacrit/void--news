@@ -1,52 +1,52 @@
 {
- "builtAt": "2026-12-05T09:14:39.392564Z",
- "briefCreatedAt": "2026-12-05T09:14:12.317365+00:00",
+ "builtAt": "2026-12-06T09:06:02.269463Z",
+ "briefCreatedAt": "2026-12-06T09:05:46.351566+00:00",
  "products": {
   "card_headline": {
    "sentences": 30,
-   "anchored": 6,
-   "checked": 5,
+   "anchored": 3,
+   "checked": 3,
    "anchorTypes": [
     "number",
     "quote"
    ],
    "byAnchor": {
-    "number": 6
+    "number": 3
    },
-   "coverage": 16.7
+   "coverage": 10.0
   },
   "card_summary": {
-   "sentences": 217,
-   "anchored": 72,
-   "checked": 56,
+   "sentences": 230,
+   "anchored": 73,
+   "checked": 59,
    "byAnchor": {
-    "number": 72
+    "number": 73
    },
    "anchorTypes": [
     "number",
     "quote"
    ],
-   "coverage": 25.8
+   "coverage": 25.7
   },
   "points": {
-   "sentences": 168,
-   "anchored": 51,
-   "checked": 38,
+   "sentences": 167,
+   "anchored": 42,
+   "checked": 32,
+   "byAnchor": {
+    "number": 42
+   },
    "anchorTypes": [
     "number",
     "quote"
    ],
-   "byAnchor": {
-    "number": 51
-   },
-   "coverage": 22.6,
-   "machinePointsExcluded": 4
+   "coverage": 19.2,
+   "machinePointsExcluded": 0
   },
   "tldr": {
-   "sentences": 41,
-   "anchored": 32,
-   "checked": 32,
-   "coverage": 78.0,
+   "sentences": 24,
+   "anchored": 20,
+   "checked": 20,
+   "coverage": 83.3,
    "anchorTypes": [
     "number",
     "name",
@@ -54,18 +54,18 @@
     "quote"
    ],
    "byAnchor": {
-    "date": 10,
-    "name": 23,
-    "number": 17
+    "date": 6,
+    "name": 16,
+    "number": 9
    },
    "groundingRan": true,
    "shipped": true
   },
   "opinion": {
-   "sentences": 26,
-   "anchored": 15,
-   "checked": 15,
-   "coverage": 57.7,
+   "sentences": 21,
+   "anchored": 7,
+   "checked": 7,
+   "coverage": 33.3,
    "anchorTypes": [
     "number",
     "name",
@@ -73,18 +73,18 @@
     "quote"
    ],
    "byAnchor": {
-    "date": 4,
-    "name": 10,
-    "number": 7
+    "date": 3,
+    "name": 5,
+    "number": 4
    },
    "groundingRan": true,
    "shipped": true
   },
   "onair": {
-   "sentences": 63,
-   "anchored": 45,
-   "checked": 45,
-   "coverage": 71.4,
+   "sentences": 78,
+   "anchored": 38,
+   "checked": 38,
+   "coverage": 48.7,
    "anchorTypes": [
     "number",
     "name",
@@ -92,9 +92,9 @@
     "quote"
    ],
    "byAnchor": {
-    "date": 15,
-    "name": 33,
-    "number": 21
+    "date": 6,
+    "name": 29,
+    "number": 13
    },
    "groundingRan": true,
    "shipped": true
@@ -105,32 +105,35 @@
   "freshKnown": true,
   "fresh": 30,
   "states": {
-   "confirmable": 22,
-   "index cap below writer window": 8
+   "confirmable": 23,
+   "index cap below writer window": 7
   }
  },
  "audit": {
   "shipped": {
    "advisory": {
     "E-13 misattached": 2
+   },
+   "cannot confirm": {
+    "E-13 absent": 2
    }
   },
   "bench": {
    "advisory": {
-    "E-13 misattached": 2
+    "E-13 misattached": 1
    },
    "cannot confirm": {
-    "E-13 misattached": 2
+    "E-13 absent": 1
    }
   }
  },
  "run": {
   "brief": {
-   "cut_sentences": 4,
+   "cut_sentences": 7,
    "cuts_by_reason": {
-    "date": 1,
-    "name": 1,
-    "number": 2
+    "date": 2,
+    "name": 4,
+    "number": 1
    },
    "edition": "world",
    "grounding_ran": {
@@ -140,21 +143,24 @@
    }
   },
   "onair": {
-   "cut_sentences": 0,
-   "cuts_by_reason": {},
+   "cut_sentences": 5,
+   "cuts_by_reason": {
+    "name": 2,
+    "number": 3
+   },
    "grounding_ran": true
   },
-  "startedAt": "2026-12-05T08:55:12Z",
+  "startedAt": "2026-12-06T08:44:23Z",
   "stage2": {
    "candidates": 45,
-   "critique_read": 33,
-   "critique_unread": 10,
-   "cut_sentences": 15,
+   "critique_read": 45,
+   "critique_unread": 0,
+   "cut_sentences": 11,
    "cuts_by_reason": {
-    "number": 13,
+    "number": 14,
     "other story": 2
    },
-   "dropped": 0,
+   "dropped": 1,
    "kept_failing": 0,
    "regenerated": 7,
    "reviewed": true,
@@ -180,5 +186,5 @@
   "F-5": "pass"
  },
  "floorDetail": {},
- "computedAt": "2026-12-05T09:14:53Z"
+ "computedAt": "2026-12-06T09:06:14Z"
 }

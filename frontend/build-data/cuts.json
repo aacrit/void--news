@@ -1,15 +1,54 @@
 {
-  "builtAt": "2026-12-05T09:14:39.392564Z",
+  "builtAt": "2026-12-06T09:06:02.269463Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "4ebcdfe9-259b-417c-8b91-3989eb981885",
-      "title": "Donald Trump Says Vladimir Putin Will Skip Miami G20 Summit",
+      "id": "6b59e3c2-629c-4878-bf2e-086d19c4bdbb",
+      "title": "Donald Trump Issues Posthumous Clemency for Jazz Singer Billie Holiday",
       "sentences": [
         {
-          "text": "Trump announced that up to 15 non-member world leaders have been invited to the evening event in a nonspeaking capacity, including Nigerian President Bola Tinubu and Australian Prime Minister Anthony Albanese.",
+          "text": "Her 1939 recording of \"Strange Fruit,\" an anti-lynching anthem, has been cited by historians and biographers as a focal point of federal scrutiny that preceded her narcotics prosecution.",
           "rule": "E-13",
-          "message": "summary puts 15 beside \"australian prime minister anthony albanese\", but no source sentence carrying 15 names it and one names another \"australian ...\": \"Trump announced that up to 15 non-member world leaders have been invited to the evening ev\""
+          "message": "summary puts 1939 beside \"strange fruit\", but no source sentence carrying 1939 names it and one names another \"strange ...\": \"Her 1939 recording of \"Strange Fruit,\" an anti-lynching anthem, has been cited by historia\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "266c3ced-78fa-4b17-97b2-4c4523a9ac7a",
+      "title": "United States and European Officials Hold Consultations on Ukraine Negotiations",
+      "sentences": [],
+      "points": [
+        {
+          "text": "RT focused on European security architecture disagreements and the size of the 11-party format, while Anadolu Agency led with comments from Kremlin spokesman Dmitry Peskov questioning the utility of EU participation.",
+          "rule": "E-13",
+          "message": "summary states 11, which appears in none of the source articles: source it or cut it"
+        }
+      ],
+      "left": []
+    },
+    {
+      "id": "4db0f3c0-ed07-4358-9b53-f4b85dc5f1b2",
+      "title": "Jake Weatherald Earns Australia Test Squad Recall for New Zealand Series",
+      "sentences": [
+        {
+          "text": "South Australian opener Jake Weatherald was named as the 14th member of Australia's Test squad on December 6, 2026, edging out Cameron Bancroft for the final spot ahead of the four-Test series against New Zealand starting Wednesday in Perth.",
+          "rule": "E-13",
+          "message": "summary puts 2026 beside \"cameron bancroft\", but no source sentence carrying 2026 names it and one names another \"cameron ...\": \"South Australian opener Jake Weatherald was named as the 14th member of Australia's Test s\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "7bfb4cb7-f9b5-450e-b92a-5a9b7c4eb5d0",
+      "title": "Luigi Mangione Requests Twenty-Five-Year Sentence in Brian Thompson Killing",
+      "sentences": [
+        {
+          "text": "The defense document detailed Mangione's history, noting he suffered debilitating brain fog while attending the University of Pennsylvania between 2016 and 2020 and sustained a severe back injury while surfing in Hawaii on Jan. 30, 2022.",
+          "rule": "E-13",
+          "message": "summary puts 2022 beside \"university of pennsylvania\", but no source sentence carrying 2022 names it and one names another \"university ...\": \"The defense document detailed Mangione's history, noting he suffered debilitating brain fo\""
         }
       ],
       "points": [],
