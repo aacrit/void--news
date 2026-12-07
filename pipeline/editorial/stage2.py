@@ -741,6 +741,25 @@ def review_bench(supabase, candidate_ids: list[str],
 # 8d.5: the final ordering, over the bench
 # ---------------------------------------------------------------------------
 
+def bench_lift(rows: list[dict], others: list[dict]):
+    """The lift that puts every genuine candidate above every non-candidate.
+
+    Pure, so the 2026-09-09 defect has a direct test (tests/
+    test_editorial_stage.py): a near-duplicate the guard removed carries the
+    NEGATIVE sentinel NEAR_DUP_REMOVED_RANK and must not become the minimum
+    the lift is measured from. Returns (lift, floor, low, genuine, removed);
+    lift is 0 when there is nothing to lift.
+    """
+    removed = [r for r in rows if r.get("_near_dup_removed")
+               or (r.get("rank_world") or 0) < 0]
+    genuine = [r for r in rows if r not in removed]
+    if not genuine or not others:
+        return 0.0, 0.0, 0.0, genuine, removed
+    floor = max((r.get("rank_world") or 0) for r in others)
+    low = min((r.get("rank_world") or 0) for r in genuine)
+    return max(0.0, (floor + 1.0) - low), floor, low, genuine, removed
+
+
 def order_feed(supabase, sources, survivors: list[str], verbose: bool = True) -> int:
     """Re-run the feed ordering over the survivors and lift them clear.
 
@@ -778,21 +797,16 @@ def order_feed(supabase, sources, survivors: list[str], verbose: bool = True) ->
         # guard had just REMOVED above all 65 non-candidates and ships it into
         # feed.json as row 35. The lift is meant to preserve an invariant and
         # instead it inverted one.
-        removed = [r for r in rows if r.get("_near_dup_removed")
-                   or (r.get("rank_world") or 0) < 0]
-        genuine = [r for r in rows if r not in removed]
-        if genuine:
-            floor = max((r.get("rank_world") or 0) for r in others)
-            low = min((r.get("rank_world") or 0) for r in genuine)
-            lift = (floor + 1.0) - low
-            if lift > 0:
-                for r in genuine:
-                    r["rank_world"] = round((r.get("rank_world") or 0) + lift, 2)
-                if verbose:
-                    print(f"  Bench lifted {lift:.1f} points clear of "
-                          f"{len(others)} non-candidates (highest {floor:.1f})"
-                          + (f"; {len(removed)} near-duplicate(s) left at their "
-                             f"sentinel" if removed else ""))
+        lift, floor, low, genuine, removed = bench_lift(rows, others)
+        if lift > 0:
+            for r in genuine:
+                r["rank_world"] = round((r.get("rank_world") or 0) + lift, 2)
+            if verbose:
+                print(f"  Bench lifted {lift:.1f} points clear of "
+                      f"{len(others)} non-candidates (highest {floor:.1f}, "
+                      f"lowest candidate {low:.1f})"
+                      + (f"; {len(removed)} near-duplicate(s) left at their "
+                         f"sentinel" if removed else ""))
     changed = 0
     for r in rows:
         new = r.get("rank_world", 0)

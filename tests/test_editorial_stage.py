@@ -149,15 +149,42 @@ def main() -> int:
         # The lift must be measured from the lowest GENUINE candidate, not from
         # a near-duplicate's negative sentinel. On 2026-09-09 it was not, and a
         # lift of 48.04 instead of 0.32 carried a cluster the guard had removed
-        # to +47.04, above every non-candidate. A lift far larger than the
-        # spread of the bench is the signature.
-        m = re.search(r"Bench lifted ([\d.]+) points clear", out)
-        if m and float(m.group(1)) > 40:
-            print(f"FAIL: bench lift of {m.group(1)} looks like a near-dup "
-                  f"sentinel leaked into the minimum")
+        # to +47.04, above every non-candidate. This used to be judged by size
+        # ("a lift over 40 is a leak"), which fired on main on 2026-12-06 for a
+        # genuine 40.4: the gates had demoted a real candidate to 20.1 under a
+        # non-candidate at 59.5, and no sentinel was in the bench. The stage
+        # now prints the minimum it measured from, and the defect is exactly
+        # that minimum being negative. The arithmetic itself is tested below
+        # with a planted sentinel.
+        m = re.search(r"Bench lifted ([\d.]+) points clear .*?lowest candidate (-?[\d.]+)", out)
+        if not m:
+            print("FAIL: the lift line does not name the candidate it was measured from")
             ok = False
-        elif m:
-            print(f"PASS: bench lift of {m.group(1)} is measured from a real candidate")
+        elif float(m.group(2)) < 0:
+            print(f"FAIL: bench lift of {m.group(1)} was measured from {m.group(2)}, "
+                  f"a near-dup sentinel")
+            ok = False
+        else:
+            print(f"PASS: bench lift of {m.group(1)} is measured from a real candidate "
+                  f"({m.group(2)})")
+
+        # The 2026-09-09 case, planted: a removed near-dup at the sentinel
+        # must not set the minimum, and must not be lifted.
+        sys.path.insert(0, str(ROOT / "pipeline"))
+        from editorial.stage2 import bench_lift
+        from ranker.feed_ranker import NEAR_DUP_REMOVED_RANK
+        bench = [{"id": "a", "rank_world": 46.36}, {"id": "b", "rank_world": 50.0},
+                 {"id": "dup", "rank_world": NEAR_DUP_REMOVED_RANK, "_near_dup_removed": True}]
+        lift, floor, low, genuine, removed = bench_lift(bench, [{"id": "x", "rank_world": 46.04}])
+        planted_ok = (abs(lift - 0.68) < 1e-6 and low == 46.36
+                      and [r["id"] for r in removed] == ["dup"]
+                      and "dup" not in [r["id"] for r in genuine])
+        if planted_ok:
+            print("PASS: a planted near-dup sentinel neither sets the lift nor is lifted")
+        else:
+            print(f"FAIL: planted sentinel: lift={lift} low={low} "
+                  f"removed={[r['id'] for r in removed]}")
+            ok = False
 
         # 3c. The merge invariant: ONLY a merge survivor gains articles, and it
         #     gains exactly its donor's. A clean cluster that was in no merge

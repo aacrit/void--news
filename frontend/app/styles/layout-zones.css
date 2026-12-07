@@ -122,11 +122,7 @@
   margin-bottom: var(--space-2);
 }
 
-@media (min-height: 1024px) {
-  .lead-story--twin .lead-summary {
-    -webkit-line-clamp: 5;
-  }
-}
+
 
 /* Below 1024px the twin collapses to a vertical stack — both still marked
    "Top Story", just one above the other. The divider becomes a horizontal
@@ -168,9 +164,21 @@
    the same grid tracks at 1024-1279px, mixed row heights cause uneven
    baselines and ragged column tops. align row tops, let each card height
    fit content. */
+/* Equal-height rows (2026-12-06). Each card used to stop at its own
+   height, so in one row the bottom rules landed at four heights and the
+   column rules stopped and restarted between rows. The item stretches to
+   the row and the card fills the item, so a row closes on one line. */
 .feed-grid {
-  align-items: start;
-  grid-auto-rows: max-content;
+  align-items: stretch;
+}
+
+.feed-grid__item {
+  display: flex;
+}
+
+.feed-grid__item > .story-card {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 
@@ -606,11 +614,49 @@ html[data-fv-seen] .fv-note {
    halves discarded an order the pipeline had already decided.
    =========================================================================== */
 @media (min-width: 1024px) {
+  /* The leads sit on the feed's own three columns (2026-12-06): rank 0 spans
+     two, rank 1 takes the third, so the line between them IS the grid's
+     second column rule. Same gutter model as .feed-grid (responsive.css).
+     One rule closes the zone: .hero-slot's, not one per lead. */
   .lead-twin {
-    grid-template-columns: 1.3fr 1fr;
+    grid-template-columns: 2fr 1fr;
+    gap: 0;
+    align-items: stretch;
+    width: auto;
+    margin-inline: calc(-1 * var(--space-5));
+    margin-bottom: 0;
+  }
+  .lead-twin > .lead-story {
+    padding-inline: var(--space-5);
+    border-bottom: none;
+  }
+  .lead-twin > .lead-story:first-child {
+    border-right: var(--rule-thin);
+    padding-right: var(--space-5);
+  }
+  .lead-twin > .lead-story:first-child .lead-headline {
+    font-size: var(--type-lead-headline);
   }
   .lead-twin > .lead-story:nth-child(2) .lead-headline {
     font-size: clamp(1.25rem, 0.95rem + 1vw, 1.8rem);
+  }
+  /* One clamp per tier: the wide lead 4 lines, the narrow one 5. */
+  .lead-twin > .lead-story:first-child .lead-summary {
+    -webkit-line-clamp: 4;
+  }
+  .lead-twin > .lead-story:nth-child(2) .lead-summary {
+    -webkit-line-clamp: 5;
+    max-width: none;
+  }
+  /* The rank 0 mark one size up, still on the slug line. */
+  .lead-twin > .lead-story:first-child .story-card__headline .sigil > svg:first-child {
+    width: 36px;
+    height: 36px;
+  }
+  /* The On Air pane takes a column from the feed: the leads go 1:1 over
+     the two columns that are left. */
+  html[data-onair-pane] .lead-twin {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

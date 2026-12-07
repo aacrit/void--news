@@ -416,9 +416,9 @@ One grid definition for the feed, the lead split and the Deep Dive body.
 | Zone | Selector | Behaviour |
 |---|---|---|
 | Lead split | `.lead-split` | 50/50 image and text when rank 0 has a cached image; one column on a phone |
-| Lead twin | `.lead-twin` | **`1.3fr 1fr` at 1024px and up, with rank 1's headline one notch down.** The ranker had already decided an order; two identical halves discarded it |
-| Feed grid | `.feed-grid` | `align-items: start`, `grid-auto-rows: max-content`, so cards with different headline sizes do not ragged-baseline |
-| Wire grid | `desktop-feed.css` | 5 columns at 1440px and up, 4 at 1024 to 1439 |
+| Lead twin | `.lead-twin` | **On the feed's three columns at 1024px and up (2026-12-06): rank 0 spans two, rank 1 takes the third**, so the line between them is the grid's second column rule. Both leads use the card anatomy (head, hairline, slug, summary); only headline size marks rank. 1:1 with the On Air pane open. Stacked below 1024px |
+| Feed grid | `.feed-grid` (`responsive.css`) | **One 3-column grid from 1024px, 2 from 768px, 2 with the On Air pane open** (2026-12-06; was 4 at 1440 with a stretched short last row). Equal columns: each item has a symmetric `--space-5` gutter and the grid pulls out by one gutter, so the rule is the true column boundary. Rows stretch (`align-items: stretch`), so a row closes on one bottom rule. `lib/useGridColumns.ts` mirrors the count |
+| Phone feed | `mobile-feed.css` | One column. The two leads use the compact card anatomy at full measure (no dial margin column, 2026-12-06), one card padding rhythm throughout, a stronger rule closing the lead pair |
 | Bias snapshot | `.bias-snapshot--inline`, `--rail` | Horizontal strip in the Deep Dive header; vertical column in the right rail at 1280px and up |
 | Deep Dive body | `.dd-body--2col` | `1.7fr 1fr` at 1280px, `1.6fr 1fr` at 1440px and up, one column below |
 

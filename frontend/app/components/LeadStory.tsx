@@ -7,6 +7,7 @@ import Sigil from "./Sigil";
 import { hapticLight } from "../lib/haptics";
 import { BASE_PATH } from "../lib/utils";
 import CardSummary from "./CardSummary";
+import { withheldSummaryLine } from "../lib/summaryHygiene";
 
 interface LeadStoryProps {
   story: Story;
@@ -53,7 +54,10 @@ export default function LeadStory({ story, rank = 0, onStoryClick, kbdFocused, t
   const HeadingTag: "h1" | "h2" = rank === 0 ? "h1" : "h2";
   const textContent = (
     <div data-slot="text" className={useSplit ? "lead-split__text" : undefined}>
-      <HeadingTag className={useSplit ? "lead-headline" : "lead-story__headline"}>
+      {/* The lead wears the card's own anatomy (2026-12-06): head at full
+          measure, then a hairline and one slug line with the mark, the same
+          as every card below it. Only size marks the rank. */}
+      <HeadingTag className={useSplit ? "lead-headline story-card__headline" : "lead-story__headline"}>
         {/* Screen-reader-only "Top story" — the visual badge was removed
             2026-08-06 (the accented divider + position #1 carry the signal),
             but the semantic cue is preserved for assistive tech. */}
@@ -71,7 +75,12 @@ export default function LeadStory({ story, rank = 0, onStoryClick, kbdFocused, t
       {story.summary?.trim() && (
         <p className={useSplit ? "lead-summary" : "lead-story__summary"}><CardSummary text={story.summary} max={useSplit ? 240 : 400} /></p>
       )}
-      {!story.summary?.trim() && (
+      {!story.summary?.trim() && story.summaryWithheld && (
+        <p className={`${useSplit ? "lead-summary" : "lead-story__summary"} story-card__summary--withheld`}>
+          {withheldSummaryLine(story.source.count)}
+        </p>
+      )}
+      {!story.summary?.trim() && !story.summaryWithheld && (
         <p className={`${useSplit ? "lead-summary" : "lead-story__summary"} lead-story__summary--pending`}>
           {story.source.count} source{story.source.count !== 1 ? 's' : ''} covering this story
         </p>
