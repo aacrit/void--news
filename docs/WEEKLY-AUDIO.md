@@ -87,8 +87,8 @@ entrance    11.4 s, "Void Opinion": On Air's cue, unchanged; H speaks 9.8 s in, 
 EDITORIAL   H  "This is Void Opinion. <headline>." then Void's column, paragraph by paragraph, AS WRITTEN
                                                                        [bed: editorial, the slow room,
                                                                         never on the tonic]
-CLOSE       H  the question the week leaves open; "That's The Argument, from Void News. Every source,
-               every story, scored for bias."                          [bed: close, rising]
+CLOSE       H  the question the week leaves open; "That's The Argument, from Void News. The week, from
+               one shared edition." (CEO 2026-12-07)                   [bed: close, rising]
 outro       18.0 s featured: the cadence with the hook at half speed and the bell above it, a riser,
             the landing on D MAJOR held on a sub with a bell arpeggio, the pad falling to silence;
             the house promo rides it

@@ -18,6 +18,22 @@ lives in this file.
 
 ---
 
+## 2026-12-07: The Argument paused on the page, its sign-off retired (CEO KDDs)
+
+- **/audio and /press printed "Sundays"** for The Argument over five Sundays
+  with no recording (Issues 33 to 37). The label is now read from the issues:
+  "Sundays" while the newest carries audio, otherwise "Paused after" the last
+  one that did (`lib/weeklyAudio.argumentCadence`). `/audio`'s meta description
+  no longer says "on Sundays". `frontend/test/copy-facts.test.mjs` check O fails
+  on the literal returning.
+- **The Argument's sign-off** was "Every source, every story, scored for bias.",
+  the retired six-axes pitch. `CLOSE_TAG` is now "The week, from one shared
+  edition." W-17 accepts the old tag only for a week starting on or before
+  2026-10-26 (Issue 32, the last recording), so the committed rundown still
+  renders as recorded and no new script can carry it.
+
+---
+
 ## The promise rebuilt on verification, and /standards published (2026-12-07, CEO Move 2)
 
 `/press`, `/about`, `/sources`, `/film`, site and home meta, the manifest and the share-card taglines now lead with one shared edition, the same for every reader, its summaries checked against the reporting they were written from. Retired as untrue: "six axes on every story", a "written explanation" for every score, "per-article bias analysis", the two-things lean, "the same story always scores the same way". Desk review caught the first rewrite saying "its numbers and quotations are checked": E-13 reads figures of two digits or more (not single digits, spelled numbers or "30km") and E-14 quotations of four words or more, so short surfaces now claim only that a check runs and long ones give the exact scope. Gate: `test_engine_health.py` §4c (retired claims and unscoped check claims, with planted defects from the copy that shipped). `/standards` publishes the rigor record that was internal: tested share per product (26% of summary sentences on 2026-12-06), cuts by reason, the cut-and-publish audit, 18 corrections, the 63-build trend and the failed lean pair test; ST-01..ST-05 gate the served page.
