@@ -18,6 +18,12 @@ lives in this file.
 
 ---
 
+## Press time: the Worker starts the edition at 08:10 UTC (2026-12-07, CEO Move 3)
+
+`worker/src/press.ts` adds a `scheduled` handler on a `10 8 * * *` cron. It dispatches `pipeline.yml` on main through the GitHub API with the `GH_DISPATCH_TOKEN` Worker secret, unless the live Paper page's `<time dateTime>` (which is `feed.builtAt`) is already today or a pipeline run is queued or in progress. Why: GitHub started the crons 6-10 h late, so since 2026-10-20 the edition finished anywhere from 00:28 to 20:20 UTC (median 14:31), and a Claude scheduled task delivered 20-44 h late. A dispatched run skips the schedule-only stand-down guard; the later GitHub crons stand down on today's builtAt, and the `news-pipeline` concurrency group queues rather than cancels. Without the secret the trigger logs and does nothing. Tests: `worker/test/press.test.ts` (6).
+
+---
+
 ## The Argument, Issue 33: shipped without audio; the /audio check tied to the newest issue (2026-11-09)
 
 The Sunday run (weekly-digest 42527822917) published Issue 33, its script

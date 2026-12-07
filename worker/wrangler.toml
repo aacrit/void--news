@@ -28,3 +28,11 @@ database_id = "ce47791c-ea80-4007-bfbf-f9ec4070107a"
 # schema.sql is the baseline; later changes are numbered files here, applied
 # with `npm run db:migrate` (wrangler d1 migrations apply void-live --remote).
 migrations_dir = "migrations"
+
+# Press time (WS5): dispatch pipeline.yml at 08:10 UTC, after the 08:00 UTC
+# Gemini quota reset. Not minute 0 or 30. The GitHub crons remain as backups
+# and stand down on today's builtAt. Needs the GH_DISPATCH_TOKEN secret:
+#   npx wrangler secret put GH_DISPATCH_TOKEN
+# Without it the trigger logs and does nothing.
+[triggers]
+crons = ["10 8 * * *"]
