@@ -20,7 +20,11 @@ GitHub Actions (daily 00:13 UTC cron, plus 04:13 and 10:07 as backups: GitHub
   quota reset runs the edition and the rest stand down on today's builtAt; one
   that starts before 08:00 waits up to 45 min or stands down; no cron on minute
   0 or 30. A scheduled task cannot dispatch reliably: its messages arrived
-  20-44 h late, 2026-11-10/11)
+  20-44 h late, 2026-11-10/11.
+  A Cloudflare Worker cron (`worker/src/press.ts`, 08:10 UTC) dispatches
+  pipeline.yml with the `GH_DISPATCH_TOKEN` secret unless today's edition is
+  live (Paper `<time>` = builtAt) or a run is queued; a no-op without the
+  secret, and the GitHub crons above stay as backups)
   → pipeline → pipeline_state.db (SQLite, VOID_SQLITE_PATH)
   → static JSON + MP3 committed to the repo
   → pipeline.yml dispatches deploy-cloudflare.yml (workflow_run kept as a 2nd path)

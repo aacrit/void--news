@@ -11,6 +11,12 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## Press time: set the Worker's GitHub token, then watch a week (2026-12-07)
+
+The 08:10 UTC Worker dispatch is deployed with the Worker but is a no-op until the CEO stores a fine-grained GitHub token (Actions read/write on aacrit/void--news only, 90-day expiry) as `GH_DISPATCH_TOKEN` (`npx wrangler secret put GH_DISPATCH_TOKEN` in `worker/`). Renew it every 90 days. After a week, confirm `feed.builtAt` lands near 08:10 UTC plus the pipeline runtime (about 1.5-2 h). A failed dispatch shows only in Worker logs; the GitHub crons cover it.
+
+---
+
 ## Blocked on a CEO decision
 
 **The pair test has a number, and it says stop (2026-10-28).** First scoring,
