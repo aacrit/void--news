@@ -81,7 +81,7 @@ jobs:
 
   build-check:
     runs-on: ubuntu-24.04  # Playwright 1.58 cannot install on 26.04 (ubuntu-latest from 2026-11)
-    timeout-minutes: 20
+    timeout-minutes: 30  # passes in 15-18 min; 20 timed out run 47713722330 (2026-12-06)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
