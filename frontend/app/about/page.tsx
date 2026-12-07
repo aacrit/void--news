@@ -11,7 +11,7 @@ import { pageMetadata } from "../lib/siteMeta";
 export const metadata: Metadata = pageMetadata({
   title: "About | Void News",
   description:
-    "Why Void News exists, how the six-axis bias engine reads every article, and what makes a newsroom with no paywall and no feed tuned to you.",
+    "Why Void News exists, how its one shared edition is checked, how each bias score is set, and what makes a newsroom with no paywall and no feed tuned to you.",
   path: "/about/",
 });
 

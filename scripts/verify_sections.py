@@ -44,6 +44,17 @@ Checks, against the LIVE site (stdlib only, like verify_production.py):
   G-02  the landing links UNDERTOW and VOID RUN, never a withdrawn game, and
         UNDERTOW states that its puzzles are a fixed rotation that repeats
   G-03  no em or en dash and no kill-list term in served Games prose
+  ST-01 /standards/ resolves to itself, titled "Standards | Void News", one <h1>
+  ST-02 every count the page prints for the latest edition (sentences and
+        tested sentences per product, and the summary callout) equals the
+        docs/data/rigor-series.csv row for the build the page says it shows
+        (its data-built-at). The page is the accuracy record; a number on it
+        that the record does not hold is the failure it exists to prevent.
+  ST-03 the trend has one point per series row up to that build, and the
+        corrections count equals the ledger (pipeline/editorial/corrections.json)
+  ST-04 no em or en dash and no kill-list term in the served prose
+  ST-05 the text of no sentence cut at export (build-data/cuts.json) is
+        served: it was wrong, and the page prints the rule and the count only
 
 Exit 1 on any failure; prints one line per check. Run by verify-production.yml.
 """
@@ -529,6 +540,9 @@ def main(site: str) -> int:
     # TH-01..TH-04 — a published History thesis page, if any.
     check_thesis(base)
 
+    # ST-01..ST-05 — /standards, the accuracy record.
+    check_standards(base)
+
     return 0 if ok else 1
 
 
@@ -783,6 +797,118 @@ def check_games(base: str) -> None:
     report("G-03", bool(pages) and not hits,
            f"{len(pages)} page(s), no dash or kill-list term" if pages and not hits
            else ("no page to read" if not pages else "; ".join(hits[:3])))
+
+
+STANDARDS_TITLE = "Standards | Void News"
+STANDARDS_PRODUCTS = ("card_headline", "card_summary", "points", "tldr", "opinion", "onair")
+
+
+def _repo_file(*parts: str) -> Path:
+    return Path(__file__).resolve().parents[1].joinpath(*parts)
+
+
+def _series_rows() -> list[dict]:
+    import csv
+    try:
+        with _repo_file("docs", "data", "rigor-series.csv").open(encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+    except OSError:
+        return []
+
+
+def check_standards(base: str) -> None:
+    """ST-01..ST-05 — /standards prints the record, and only the record.
+
+    Run against the live site, this compares the served page with the files
+    in the checkout beside this script. The series is keyed by build, so a
+    page built from an older edition is compared with that edition's row, not
+    with whatever the checkout holds now.
+    """
+    codes = ("ST-02", "ST-03", "ST-04", "ST-05")
+    try:
+        status, final, doc = fetch(f"{base}/standards/")
+    except urllib.error.HTTPError as e:
+        report("ST-01", False, f"/standards/ HTTP {e.code}")
+        for c in codes:
+            report(c, False, "skipped (no page)")
+        return
+    except Exception as e:
+        report("ST-01", False, f"/standards/ {type(e).__name__}: {e}")
+        for c in codes:
+            report(c, False, "skipped (no page)")
+        return
+    landed = final.rstrip("/").endswith("/standards")
+    title = re.search(r"<title>([^<]*)</title>", doc)
+    title_text = unescape(title.group(1)).strip() if title else ""
+    h1s = len(re.findall(r"<h1\b", doc))
+    report("ST-01", status == 200 and landed and title_text == STANDARDS_TITLE and h1s == 1,
+           f"{status} at {final}, title {title_text!r}, {h1s} <h1>")
+
+    # ST-02 — the latest edition's counts against the series row for its build.
+    m = re.search(r'data-built-at="([^"]*)"', doc)
+    built = m.group(1) if m else ""
+    rows = _series_rows()
+    row = next((r for r in rows if r.get("built_at") == built), None)
+    if not built or row is None:
+        report("ST-02", False, f"page shows build {built or '(none)'}; "
+               + ("no series row for it" if rows else "no rigor-series.csv beside this script"))
+    else:
+        served = {pm: (int(sv), int(cv)) for pm, sv, cv in re.findall(
+            r'data-st-product="([a-z_]+)" data-st-sentences="(\d+)" data-st-checked="(\d+)"', doc)}
+        wrong = []
+        for p in STANDARDS_PRODUCTS:
+            want = (int(row[f"{p}_sentences"] or 0), int(row[f"{p}_checked"] or 0))
+            if served.get(p) != want:
+                wrong.append(f"{p} served {served.get(p)} vs record {want}")
+        cs = re.search(r'data-st-coverage="(\d+)/(\d+)"', doc)
+        want = (int(row["card_summary_checked"] or 0), int(row["card_summary_sentences"] or 0))
+        if not cs or (int(cs.group(1)), int(cs.group(2))) != want:
+            wrong.append(f"summary callout {cs.groups() if cs else None} vs record {want}")
+        report("ST-02", not wrong,
+               f"build {built}: {len(served)} products match the series row"
+               if not wrong else "; ".join(wrong[:4]))
+
+    # ST-03 — the trend's length and the corrections count.
+    issues = []
+    pts = re.search(r'data-st-points="(\d+)"', doc)
+    if built and rows:
+        expect = sum(1 for r in rows if r.get("built_at", "") <= built)
+        if not pts or int(pts.group(1)) != expect:
+            issues.append(f"trend has {pts.group(1) if pts else 'no'} points, series has {expect} up to {built}")
+    try:
+        ledger = json.loads(_repo_file("pipeline", "editorial", "corrections.json")
+                            .read_text(encoding="utf-8")).get("corrections", [])
+    except (OSError, ValueError):
+        ledger = None
+    cc = re.search(r'data-st-count="(\d+)"', doc)
+    if ledger is None:
+        issues.append("no corrections ledger beside this script")
+    elif not cc or int(cc.group(1)) != len(ledger):
+        issues.append(f"page counts {cc.group(1) if cc else 'no'} corrections, ledger holds {len(ledger)}")
+    report("ST-03", not issues,
+           "trend and corrections count match the record" if not issues else "; ".join(issues))
+
+    # ST-04 — dash and kill list on the served prose.
+    body = strip_chrome(doc)
+    hits = []
+    if re.search(r"[\u2014\u2013]", unescape(body)):
+        mm = re.search(r".{0,50}[\u2014\u2013].{0,50}", unescape(body))
+        hits.append("dash: ..." + (mm.group().replace("\n", " ") if mm else ""))
+    hits += kill_list_hits(doc)
+    report("ST-04", not hits, "no dash or kill-list term" if not hits else "; ".join(hits[:3]))
+
+    # ST-05 — no cut sentence is reprinted.
+    try:
+        cuts = json.loads(_repo_file("frontend", "build-data", "cuts.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cuts = {}
+    texts = [x.get("text", "") for c in cuts.get("cards", [])
+             for x in (c.get("sentences") or []) + (c.get("points") or [])]
+    page_text = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", body)))
+    leaked = [t[:60] for t in texts if t and re.sub(r"\s+", " ", t)[:80] in page_text]
+    report("ST-05", not leaked,
+           f"none of {len(texts)} cut line(s) is served" if not leaked
+           else f"{len(leaked)} cut line(s) served: {leaked[0]!r}")
 
 
 def _insecure_hosts() -> set[str]:

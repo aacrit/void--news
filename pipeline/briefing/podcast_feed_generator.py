@@ -103,8 +103,8 @@ SHOW_META = {
         "description": (
             "The daily programme from Void News: two anchors trade the day's "
             "lead, the second story and the rest of the desk, then the anchor "
-            "reads the day's Opinion whole. Every story scored for bias on six "
-            "axes. No ads. No paywall."
+            "reads the day's Opinion whole. Read from the same edition as the "
+            "front page, the same for every listener. No ads. No paywall."
         ),
     },
     "weekly": {

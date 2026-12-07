@@ -18,6 +18,12 @@ lives in this file.
 
 ---
 
+## The promise rebuilt on verification, and /standards published (2026-12-07, CEO Move 2)
+
+`/press`, `/about`, `/sources`, `/film`, site and home meta, the manifest and the share-card taglines now lead with one shared edition, the same for every reader, its summaries checked against the reporting they were written from. Retired as untrue: "six axes on every story", a "written explanation" for every score, "per-article bias analysis", the two-things lean, "the same story always scores the same way". Desk review caught the first rewrite saying "its numbers and quotations are checked": E-13 reads figures of two digits or more (not single digits, spelled numbers or "30km") and E-14 quotations of four words or more, so short surfaces now claim only that a check runs and long ones give the exact scope. Gate: `test_engine_health.py` §4c (retired claims and unscoped check claims, with planted defects from the copy that shipped). `/standards` publishes the rigor record that was internal: tested share per product (26% of summary sentences on 2026-12-06), cuts by reason, the cut-and-publish audit, 18 corrections, the 63-build trend and the failed lean pair test; ST-01..ST-05 gate the served page.
+
+---
+
 ## Grounding covers what the writer read (2026-12-07, WS3)
 
 The grounding index shared one 3,000-character budget across title, summary and body, so a long title plus summary cut the body below the 2,200 characters the writer read. On 2026-12-06, 7 of 30 shipped cards read "cannot confirm" for that reason (105119c9: Business Recorder's 1,062 characters of title and summary left 1,938 of body). Each passage now has its own bound; rows record `bodyIndexed`; one helper, `grounding.row_covers_writer`, serves rigor and Stage 2. Size about +6% per edition, against +47% for whole bodies. Planted tests: a figure past the old cap is now confirmed, and a fabricated one is now F-1. Committed records keep their old reading; only new ones benefit. Card 105119c9's "30" passed Stage 2's uncapped check at write time, so the figure was in its sources; whether "30 km" is right cannot be settled from the repo.

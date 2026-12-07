@@ -27,12 +27,14 @@ const PORT = 8899;
 const WIDTHS = [390, 768, 1024, 1440];
 
 /* Pages that carry the layouts most likely to break: the Hearing's named-line
-   grid, the History landing, the weekly's measure, and the feed. */
+   grid, the History landing, the weekly's measure, the feed, and the
+   Standards tables and trend chart. */
 const PAGES = [
   "/history/partition-of-india/",
   "/history/",
   "/paper/",
   "/weekly/",
+  "/standards/",
   "/",
 ];
 

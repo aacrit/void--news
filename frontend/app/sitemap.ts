@@ -36,6 +36,8 @@ const ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["ch
   // cautious reader looks for by name.
   { path: "/press/", changeFrequency: "monthly", priority: 0.4 },
   { path: "/privacy/", changeFrequency: "yearly", priority: 0.2 },
+  // Standards: how Void checks itself, rebuilt with every edition.
+  { path: "/standards/", changeFrequency: "daily", priority: 0.5 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -5,8 +5,10 @@ Rev 86 WS-G (docs/proposals/FACTUAL-RIGOR-PLAN-2026-10-02.md, section 1 and
 gap 8). `pipeline/validation/rigor.py` measures, per product, the share of
 published sentences carrying an anchor an enforced deterministic rule checked
 against source evidence, and holds the floors a run must clear before its data
-commit. INTERNAL ONLY (CEO, 2026-10-03): rigor.json and the series are not
-rendered anywhere.
+commit. Internal only from 2026-10-03 until the CEO approved publishing it
+(Move 2): rigor.json, cuts.json and the series are now read at
+build time by /standards (frontend/app/lib/standards.ts), and
+scripts/verify_sections.py ST-01..ST-05 check the served page against them.
 
 Default mode (auto-merge):
   - the committed rigor.json carries no string over twelve words, and when it

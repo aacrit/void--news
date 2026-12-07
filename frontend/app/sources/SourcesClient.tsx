@@ -564,16 +564,17 @@ function Methodology({ sources, engine }: { sources: SpectrumSource[]; engine: E
         <div className="meth-scene__callout">
           <h3 className="meth-scene__heading">Six Lenses</h3>
           <p className="meth__body">
-            Void News reads every article on six axes, by rule-based NLP. No
-            LLM calls. The same text always produces the same scores.
+            Void News reads bias on six axes, all by rule-based NLP. No
+            LLM calls.
             Political lean is the one axis that is not read from the article:
             it is the outlet&rsquo;s placement on the left-right axis, and every
             article from that outlet takes it. We tested whether the words
             could do better, on reports of the same event from left- and
             right-leaning outlets, and they did no better than chance, so they
             no longer move the lean. Sensationalism, opinion, factual rigor and
-            framing are read from the words of a full article. Every score
-            discloses how it was reached.
+            framing are read from the words of an article of {FULL_TEXT_WORDS}{" "}
+            words or more; a shorter one carries fixed default scores on those
+            four. Every score discloses how it was reached.
             {engineComplete(engine) && (
               <>
                 <br /><br />
@@ -592,7 +593,7 @@ function Methodology({ sources, engine }: { sources: SpectrumSource[]; engine: E
             American and British politics well and describes much of the world
             badly, so a national daily in Nairobi or Tokyo is marked{" "}
             <em>not placed on this axis</em> rather than assigned a position we
-            cannot defend. Those articles are still read on the other axes, and
+            cannot defend. Those articles are still scored on the other axes, and
             still count as coverage. What they do not do is vote on which
             way a story leans, because inventing a placement would put a
             measurement in front of you that we never made.

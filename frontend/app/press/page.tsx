@@ -8,11 +8,12 @@ import "../styles/prose-page.css";
 import "../privacy/privacy.css";
 import "./press.css";
 import { ROSTER_SOURCES_TEXT, ROSTER_COUNTRIES } from "../lib/rosterConfig";
+import { FULL_TEXT_WORDS } from "../lib/leanBounds";
 
 export const metadata: Metadata = {
   title: "Press | Void News",
   description:
-    "Press room for Void News: an independent daily news reader that shows the lean and character of every story. Boilerplate, facts, programmes, brand assets, and contacts for journalists.",
+    "Press room for Void News: one shared daily edition, the same for every reader, its summaries checked against the reporting they were written from. Boilerplate, facts, programmes, brand assets, and contacts for journalists.",
 };
 
 /* The feed size in prose. The press boilerplate said "fifty" for two weeks
@@ -32,11 +33,23 @@ function numberWord(n: number): string {
   return rest ? `${TENS[Math.floor(n / 10)]}-${ONES[rest]}` : TENS[Math.floor(n / 10)];
 }
 
+/* The boilerplate leads with what Void does that a reader can check: one
+   edition for everyone, and summaries checked against the articles they
+   were written from. Until 2026-12 it led
+   with "scores every story on six axes" and "every score carries a written
+   explanation". Political lean has been the outlet's placement since
+   2026-11-04, and the other axes are read from the words only at
+   FULL_TEXT_WORDS or more, so that sentence described an engine Void does not
+   run. The verification line is scoped on purpose, because E-13 reads
+   figures of two digits or more (grounding.numbers_in: "3 people", "three
+   people" and "a 30km stretch" yield nothing) and E-14 quotations of four
+   words or more. A short surface says only that the summaries are checked;
+   a long one gives that scope (tests/test_engine_health.py 4c). */
 const BOILER_SHORT =
-  `Void News is an independent daily news reader that shows the political lean and editorial character of every story. It gathers reporting from ${ROSTER_SOURCES_TEXT} sources across ${ROSTER_COUNTRIES} countries into one shared edition of ${FEED_DISPLAYED} stories, ranked once a day, the same for every reader.`;
+  `Void News is an independent daily news reader that publishes one shared edition of the ${FEED_DISPLAYED} most important stories, the same for every reader, drawn from ${ROSTER_SOURCES_TEXT} sources across ${ROSTER_COUNTRIES} countries. Before it publishes, its summaries are checked against the articles they were written from: figures of two digits or more and quotations of four words or more, not every claim.`;
 
 const BOILER_LONG =
-  `Void News is an independent daily news reader. Each day it gathers reporting from more than a thousand outlets across ${ROSTER_COUNTRIES} countries, groups the coverage of each event together, and scores every story on six axes: political lean, sensationalism, opinion versus reporting, factual rigor, framing, and how an outlet has covered a subject over time. Every score is produced by a documented, transparent method and carries a written explanation, so a reader sees not only where a story sits but why.\n\nThere are no accounts, no trackers, and no personalized feed. The ${numberWord(FEED_DISPLAYED)} most important stories are ranked once a day, in the same order for everyone, on the principle that a shared set of facts matters more than an engaging one. Void News is an independent product of Void, with no outside investors, published at news.voidvision.org.`;
+  `Void News is an independent daily news reader. Once a day it gathers reporting from ${ROSTER_SOURCES_TEXT} sources across ${ROSTER_COUNTRIES} countries, groups the coverage of each event, and ranks the ${numberWord(FEED_DISPLAYED)} most important stories into one edition, in the same order for every reader. There are no accounts, no trackers, and no personalized feed.\n\nEach story's summary is written from the articles that cover it. Figures of two digits or more and quotations of four words or more are checked against the source articles, and a sentence the check finds wrong is cut before the edition runs. Single-digit and spelled-out numbers, and claims with no figure or quotation, are not checked: it is a check on figures and quotations, not on every claim.\n\nEach story also shows who covered it. Every rated outlet is placed on a seven-point left-right roster and its articles take that placement; their words do not move it. Sensationalism, opinion versus reporting, factual rigor and framing are read from an article's own words once it runs to ${FULL_TEXT_WORDS} words. Void News is an independent product of Void, with no outside investors, published at news.voidvision.org.`;
 
 /* The three programmes. Feed addresses are absolute because they are meant
    to be pasted into a podcast app. The cadence and the shape of each show
@@ -46,7 +59,7 @@ const PROGRAMMES = [
     title: "On Air",
     cadence: "Daily",
     line:
-      "The day's top stories read for the ear by two anchors, then the Opinion, in under fifteen minutes. Every story scored on six axes.",
+      "The day's top stories read for the ear by two anchors, then the Opinion, in under fifteen minutes.",
     feed: `${SITE_URL}/podcast-world.xml`,
     href: "/onair",
     section: "On Air",
@@ -97,13 +110,15 @@ export default function PressPage() {
           aria-hidden="true"
         />
         <h1 className="press__positioning">
-          An independent daily news reader that shows the lean and character of
-          every story, transparently, on one shared front page.
+          One shared edition of the day&rsquo;s news, the same for every
+          reader, its summaries checked against the reporting they were
+          written from.
         </h1>
         <p className="press__lede">
           The same stories, in the same order, for every reader. This page is
-          for journalists, editors, and researchers. The method is documented
-          and the reasoning behind every score is shown. Ask us anything.
+          for journalists, editors, and researchers. What is checked, and
+          what is not, is set out on <Link href="/standards">/standards</Link>.
+          Ask us anything.
         </p>
       </header>
 
@@ -125,8 +140,8 @@ export default function PressPage() {
             <div className="press-stat__l">Countries represented in the feed</div>
           </div>
           <div className="press-stat">
-            <div className="press-stat__n">6</div>
-            <div className="press-stat__l">Axes of bias scored on every story</div>
+            <div className="press-stat__n">7</div>
+            <div className="press-stat__l">Rungs on the roster that places outlets left to right</div>
           </div>
           <div className="press-stat">
             <div className="press-stat__n">{FEED_DISPLAYED}</div>
@@ -186,22 +201,31 @@ export default function PressPage() {
         </p>
         <ul className="press-cite">
           <li>
-            A political-lean and editorial-character read on every story, with
-            the reasoning shown in the app for each score.
+            One shared edition of {FEED_DISPLAYED} stories, ranked once a day in the same
+            order for every reader. No accounts, no personalization.
           </li>
           <li>
-            Six axes per story: political lean, sensationalism, opinion versus
-            reporting, factual rigor, framing, and how an outlet has covered a
-            subject over time.
+            Figures of two digits or more and quotations of four words or
+            more in each story&rsquo;s summary are checked against the
+            articles it was written from, and a sentence the check finds wrong
+            is cut before the edition runs. Single-digit and spelled-out
+            numbers, and claims with no figure or quotation, are not checked.
+            See <Link href="/standards">/standards</Link>.
+          </li>
+          <li>
+            Political lean is the outlet&rsquo;s placement on a seven-point
+            left-right roster. An article&rsquo;s words do not move it.
+          </li>
+          <li>
+            Sensationalism, opinion versus reporting, factual rigor and framing
+            are read from an article&rsquo;s own words once it runs to{" "}
+            {FULL_TEXT_WORDS} words. A shorter article carries fixed default
+            scores on those axes.
           </li>
           <li>
             A published source roster of {ROSTER_SOURCES_TEXT} outlets across three
             credibility tiers and {ROSTER_COUNTRIES} countries. See{" "}
             <Link href="/sources">/sources</Link>.
-          </li>
-          <li>
-            One shared edition of {FEED_DISPLAYED} stories, ranked once a day in the same
-            order for every reader. No accounts, no personalization.
           </li>
           <li>
             The full methodology, including which signals each axis reads. See{" "}
@@ -217,11 +241,12 @@ export default function PressPage() {
         </p>
         <h2 id="press-method-h">How the bias read works</h2>
         <p>
-          This is the part journalists ask about, so here it is plainly. Void
-          News reads every story on six axes of bias by a documented, transparent
-          method. The reasoning behind every score is shown in the app, and the
-          same story always scores the same way. The full methodology is
-          published at <Link href="/sources#methodology">/sources</Link>.
+          This is the part journalists ask about, so here it is plainly. Void&rsquo;s
+          bias read has six axes, all set by written rules. Only one
+          of them, political lean, decides where a story sits from left to
+          right, and it is not read from the article at all. The full
+          methodology is published at{" "}
+          <Link href="/sources#methodology">/sources</Link>.
         </p>
 
         <div className="press-callout">
@@ -236,7 +261,8 @@ export default function PressPage() {
           words no longer move the lean. An outlet we have not placed on the
           axis does not vote on which way a story leans. Sensationalism,
           opinion, factual rigor and framing are still read from the
-          article&rsquo;s own words.
+          article&rsquo;s own words, once it runs to {FULL_TEXT_WORDS} words.
+          A shorter article carries fixed default scores on those four.
         </div>
 
         <div
@@ -528,7 +554,7 @@ export default function PressPage() {
             </Link>
           </li>
           <li className="press-kit__item">
-            <span className="press-kit__name">Methodology, the six axes</span>
+            <span className="press-kit__name">Methodology, how each score is set</span>
             <Link className="press-kit__dl" href="/sources#methodology">
               /sources
             </Link>

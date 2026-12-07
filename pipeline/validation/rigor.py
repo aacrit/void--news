@@ -1,9 +1,12 @@
 """Rigor: how much of what Void published was checked, and the floors a run must clear.
 
 Rule 1 is a claim about published sentences, so it is measured in sentences
-(docs/proposals/FACTUAL-RIGOR-PLAN-2026-10-02.md, section 1). INTERNAL ONLY
-(CEO, 2026-10-03): nothing here is rendered on a page; the numbers live in
-`frontend/build-data/rigor.json` and `docs/data/rigor-series.csv`.
+(docs/proposals/FACTUAL-RIGOR-PLAN-2026-10-02.md, section 1). The numbers
+live in `frontend/build-data/rigor.json` and `docs/data/rigor-series.csv`.
+Internal only from 2026-10-03; since the CEO approved publishing the record
+(Move 2) both are rendered at build time on /standards
+(frontend/app/lib/standards.ts), so a field renamed here breaks that page and
+its served gate (scripts/verify_sections.py ST-02).
 
 COVERAGE, per product (card headline, card summary, consensus and divergence
 points, TL;DR, Opinion, On Air). The share of published sentences carrying at

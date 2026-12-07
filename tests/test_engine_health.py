@@ -209,6 +209,183 @@ for path, phrase in retired.items():
     check(f"retired claim is gone: '{phrase}'",
           phrase not in (ROOT / path).read_text(encoding="utf-8"))
 
+# --- 4c. The public promise (WS1, 2026-12-07) ----------------------------------
+# The press boilerplate, under "copy it as written", said Void "scores every
+# story on six axes" and that "every score ... carries a written explanation";
+# the site's meta description, the manifest and the On Air feed said "six axes"
+# and "per-article bias analysis"; /about and the Sigil beat said the lean
+# "comes from two things: what the outlet has published before, and what this
+# article actually says". None of it was the engine. Since 2026-11-04 lean is
+# the outlet's placement and the words do not move it; sensationalism,
+# opinion, rigor and framing are read from the words only at FULL_TEXT_WORDS
+# or more (64.7% of articles were scored on the outlet alone on 2026-12-06,
+# engine.json); and what IS checked against the sources is a summary's
+# numbers and quotations (E-13, E-14, cut_confirmed), not every sentence. The
+# public copy now leads with that, and these patterns keep the retired claims
+# from coming back on any surface a reader or a journalist sees.
+RETIRED_PROMISES = [
+    (r"\b(?:scor|read|measur|analy[sz])\w*\s+every\s+(?:story|article)\s+on\s+(?:six|6)\s+axes",
+     "every story or article read on six axes"),
+    (r"\b(?:six|6)\s+axes\s+(?:of\s+bias\s+)?(?:scored\s+|read\s+)?(?:on|for|per)\s+every\s+(?:story|article)",
+     "six axes on every story"),
+    (r"\bevery\s+(?:story|article)\s+(?:is\s+)?scored\s+(?:for\s+bias\s+)?on\s+(?:six|6)",
+     "every story scored on six axes"),
+    (r"\bAxes of bias scored on every", "six axes scored on every story (press ledger)"),
+    (r"\b(?:six|6)[- ]axis\b[^.]{0,60}\bevery\s+(?:story|article)", "a six-axis engine reading every article"),
+    (r"\bper-article bias analysis", "per-article bias analysis"),
+    (r"\bwritten explanation", "a written explanation for every score"),
+    (r"reasoning behind every score", "the reasoning behind every score"),
+    (r"same story always scores the same", "the same story always scores the same way"),
+    (r"\b(?:lean|tilt)\b[^.]{0,160}\b(?:two things|both)\b[^.]{0,120}\b(?:article|its words|own words|actually says)",
+     "the lean read from the outlet AND the article's words"),
+    (r"\breads two things\b", "reads two things (outlet and article)"),
+    (r"\bevery other score\b", "every other score read from the words"),
+    (r"\bthe rest from the article", "the rest from the article's words"),
+    (r"\bthe other (?:bias )?(?:axes|scores) (?:are )?read\b",
+     "the other axes read from the words (outlet tracking is not, and short articles are not)"),
+    (r"\bwords\s+(?:lead|move the lean|nudge the lean)", "the words move the lean"),
+    (r"\bevery\s+(?:sentence|fact|claim)\b[^.]{0,40}\b(?:is |are )?(?:checked|verified|fact-checked)",
+     "every sentence or fact checked (only numbers and quotations are)"),
+    (r"\bfact-checked\b", "fact-checked (the check reads numbers and quotations)"),
+]
+_RETIRED_RE = [(re.compile(p, re.I | re.S), why) for p, why in RETIRED_PROMISES]
+
+
+def _public_text(path: pathlib.Path) -> str:
+    """The text a reader can see: comments go, because a comment that quotes a
+    retired claim to say why it was retired is not a claim."""
+    t = path.read_text(encoding="utf-8")
+    if path.suffix in (".ts", ".tsx", ".mjs", ".js"):
+        t = re.sub(r"/\*[\s\S]*?\*/", "", t)
+        t = re.sub(r"\{/\*[\s\S]*?\*/\}", "", t)
+        t = re.sub(r"(?m)^\s*//.*$", "", t)
+    elif path.suffix == ".py":
+        t = re.sub(r'(?m)^\s*#.*$', "", t)
+        t = re.sub(r'"""[\s\S]*?"""', "", t)
+        # Adjacent string literals are one sentence on the page or the feed.
+        t = re.sub(r'"\s*\n\s*"', "", t)
+    # JSX spells apostrophes and joins lines; read it as the browser renders it.
+    t = t.replace("&rsquo;", "'").replace("\\u2019", "'").replace('{" "}', " ")
+    return re.sub(r"\s+", " ", t)
+
+
+# What the check reads, exactly (desk review, 2026-12-07): E-13 reads figures
+# of two digits or more (grounding.numbers_in: "3 people died", "three people
+# died" and "a 30km stretch" yield nothing; "killed 12", "rose 4.5%" and
+# "1,200 troops" are read) and E-14 quotations of four words or more. So a
+# sentence that says the numbers or quotations are checked must carry that
+# scope in the same sentence, or say what is NOT checked. A short surface says
+# only that the summaries are checked against their sources.
+_CHECK_SUBJECT = re.compile(r"\b(?:numbers?|figures?|quotes|quotations?|digits)\b", re.I)
+_CHECK_VERB = re.compile(r"\bcheck(?:ed|s)\b", re.I)
+_CHECK_SCOPE = re.compile(r"two digits|four words|\bnot checked\b", re.I)
+
+
+def unscoped_check_claims(text: str) -> list[str]:
+    out = []
+    for sent in re.split(r"(?<=[.?!])\s+|[`\n]", text):
+        if (_CHECK_SUBJECT.search(sent) and _CHECK_VERB.search(sent)
+                and not _CHECK_SCOPE.search(sent)):
+            out.append(f"an unscoped numbers/quotations check claim: {sent.strip()[:90]!r}")
+    return out
+
+
+def retired_promises(text: str) -> list[str]:
+    return [why for rx, why in _RETIRED_RE if rx.search(text)] + unscoped_check_claims(text)
+
+
+# Planted defects: each retired sentence, as it actually shipped, is caught.
+_PLANTED = [
+    "Void News is an independent daily news reader. It scores every story on six axes: political lean, sensationalism.",
+    "Every score is produced by a documented, transparent method and carries a written explanation.",
+    "<div className=\"press-stat__l\">Axes of bias scored on every story</div>",
+    "An experimental newsroom: free per-article bias analysis across 1,061 sources. Six axes.",
+    "reads the day's Opinion whole. Every story scored for bias on six axes. No ads.",
+    "The lean behind it comes from two things: what the outlet has published before, and what this article actually says.",
+    "Void measures that tilt on six axes. It reads two things: what the outlet has published before, and what this article says.",
+    "Political lean is the outlet's placement, and every other score on the six axes is read from the article's own words.",
+    "Void measures the spin on six axes: political lean from the outlet's placement, the rest from the article's own words.",
+    "The other axes are read from the article's own words once it runs to 150 words.",
+    "The reasoning behind every score is shown in the app, and the same story always scores the same way.",
+    "Every sentence in the edition is checked against the sources.",
+    "Every story is fact-checked before it runs.",
+    "Void News reads every article on six axes, by rule-based NLP.",
+    "Why Void News exists, how the six-axis bias engine reads every article, and what makes a newsroom.",
+    # The unscoped check claims shipped in e87ae403 and withdrawn on desk review.
+    "One shared edition of the day's news from 1,061 sources, the same for every reader, with its numbers and quotations checked against the reporting.",
+    "One edition for everyone. Numbers and quotes checked.",
+    "Before it publishes, the numbers and quotations in its summaries are checked against the articles they were written from.",
+    "The numbers and direct quotations in each story's summary are checked against the articles it was written from before the edition is published.",
+    "Void ranks the day and checks the numbers and quotations in its summaries against the reporting before it prints.",
+    "Experimental. One shared daily edition from 1,061 sources, its numbers and quotations checked against the reporting.",
+]
+for s in _PLANTED:
+    check(f"a planted retired promise is caught: {s[:60]}...", retired_promises(s) != [], s)
+
+# And the sentences that replaced them pass, so the gate cannot be satisfied
+# only by saying nothing.
+_TRUE = [
+    "Figures of two digits or more and quotations of four words or more are checked against the source articles, and a sentence the check finds wrong is cut before the edition runs.",
+    "Single-digit and spelled-out numbers, and claims with no figure or quotation, are not checked: it is a check on figures and quotations, not on every claim.",
+    "One shared edition of the day's news, the same for every reader, its summaries checked against the reporting they were written from.",
+    "One edition for everyone. Checked against its sources.",
+    "Every rated outlet is placed on a seven-point left-right roster and its articles take that placement; their words do not move it.",
+    "Sensationalism, opinion versus reporting, factual rigor and framing are read from an article's own words once it runs to 150 words.",
+    "The lean behind it comes from where the outlets covering the story sit on a seven-point left-right roster.",
+    "Void's bias read has six axes, all set by written rules.",
+]
+for s in _TRUE:
+    check(f"a true replacement passes: {s[:60]}...", retired_promises(s) == [],
+          str(retired_promises(s)))
+
+PUBLIC_SURFACES = [
+    "frontend/app/press/page.tsx",
+    "frontend/app/about/page.tsx",
+    "frontend/app/sources/SourcesClient.tsx",
+    "frontend/app/sources/page.tsx",
+    "frontend/app/film/data.ts",
+    "frontend/app/layout.tsx",
+    "frontend/app/page.tsx",
+    "frontend/app/lib/siteMeta.ts",
+    "frontend/app/lib/ogCard.tsx",
+    "frontend/app/weekly/ogCard.tsx",
+    "frontend/app/components/UnifiedOnboarding.tsx",
+    "frontend/public/manifest.json",
+    "frontend/public/podcast-world.xml",
+    "pipeline/briefing/podcast_feed_generator.py",
+] + sorted(str(p.relative_to(ROOT)) for p in
+           (ROOT / "frontend" / "app" / "components" / "about").rglob("*.tsx"))
+for rel in PUBLIC_SURFACES:
+    path = ROOT / rel
+    if not path.exists():
+        continue
+    if rel.endswith(".xml"):
+        # The served feed: only the channel's own description, never an
+        # episode's (episode text is the day's news, not Void's claim).
+        m = re.search(r"<channel>.*?<description>(.*?)</description>",
+                      path.read_text(encoding="utf-8"), re.S)
+        text = m.group(1) if m else ""
+    else:
+        text = _public_text(path)
+    found = retired_promises(text)
+    check(f"{rel} makes no retired promise", not found, "; ".join(found))
+
+_press_pub = _public_text(ROOT / "frontend" / "app" / "press" / "page.tsx")
+_short = re.search(r"const BOILER_SHORT = `(.*?)`;", _press_pub)
+check("the press boilerplate leads with the shared edition",
+      _short is not None and re.search(r"one shared edition", _short.group(1)) is not None)
+check("and says what is checked, with its scope: figures and quotations, against the articles",
+      _short is not None and re.search(r"checked against the articles[^.]*two digits[^.]*four words",
+                                       _short.group(1)) is not None)
+_long = re.search(r"const BOILER_LONG = `(.*?)`;", _press_pub)
+check("the long boilerplate names what is NOT checked",
+      _long is not None and "Single-digit and spelled-out numbers" in _long.group(1)
+      and "are not checked" in _long.group(1))
+check("/press points a journalist at the evidence on /standards",
+      'href="/standards"' in _press_pub)
+check("/press scopes the check: not every claim",
+      "not on every claim" in _press_pub)
+
 # --- 4b. The export the pipeline runs actually writes engine.json -------------
 check("a stale engine.json is refused by the floor",
       eh.stale({"run": {"newest_fetch": "2026-09-25 16:12:17"}}, "2026-09-26 15:17:45") != [])

@@ -22,7 +22,7 @@ import { ROSTER_SOURCES_TEXT } from "./lib/rosterConfig";
 export const metadata: Metadata = pageMetadata({
   title: "Void News. See through the void.",
   description:
-    `An experimental newsroom: free per-article bias analysis across ${ROSTER_SOURCES_TEXT} sources. Six axes. No paywall. No feed tuned to you. Just the news, dissected.`,
+    `One shared edition of the day's news from ${ROSTER_SOURCES_TEXT} sources, the same for every reader, its summaries checked against the reporting they were written from. No paywall. No feed tuned to you.`,
   path: "/",
 });
 

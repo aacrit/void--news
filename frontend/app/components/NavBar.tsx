@@ -42,6 +42,7 @@ export type Section =
   | "about"
   | "press"
   | "privacy"
+  | "standards"
   | "story"
   | "other";
 
@@ -65,6 +66,7 @@ export function sectionForPath(path: string): Section {
     case "about": return "about";
     case "press": return "press";
     case "privacy": return "privacy";
+    case "standards": return "standards";
     case "story": return "story";
     default: return "other";
   }

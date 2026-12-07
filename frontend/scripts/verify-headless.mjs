@@ -48,10 +48,11 @@ const TAGLINE_TITLE = "Void News. See through the void.";
 const STATIC_ROUTES = [
   "/", "/onair/", "/history/", "/weekly/", "/weekly/archive/", "/paper/",
   "/audio/", "/sources/", "/about/", "/ship/", "/press/", "/privacy/",
+  "/standards/",
   "/history/threads/",
   "/games/", "/games/undertow/", "/games/run/",
 ];
-const QUICK_ROUTES = ["/", "/history/", "/weekly/", "/paper/", "/onair/", "/audio/"];
+const QUICK_ROUTES = ["/", "/history/", "/weekly/", "/paper/", "/onair/", "/audio/", "/standards/"];
 
 function firstDir(rel, skip = []) {
   const dir = join(OUT, rel);
@@ -111,6 +112,7 @@ function sectionForPath(path) {
     case "about": return "about";
     case "press": return "press";
     case "privacy": return "privacy";
+    case "standards": return "standards";
     case "story": return "story";
     default: return "other";
   }
