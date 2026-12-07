@@ -20,7 +20,23 @@ lives in this file.
 
 ## E-13 reads a number glued to its unit (2026-12-07, CEO decision kdd-ws3-glued-units)
 
-`grounding.numbers_in('a 30km stretch')` returned nothing, so a card writing "30km" or "$40bn" was never checked and a source writing only "30km" could not confirm a card's "30". The closing word boundary refused any digit run followed by a letter. `grounding._NUM_RE` now also reads a number followed by a unit from an allowlist (money and magnitude: bn, m, mn, k, tn, pc, bps; length, mass, speed: km, m, cm, mm, ft, mi, mph, kg, lb; power and data: kW, MW, GW, kWh, GB, TB), read first so "$3.5m" is 3.5 and not the lone digit 3. Ordinals ("30th"), decades ("1990s", read as nothing before and still), times ("10am") and identifiers with a letter on both sides ("GFD-22T37", "A320") stay unread. It also corrects three old misreads in the archive of a separated or decimal figure glued to a unit: "38,000ft" was read as 38 and "124.5mm" as 124; they are 38000 and 124.5 now. `standard._numbers` is still `grounding.numbers_in`, one implementation. Records now carry `units: true`; against a record without it, a card's glued-only figure is not asked (E-13, E-17, the Stage 2 cut) and `rigor` does not count such a sentence as checked, because that record never indexed a source's "30km" and would accuse a correct card. `/standards` no longer says a joined number is not read. Measured over the committed archive and feed (3,530 cards): 43 cards (54 titles, summaries or points) newly carry a number, none of them in the 2026-12-06 edition; none of the 2,992 committed records carries the flag, so E-13 findings over the archive are 798 before and after and the committed `rigor.json` recomputes unchanged. Gates: `tests/test_grounding.py` (glued read, ordinal, decade and identifier not read, a card's "30km" confirmed by a source's "30 km" and the reverse, a fabricated "45km" fails, an older record does not accuse), `tests/test_rigor.py` (an older record does not count a glued-only sentence as checked).
+`grounding.numbers_in('a 30km stretch')` returned nothing, so a card writing "30km" or "$40bn" was never checked and a source writing only "30km" could not confirm a card's "30". The closing word boundary refused any digit run followed by a letter. `grounding._NUM_RE` now also reads a number followed by a unit from an allowlist (money and magnitude: bn, m, mn, k, tn, pc, bps; length, mass, speed: km, m, cm, mm, ft, mi, mph, kg, lb; power and data: kW, MW, GW, kWh, GB, TB), read first so "$3.5m" is 3.5 and not the lone digit 3. Ordinals ("30th"), decades ("1990s", read as nothing before and still), times ("10am") and identifiers with a letter on both sides ("GFD-22T37", "A320") stay unread. It also corrects three old misreads in the archive of a separated or decimal figure glued to a unit: "38,000ft" was read as 38 and "124.5mm" as 124; they are 38000 and 124.5 now. `standard._numbers` is still `grounding.numbers_in`, one implementation. Records now carry `units: true`; against a record without it, a card's glued-only figure is not asked (E-13, E-17, the Stage 2 cut) and `rigor` does not count such a sentence as checked, because that record never indexed a source's "30km" and would accuse a correct card. `/standards` says a joined number is read from the edition of 8 December 2026 and was not checked before it. Measured over the committed archive and feed (3,530 cards): 43 cards (54 titles, summaries or points) newly carry a number, none of them in the 2026-12-06 edition; none of the 2,992 committed records carries the flag, so E-13 findings over the archive are 798 before and after and the committed `rigor.json` recomputes unchanged. Gates: `tests/test_grounding.py` (glued read, ordinal, decade and identifier not read, a card's "30km" confirmed by a source's "30 km" and the reverse, a fabricated "45km" fails, an older record does not accuse), `tests/test_rigor.py` (an older record does not count a glued-only sentence as checked).
+
+---
+
+## 2026-12-07: The Argument paused on the page, its sign-off retired (CEO KDDs)
+
+- **/audio and /press printed "Sundays"** for The Argument over five Sundays
+  with no recording (Issues 33 to 37). The label is now read from the issues:
+  "Sundays" while the newest carries audio, otherwise "Paused after" the last
+  one that did (`lib/weeklyAudio.argumentCadence`). `/audio`'s meta description
+  no longer says "on Sundays". `frontend/test/copy-facts.test.mjs` check O fails
+  on the literal returning.
+- **The Argument's sign-off** was "Every source, every story, scored for bias.",
+  the retired six-axes pitch. `CLOSE_TAG` is now "The week, from one shared
+  edition." W-17 accepts the old tag only for a week starting on or before
+  2026-10-26 (Issue 32, the last recording), so the committed rundown still
+  renders as recorded and no new script can carry it.
 
 ---
 

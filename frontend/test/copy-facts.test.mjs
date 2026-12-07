@@ -280,6 +280,20 @@ const glued = files.flatMap((p) => {
 ok("no JSX text run opens with a bare space after an expression and holds an entity",
    glued.length === 0, glued.join(", "));
 
+// O. The Argument's cadence typed by hand. /audio and /press printed
+//    "Sundays" over five Sundays with no recording (Issues 33 to 37); the label
+//    is read from the issues by lib/weeklyAudio.argumentCadence (CEO
+//    2026-12-07, Weekly audio paused through the freeze).
+const sundays = files.flatMap((p) => {
+  const t = read(p);
+  const out = [];
+  const re = /cadence:\s*"Sundays"|The Argument on Sundays/g;
+  let m;
+  while ((m = re.exec(t))) out.push(`${p.replace(ROOT, "")}:${t.slice(0, m.index).split("\n").length}`);
+  return out;
+});
+ok("The Argument's cadence is read from the issues, never typed", sundays.length === 0, sundays.join(", "));
+
 if (fail.length) {
   console.error("\n" + fail.map((f) => `FAIL  ${f}`).join("\n"));
   console.error(`\n${fail.length} copy-fact failure(s)`);

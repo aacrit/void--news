@@ -47,15 +47,16 @@ interface Props {
   /** The latest issue's recording was withdrawn by a correction. */
   withdrawnLabel: string | null;
   history: PortalHistoryEpisode[];
+  /** "Sundays", or "Paused after ..." (lib/weeklyAudio.argumentCadence). */
+  argumentCadence: string;
 }
 
-const PROGRAMMES: { kind: ProgrammeKind; name: string; cadence: string }[] = [
-  { kind: "daily", name: "On Air", cadence: "Daily" },
-  { kind: "weekly", name: "The Argument", cadence: "Sundays" },
-  { kind: "history", name: "History", cadence: "One event per episode" },
-];
-
-export default function AudioPortal({ daily, dailyWithdrawn = false, issues, withdrawnLabel, history }: Props) {
+export default function AudioPortal({ daily, dailyWithdrawn = false, issues, withdrawnLabel, history, argumentCadence }: Props) {
+  const PROGRAMMES: { kind: ProgrammeKind; name: string; cadence: string }[] = [
+    { kind: "daily", name: "On Air", cadence: "Daily" },
+    { kind: "weekly", name: "The Argument", cadence: argumentCadence },
+    { kind: "history", name: "History", cadence: "One event per episode" },
+  ];
   const a = useAudio();
   const [chosen, setChosen] = useState<ProgrammeKind | null>(null);
   const offered = useRef(false);

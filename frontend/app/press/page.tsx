@@ -9,6 +9,9 @@ import "../privacy/privacy.css";
 import "./press.css";
 import { ROSTER_SOURCES_TEXT, ROSTER_COUNTRIES } from "../lib/rosterConfig";
 import { FULL_TEXT_WORDS } from "../lib/leanBounds";
+import { getWeeklyIssues } from "../lib/weeklyIssues";
+import { argumentCadence } from "../lib/weeklyAudio";
+import { issueLabel } from "../weekly/format";
 
 export const metadata: Metadata = {
   title: "Press | Void News",
@@ -66,7 +69,7 @@ const PROGRAMMES = [
   },
   {
     title: "The Argument",
-    cadence: "Sundays",
+    cadence: argumentCadence(getWeeklyIssues(), issueLabel),
     line:
       "The audio edition of Weekly. The week's cover story, then the two columnists who disagree about it, reading their own published words.",
     feed: `${SITE_URL}/podcast-weekly.xml`,
@@ -82,7 +85,7 @@ const PROGRAMMES = [
     href: "/history",
     section: "History",
   },
-] as const;
+];
 
 export default function PressPage() {
   return (

@@ -30,3 +30,18 @@ export function audioWithdrawal<T extends CorrectionLike>(corrections: readonly 
     ) ?? null
   );
 }
+
+/** The Argument's cadence label, read from the issues (newest first), never
+    typed by hand. "Sundays" while the newest issue carries a recording; once
+    it does not, "Paused after <the last issue that did>". Weekly audio has not
+    shipped since Issue 32 (CEO 2026-12-07: paused through the freeze), and a
+    label reading "Sundays" over five silent Sundays was a claim the data
+    contradicted. */
+export function argumentCadence(
+  issues: readonly { issue_number?: number | null; audio_url?: string | null }[],
+  label: (n: number | null | undefined) => string,
+): string {
+  if (issues.length === 0 || issues[0].audio_url) return "Sundays";
+  const last = issues.find((i) => i.audio_url);
+  return last ? `Paused after ${label(last.issue_number)}` : "Paused";
+}

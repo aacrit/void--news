@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pageMetadata, SITE_URL } from "../lib/siteMeta";
 import { getWeeklyIssues, getWeeklyCorrections } from "../lib/weeklyIssues";
-import { audioWithdrawal } from "../lib/weeklyAudio";
+import { audioWithdrawal, argumentCadence } from "../lib/weeklyAudio";
 import { issueLabel } from "../weekly/format";
 import type { AudioChapter } from "../lib/types";
 import CopyButton from "../press/CopyButton";
@@ -37,7 +37,7 @@ import "./audio.css";
 export const metadata: Metadata = pageMetadata({
   title: "Audio | Void News",
   description:
-    "Every programme Void News makes, in one place: On Air every day, The Argument on Sundays, History one event at a time. Play here, or take the feeds to any podcast app.",
+    "Every programme Void News makes, in one place: On Air every day, The Argument from Weekly, History one event at a time. Play here, or take the feeds to any podcast app.",
   path: "/audio/",
 });
 
@@ -97,11 +97,6 @@ function feedItems(file: string): number {
   }
 }
 
-const FEEDS = [
-  { key: "onair", title: "On Air", cadence: "Daily", file: "podcast-world.xml" },
-  { key: "argument", title: "The Argument", cadence: "Sundays", file: "podcast-weekly.xml" },
-  { key: "history", title: "History", cadence: "One event per episode", file: "podcast-history.xml" },
-] as const;
 
 export default function AudioPage() {
   const brief = readJson<BriefRow>("public/data/brief.json");
@@ -115,6 +110,12 @@ export default function AudioPage() {
     : null;
 
   const all = getWeeklyIssues();
+  const argument = argumentCadence(all, issueLabel);
+  const FEEDS = [
+    { key: "onair", title: "On Air", cadence: "Daily", file: "podcast-world.xml" },
+    { key: "argument", title: "The Argument", cadence: argument, file: "podcast-weekly.xml" },
+    { key: "history", title: "History", cadence: "One event per episode", file: "podcast-history.xml" },
+  ];
   const issues = all
     .filter((i) => i.audio_url)
     .map((i) => ({
@@ -166,7 +167,7 @@ export default function AudioPage() {
           </p>
         </header>
 
-        <AudioPortal daily={daily} dailyWithdrawn={!daily && brief?.audio_withdrawn === true} issues={issues} withdrawnLabel={withdrawnLabel} history={history} />
+        <AudioPortal daily={daily} dailyWithdrawn={!daily && brief?.audio_withdrawn === true} issues={issues} withdrawnLabel={withdrawnLabel} history={history} argumentCadence={argument} />
 
         <p className="audio-hub__elsewhere">
           <Link href="/onair" className="audio-prog__open">On Air page</Link>
