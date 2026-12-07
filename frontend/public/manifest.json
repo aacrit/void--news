@@ -1,7 +1,7 @@
 {
   "name": "Void News",
   "short_name": "Void News",
-  "description": "Experimental. One shared daily edition from 1,061 sources, its numbers and quotations checked against the reporting. No paywall. No feed tuned to you.",
+  "description": "Experimental. One shared daily edition from 1,061 sources, its summaries checked against the reporting they were written from. No paywall. No feed tuned to you.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

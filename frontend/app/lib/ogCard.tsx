@@ -73,7 +73,7 @@ export const DOMAIN = "news.voidvision.org";
    source is added, and a share card is the one surface nobody re-reads.    ── */
 
 export const SITE_TITLE = "See through the void.";
-export const SITE_TAGLINE = "One edition for everyone. Numbers and quotes checked.";
+export const SITE_TAGLINE = "One edition for everyone. Checked against its sources.";
 
 /* ── The Sigil, as an image satori can place ─────────────────────────────── */
 

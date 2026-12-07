@@ -269,8 +269,29 @@ def _public_text(path: pathlib.Path) -> str:
     return re.sub(r"\s+", " ", t)
 
 
+# What the check reads, exactly (desk review, 2026-12-07): E-13 reads figures
+# of two digits or more (grounding.numbers_in: "3 people died", "three people
+# died" and "a 30km stretch" yield nothing; "killed 12", "rose 4.5%" and
+# "1,200 troops" are read) and E-14 quotations of four words or more. So a
+# sentence that says the numbers or quotations are checked must carry that
+# scope in the same sentence, or say what is NOT checked. A short surface says
+# only that the summaries are checked against their sources.
+_CHECK_SUBJECT = re.compile(r"\b(?:numbers?|figures?|quotes|quotations?|digits)\b", re.I)
+_CHECK_VERB = re.compile(r"\bcheck(?:ed|s)\b", re.I)
+_CHECK_SCOPE = re.compile(r"two digits|four words|\bnot checked\b", re.I)
+
+
+def unscoped_check_claims(text: str) -> list[str]:
+    out = []
+    for sent in re.split(r"(?<=[.?!])\s+|[`\n]", text):
+        if (_CHECK_SUBJECT.search(sent) and _CHECK_VERB.search(sent)
+                and not _CHECK_SCOPE.search(sent)):
+            out.append(f"an unscoped numbers/quotations check claim: {sent.strip()[:90]!r}")
+    return out
+
+
 def retired_promises(text: str) -> list[str]:
-    return [why for rx, why in _RETIRED_RE if rx.search(text)]
+    return [why for rx, why in _RETIRED_RE if rx.search(text)] + unscoped_check_claims(text)
 
 
 # Planted defects: each retired sentence, as it actually shipped, is caught.
@@ -290,6 +311,13 @@ _PLANTED = [
     "Every story is fact-checked before it runs.",
     "Void News reads every article on six axes, by rule-based NLP.",
     "Why Void News exists, how the six-axis bias engine reads every article, and what makes a newsroom.",
+    # The unscoped check claims shipped in e87ae403 and withdrawn on desk review.
+    "One shared edition of the day's news from 1,061 sources, the same for every reader, with its numbers and quotations checked against the reporting.",
+    "One edition for everyone. Numbers and quotes checked.",
+    "Before it publishes, the numbers and quotations in its summaries are checked against the articles they were written from.",
+    "The numbers and direct quotations in each story's summary are checked against the articles it was written from before the edition is published.",
+    "Void ranks the day and checks the numbers and quotations in its summaries against the reporting before it prints.",
+    "Experimental. One shared daily edition from 1,061 sources, its numbers and quotations checked against the reporting.",
 ]
 for s in _PLANTED:
     check(f"a planted retired promise is caught: {s[:60]}...", retired_promises(s) != [], s)
@@ -297,8 +325,10 @@ for s in _PLANTED:
 # And the sentences that replaced them pass, so the gate cannot be satisfied
 # only by saying nothing.
 _TRUE = [
-    "Before it publishes, the numbers and quotations in its summaries are checked against the articles they were written from.",
-    "It is a check on numbers and quotations, not on every claim.",
+    "Figures of two digits or more and quotations of four words or more are checked against the source articles, and a sentence the check finds wrong is cut before the edition runs.",
+    "Single-digit and spelled-out numbers, and claims with no figure or quotation, are not checked: it is a check on figures and quotations, not on every claim.",
+    "One shared edition of the day's news, the same for every reader, its summaries checked against the reporting they were written from.",
+    "One edition for everyone. Checked against its sources.",
     "Every rated outlet is placed on a seven-point left-right roster and its articles take that placement; their words do not move it.",
     "Sensationalism, opinion versus reporting, factual rigor and framing are read from an article's own words once it runs to 150 words.",
     "The lean behind it comes from where the outlets covering the story sit on a seven-point left-right roster.",
@@ -344,9 +374,13 @@ _press_pub = _public_text(ROOT / "frontend" / "app" / "press" / "page.tsx")
 _short = re.search(r"const BOILER_SHORT = `(.*?)`;", _press_pub)
 check("the press boilerplate leads with the shared edition",
       _short is not None and re.search(r"one shared edition", _short.group(1)) is not None)
-check("and says what is checked: numbers and quotations, against the articles",
-      _short is not None and re.search(r"numbers and quotations[^.]*checked against the articles",
+check("and says what is checked, with its scope: figures and quotations, against the articles",
+      _short is not None and re.search(r"checked against the articles[^.]*two digits[^.]*four words",
                                        _short.group(1)) is not None)
+_long = re.search(r"const BOILER_LONG = `(.*?)`;", _press_pub)
+check("the long boilerplate names what is NOT checked",
+      _long is not None and "Single-digit and spelled-out numbers" in _long.group(1)
+      and "are not checked" in _long.group(1))
 check("/press points a journalist at the evidence on /standards",
       'href="/standards"' in _press_pub)
 check("/press scopes the check: not every claim",

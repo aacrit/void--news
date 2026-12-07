@@ -27,8 +27,8 @@ export default function AboutMission() {
           Void shows that tilt rule by rule, with no opinion of its own. Every rated outlet is placed on a
           seven-point left-right roster, and each story shows where the outlets that covered it sit. The words
           of a full article are read for sensationalism, opinion, rigor and framing. It ranks the day like a
-          newspaper, by what matters, not by what you click, and checks the numbers and quotations in its
-          summaries against the reporting before it prints. And it gives the whole thing away: no account,
+          newspaper, by what matters, not by what you click, and checks its summaries against the
+          reporting they were written from before it prints. And it gives the whole thing away: no account,
           no tracking, no price. See the slant, see how it was reached, and decide for yourself. See through
           the void.
         </p>

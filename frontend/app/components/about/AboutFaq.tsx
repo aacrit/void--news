@@ -59,9 +59,10 @@ export default function AboutFaq() {
         <div className="faq__item" ref={register(3 + QA.length)} style={{ opacity: 0 }}>
           <dt className="faq__q">Are the summaries checked?</dt>
           <dd className="faq__a">
-            Their numbers and direct quotations are checked against the articles they were written from, before
-            the edition is published, and a sentence the check finds wrong does not run. It is a check on numbers
-            and quotations, not on every claim.{" "}
+            Partly. Figures of two digits or more and quotations of four words or more are checked against
+            the articles a summary was written from, and a sentence the check finds wrong is cut before the
+            edition runs. Single-digit and spelled-out numbers, and claims with no figure or quotation, are
+            not checked. It is a check on figures and quotations, not on every claim.{" "}
             <Link href="/standards" className="faq__link">What is checked</Link>.
           </dd>
         </div>

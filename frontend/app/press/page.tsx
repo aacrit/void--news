@@ -13,7 +13,7 @@ import { FULL_TEXT_WORDS } from "../lib/leanBounds";
 export const metadata: Metadata = {
   title: "Press | Void News",
   description:
-    "Press room for Void News: one shared daily edition, the same for every reader, with the numbers and quotations in its summaries checked against the reporting. Boilerplate, facts, programmes, brand assets, and contacts for journalists.",
+    "Press room for Void News: one shared daily edition, the same for every reader, its summaries checked against the reporting they were written from. Boilerplate, facts, programmes, brand assets, and contacts for journalists.",
 };
 
 /* The feed size in prose. The press boilerplate said "fifty" for two weeks
@@ -34,19 +34,22 @@ function numberWord(n: number): string {
 }
 
 /* The boilerplate leads with what Void does that a reader can check: one
-   edition for everyone, and summaries whose numbers and quotations are
-   checked against the articles they were written from. Until 2026-12 it led
+   edition for everyone, and summaries checked against the articles they
+   were written from. Until 2026-12 it led
    with "scores every story on six axes" and "every score carries a written
    explanation". Political lean has been the outlet's placement since
    2026-11-04, and the other axes are read from the words only at
    FULL_TEXT_WORDS or more, so that sentence described an engine Void does not
-   run. The verification line is scoped on purpose: the check reads numbers
-   and quotations, not every claim (tests/test_engine_health.py). */
+   run. The verification line is scoped on purpose, because E-13 reads
+   figures of two digits or more (grounding.numbers_in: "3 people", "three
+   people" and "a 30km stretch" yield nothing) and E-14 quotations of four
+   words or more. A short surface says only that the summaries are checked;
+   a long one gives that scope (tests/test_engine_health.py 4c). */
 const BOILER_SHORT =
-  `Void News is an independent daily news reader that publishes one shared edition of the ${FEED_DISPLAYED} most important stories, the same for every reader, drawn from ${ROSTER_SOURCES_TEXT} sources across ${ROSTER_COUNTRIES} countries. Before it publishes, the numbers and quotations in its summaries are checked against the articles they were written from.`;
+  `Void News is an independent daily news reader that publishes one shared edition of the ${FEED_DISPLAYED} most important stories, the same for every reader, drawn from ${ROSTER_SOURCES_TEXT} sources across ${ROSTER_COUNTRIES} countries. Before it publishes, its summaries are checked against the articles they were written from: figures of two digits or more and quotations of four words or more, not every claim.`;
 
 const BOILER_LONG =
-  `Void News is an independent daily news reader. Once a day it gathers reporting from ${ROSTER_SOURCES_TEXT} sources across ${ROSTER_COUNTRIES} countries, groups the coverage of each event, and ranks the ${numberWord(FEED_DISPLAYED)} most important stories into one edition, in the same order for every reader. There are no accounts, no trackers, and no personalized feed.\n\nEach story's summary is written from the articles that cover it. Before the edition is published, the numbers and direct quotations in that summary are checked against those articles, and a sentence the check finds wrong does not run. It is a check on numbers and quotations, not on every claim.\n\nEach story also shows who covered it. Every rated outlet is placed on a seven-point left-right roster and its articles take that placement; their words do not move it. Sensationalism, opinion versus reporting, factual rigor and framing are read from an article's own words once it runs to ${FULL_TEXT_WORDS} words. Void News is an independent product of Void, with no outside investors, published at news.voidvision.org.`;
+  `Void News is an independent daily news reader. Once a day it gathers reporting from ${ROSTER_SOURCES_TEXT} sources across ${ROSTER_COUNTRIES} countries, groups the coverage of each event, and ranks the ${numberWord(FEED_DISPLAYED)} most important stories into one edition, in the same order for every reader. There are no accounts, no trackers, and no personalized feed.\n\nEach story's summary is written from the articles that cover it. Figures of two digits or more and quotations of four words or more are checked against the source articles, and a sentence the check finds wrong is cut before the edition runs. Single-digit and spelled-out numbers, and claims with no figure or quotation, are not checked: it is a check on figures and quotations, not on every claim.\n\nEach story also shows who covered it. Every rated outlet is placed on a seven-point left-right roster and its articles take that placement; their words do not move it. Sensationalism, opinion versus reporting, factual rigor and framing are read from an article's own words once it runs to ${FULL_TEXT_WORDS} words. Void News is an independent product of Void, with no outside investors, published at news.voidvision.org.`;
 
 /* The three programmes. Feed addresses are absolute because they are meant
    to be pasted into a podcast app. The cadence and the shape of each show
@@ -108,8 +111,8 @@ export default function PressPage() {
         />
         <h1 className="press__positioning">
           One shared edition of the day&rsquo;s news, the same for every
-          reader, with its numbers and quotations checked against the
-          reporting.
+          reader, its summaries checked against the reporting they were
+          written from.
         </h1>
         <p className="press__lede">
           The same stories, in the same order, for every reader. This page is
@@ -202,10 +205,12 @@ export default function PressPage() {
             order for every reader. No accounts, no personalization.
           </li>
           <li>
-            The numbers and direct quotations in each story&rsquo;s summary are
-            checked against the articles it was written from before the
-            edition is published. A sentence the check finds wrong does not
-            run. See <Link href="/standards">/standards</Link>.
+            Figures of two digits or more and quotations of four words or
+            more in each story&rsquo;s summary are checked against the
+            articles it was written from, and a sentence the check finds wrong
+            is cut before the edition runs. Single-digit and spelled-out
+            numbers, and claims with no figure or quotation, are not checked.
+            See <Link href="/standards">/standards</Link>.
           </li>
           <li>
             Political lean is the outlet&rsquo;s placement on a seven-point

@@ -88,7 +88,7 @@ function PageExperience() {
       <header className="about-x__hero">
         <div className="about-x__hero-mark"><LogoIcon size={108} animation="idle" /></div>
         <h1 className="about-x__tagline">See through the void.</h1>
-        <p className="about-x__sub">Every outlet spins the same events. Void prints one front page for everyone, ranked by importance, with its numbers and quotations checked against the reporting. Political lean is the outlet&rsquo;s placement; sensationalism, opinion, rigor and framing are read from the words of a full article. Scroll to see how it works.</p>
+        <p className="about-x__sub">Every outlet spins the same events. Void prints one front page for everyone, ranked by importance, its summaries checked against the reporting they were written from. Political lean is the outlet&rsquo;s placement; sensationalism, opinion, rigor and framing are read from the words of a full article. Scroll to see how it works.</p>
         <span className="about-x__scroll" aria-hidden="true" />
       </header>
 
