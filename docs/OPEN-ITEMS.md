@@ -11,12 +11,6 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
-## Numbers glued to a unit are invisible to E-13 (2026-12-07, CEO decision pending)
-
-`numbers_in('a 30km stretch') == []`: "30km" and "100m" read as no number, on the card and in the sources alike, so a card writing "30km" is never checked and a source writing only "30km" cannot confirm a card's "30". Fix as its own change after measuring, for one edition, how many cards it would newly flag; it moves the E-13 counts, and `test_rigor` requires the committed `rigor.json` to recompute exactly.
-
----
-
 ## Axis pair test: sensationalism fails; opinion untested cleanly (2026-12-07, CEO decision pending)
 
 `docs/audits/AXIS-PAIR-TEST-2026-12.md`, `docs/data/axis-pair-test-2026-12.json`, `scripts/roster/axis_pair_test.py`. Pre-registered before any score was read. Sensationalism, tabloid against broadsheet on the same event: AUC 0.464 over 278 stories (95% CI 0.408 to 0.523) against the 0.65 stop line; 0.473 with its tier floor removed. The first opinion result (0.994) was circular, because `opinion_detector.py` floors any URL carrying "opinion" at 70 and the label was that URL path; it is withdrawn. Rebuilt from the seven text signals alone it is 0.863, which shows agreement with publisher section labels only. A clean opinion test needs a pipeline-side run with the URL floor off. Factual rigor and framing are untested for want of an external label. The Sun contributes nothing: all 198 of its articles are default-scored. CEO call: take sensationalism off the story card (keep computing it)?

@@ -110,9 +110,10 @@ export default function StandardsPage() {
           <li>
             <strong>Numbers.</strong> Every number of two digits or more in a
             story card must appear in the source articles. A number the sources
-            give to something else fails too. Single digits, numbers spelled
-            out as words, and a number joined to its unit (&ldquo;30km&rdquo;)
-            are not read, so they are not checked.
+            give to something else fails too. A number joined to its unit
+            (&ldquo;30km&rdquo;, &ldquo;$40bn&rdquo;) is read as the number, in
+            the card and in the sources. Single digits and numbers spelled out
+            as words are not read, so they are not checked.
           </li>
           <li>
             <strong>Quotations.</strong> Every quotation of four words or more

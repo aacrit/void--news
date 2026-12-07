@@ -895,7 +895,7 @@ def repair_card(summary: str, sources=None, *, title: str = "",
             else:
                 why = "E-16 continues the other story"
         if not why and ev is not None:
-            for n in sorted(std._numbers(sent)):
+            for n in sorted(std._checkable_numbers(sent, ev)):
                 if not ev.has_number(n):
                     if "." in n and not decimals:
                         continue

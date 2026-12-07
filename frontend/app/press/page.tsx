@@ -41,8 +41,8 @@ function numberWord(n: number): string {
    2026-11-04, and the other axes are read from the words only at
    FULL_TEXT_WORDS or more, so that sentence described an engine Void does not
    run. The verification line is scoped on purpose, because E-13 reads
-   figures of two digits or more (grounding.numbers_in: "3 people", "three
-   people" and "a 30km stretch" yield nothing) and E-14 quotations of four
+   figures of two digits or more (grounding.numbers_in: "3 people" and "three
+   people" yield nothing; "a 30km stretch" is 30 since 2026-12-07) and E-14 quotations of four
    words or more. A short surface says only that the summaries are checked;
    a long one gives that scope (tests/test_engine_health.py 4c). */
 const BOILER_SHORT =
