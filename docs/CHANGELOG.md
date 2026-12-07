@@ -18,6 +18,12 @@ lives in this file.
 
 ---
 
+## Freeze, the axis pair test, and the branch classifier (2026-12-07, CEO Moves 2 and 3)
+
+The CEO approved strategy Moves 2 (rebuild the pitch on verification) and 3 (freeze the surface and stabilise). The 90-day freeze is now a rule in force in `CLAUDE.md`. The axis pair test held sensationalism to the test that retired text lean: AUC 0.464, a stop. Its first opinion result (0.994) was found circular at desk review, because the opinion score reads the article's URL and the test's label was that URL; it was withdrawn and rebuilt from text signals (0.863, agreement with section labels only). Lesson for the next test: read the scorer's inputs before choosing the label. The Weekly audio row said Live while five issues had shipped without audio; it now says what happened. `scripts/prune_branches.py` classifies remote branches and deletes only merged ones, dry run by default.
+
+---
+
 ## The Argument, Issue 33: shipped without audio; the /audio check tied to the newest issue (2026-11-09)
 
 The Sunday run (weekly-digest 42527822917) published Issue 33, its script
