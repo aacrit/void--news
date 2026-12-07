@@ -18,6 +18,12 @@ lives in this file.
 
 ---
 
+## The promise rebuilt on verification, and /standards published (2026-12-07, CEO Move 2)
+
+`/press`, `/about`, `/sources`, `/film`, site and home meta, the manifest and the share-card taglines now lead with one shared edition, the same for every reader, its summaries checked against the reporting they were written from. Retired as untrue: "six axes on every story", a "written explanation" for every score, "per-article bias analysis", the two-things lean, "the same story always scores the same way". Desk review caught the first rewrite saying "its numbers and quotations are checked": E-13 reads figures of two digits or more (not single digits, spelled numbers or "30km") and E-14 quotations of four words or more, so short surfaces now claim only that a check runs and long ones give the exact scope. Gate: `test_engine_health.py` §4c (retired claims and unscoped check claims, with planted defects from the copy that shipped). `/standards` publishes the rigor record that was internal: tested share per product (26% of summary sentences on 2026-12-06), cuts by reason, the cut-and-publish audit, 18 corrections, the 63-build trend and the failed lean pair test; ST-01..ST-05 gate the served page.
+
+---
+
 ## Press time: the Worker starts the edition at 08:10 UTC (2026-12-07, CEO Move 3)
 
 `worker/src/press.ts` adds a `scheduled` handler on a `10 8 * * *` cron. It dispatches `pipeline.yml` on main through the GitHub API with the `GH_DISPATCH_TOKEN` Worker secret, unless the live Paper page's `<time dateTime>` (which is `feed.builtAt`) is already today or a pipeline run is queued or in progress. Why: GitHub started the crons 6-10 h late, so since 2026-10-20 the edition finished anywhere from 00:28 to 20:20 UTC (median 14:31), and a Claude scheduled task delivered 20-44 h late. A dispatched run skips the schedule-only stand-down guard; the later GitHub crons stand down on today's builtAt, and the `news-pipeline` concurrency group queues rather than cancels. Without the secret the trigger logs and does nothing. Tests: `worker/test/press.test.ts` (6).
