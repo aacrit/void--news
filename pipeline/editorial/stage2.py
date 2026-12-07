@@ -224,8 +224,11 @@ def cached_evidence_status(record: Optional[dict], member_ids,
       * the record indexes every current member;
       * no member was already a 300-character stub when indexed;
       * no member's index stopped short of what the summarizer read of its
-        body (2,200 characters), which a long title plus RSS summary can cause
-        inside the 3,000-character per-article bound.
+        body (2,200 characters), or of its summary when it had no body
+        (`grounding.row_covers_writer`). A record written before 2026-12-07
+        shared one 3,000-character budget across title, summary and body, so
+        a long title plus RSS summary could cause this; a newer one indexes
+        each passage on its own bound and covers the writer by construction.
 
     An absence in an index that fails any of these is "cannot confirm", never
     "invented", and a cut on it would delete a true sentence.
@@ -246,12 +249,8 @@ def cached_evidence_status(record: Optional[dict], member_ids,
         row = rows[aid]
         if row.get("stub"):
             return "stub"
-        if row.get("truncated"):
-            body = int(row.get("bodyChars") or 0)
-            indexed_body = grounding.PER_ARTICLE_CHARS - (
-                int(row.get("chars") or 0) - body)
-            if indexed_body < min(body, _BODY_EXCERPT_CHARS):
-                return "short-index"
+        if not grounding.row_covers_writer(row, _BODY_EXCERPT_CHARS):
+            return "short-index"
     return "ok"
 
 

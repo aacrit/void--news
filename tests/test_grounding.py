@@ -138,6 +138,50 @@ with tempfile.TemporaryDirectory() as tmp:
     check("the truncation flag survives the round trip",
           grounding.load_verifier(build, "cluster-2").truncated is True)
 
+    # --- the index covers what the writer read (2026-12-07) -----------------
+    # The body's bound must not fall below the writer's window, and the window
+    # is the summarizer's own constant (read from its source, so this test
+    # does not import the model client).
+    import re as _re
+    _cs = (ROOT / "pipeline" / "summarizer" / "cluster_summarizer.py").read_text()
+    _m = _re.search(r"^_ARTICLE_BODY_MAX_CHARS\s*=\s*([\d_]+)", _cs, _re.M)
+    check("the writer's window is the summarizer's own constant",
+          bool(_m) and int(_m.group(1).replace("_", "")) == grounding.WRITER_BODY_CHARS,
+          _m.group(1) if _m else "constant not found")
+    check("the body's bound is not below the writer's window",
+          grounding.PER_ARTICLE_CHARS >= grounding.WRITER_BODY_CHARS)
+    # Planted: a long RSS summary in front of a body whose figure and quotation
+    # sit inside the writer's window but past where the old SHARED budget
+    # (title + summary + body <= PER_ARTICLE_CHARS) stopped.
+    _fill = "Crews worked along the river through the night while residents waited. "
+    _summ = "Residents of the valley waited for news through the night. " * 25
+    _body = (_fill * 22 + "Officials said 518 homes were inspected on Wednesday. "
+             "The mayor said \"every single family will have a roof by winter\" there. "
+             + _fill * 20)
+    _old_budget = grounding.PER_ARTICLE_CHARS - (len("Valley") + 1 + len(_summ.strip()) + 1)
+    check("fixture: the planted figure is past the old shared cap, inside the window",
+          _old_budget < _body.index("518") < grounding.WRITER_BODY_CHARS)
+    late_rec = grounding.build_record("cluster-late", [
+        {"id": "late", "title": "Valley", "summary": _summ, "full_text": _body}],
+        stage=grounding.STAGE_PRE)
+    late_row = late_rec["articles"][0]
+    check("a long summary no longer pushes the writer's part of the body out",
+          "518" in late_rec["numbers"] and grounding.row_covers_writer(late_row),
+          str(late_row))
+    late_v = grounding.Verifier(late_rec)
+    check("a quotation past the old cap is in the index",
+          late_v.has_span("every single family will have a roof by winter"))
+    check("a fabricated figure and quotation past the old cap are absent",
+          not late_v.has_number("581")
+          and not late_v.has_span("every single family will have a home by spring"))
+    _late_blob = json.dumps(late_rec, ensure_ascii=False)
+    check("the record still stores no prose",
+          "roof by winter" not in _late_blob and "Residents of the valley" not in _late_blob
+          and "Crews worked" not in _late_blob)
+    check("a legacy row whose shared budget fell short does not cover the writer",
+          not grounding.row_covers_writer(
+              {"chars": 5800, "bodyChars": 4000, "truncated": True}))
+
     # --- no record at all: skip, never accuse -------------------------------
     missing = grounding.load_verifier(build, "no-such-cluster")
     check("a missing record is absent rather than empty",

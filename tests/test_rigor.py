@@ -183,12 +183,73 @@ fl, audit = floors_for(tree([card(cid, planted_number)], {cid: pre_record(cid, s
 check("a stub row behind a FRESH card is covered, so the finding is confirmed",
       any("E-13 absent" in x for x in fl["F-1"]), f"{fl} {audit['cards'][0]['state']}")
 
-big = article(9, "Officials said 312 people were evacuated. " + "x " * 2000)
-big["summary"] = "y " * 900
-rec_cap = G.build_record(cid, [big], stage=G.STAGE_PRE)
-check("a record whose cap falls short of the writer's window cannot confirm",
-      rigor.evidence_state(rec_cap, True) == "index cap below writer window",
-      rigor.evidence_state(rec_cap, True))
+# A row written before 2026-12-07 shared one 3,000-character budget across title,
+# summary and body, so 1,800 characters of title and summary left 1,200 of a
+# 4,000-character body: short of the 2,200 the writer read.
+legacy_cap = {"cluster": cid, "format": 3, "stage": G.STAGE_PRE, "articles": [
+    {"id": "a9", "chars": 5800, "bodyChars": 4000, "truncated": True, "stub": False}]}
+check("a legacy record whose shared cap falls short of the writer's window cannot confirm",
+      rigor.evidence_state(legacy_cap, True) == "index cap below writer window",
+      rigor.evidence_state(legacy_cap, True))
+
+# Closing it (2026-12-07). The 2026-12-06 shape: a long RSS summary in front of
+# a body whose figure sits inside the writer's 2,200 characters but past where
+# the old shared budget stopped. Card 105119c9 ("30-kilometer coastal
+# corridor") was in exactly this state.
+FILLER = "Crews worked along the river through the night while residents waited. "
+LONG_SUMMARY = "Residents of the valley waited for news through the night. " * 25
+late_body = (FILLER * 22 + "Officials said 518 homes were inspected on Wednesday. "
+             "The mayor said \"every single family will have a roof by winter\" there. "
+             + FILLER * 20)
+late = dict(article(9, late_body), summary=LONG_SUMMARY)
+at = late_body.index("518")
+old_body_budget = G.PER_ARTICLE_CHARS - (len(late["title"]) + 1 + len(LONG_SUMMARY.strip()) + 1)
+check("fixture: the figure sits inside the writer's window and past the old shared cap",
+      old_body_budget < at < G.WRITER_BODY_CHARS, f"{old_body_budget} {at}")
+rec_late = G.build_record(cid, [late, article(1), article(2)], stage=G.STAGE_PRE)
+check("a per-passage record covers what the writer read, so it can confirm",
+      rigor.evidence_state(rec_late, True) == rigor.CONFIRMABLE,
+      rigor.evidence_state(rec_late, True))
+check("the row says how much of the body it indexed, and the summary was not cut",
+      rec_late["articles"][0]["bodyIndexed"] >= G.WRITER_BODY_CHARS
+      and "summaryIndexed" not in rec_late["articles"][0])
+
+late_ok = (CARD_OK + " Officials said 518 homes were inspected on Wednesday."
+           " The mayor said \"every single family will have a roof by winter\" there.")
+fl, audit = floors_for(tree([card(cid, late_ok)], {cid: rec_late}))
+check("a number and a quotation found only past the old cap are now confirmed present",
+      not fl["F-1"] and not audit["cards"][0]["findings"],
+      f"{fl['F-1']} {audit['cards'][0]['findings']}")
+
+late_bad = CARD_OK + " Officials said 581 homes were inspected on Wednesday."
+fl, audit = floors_for(tree([card(cid, late_bad)], {cid: rec_late}))
+check("a fabricated number in the same place is now FLAGGED, not cannot confirm",
+      any("E-13 absent" in x for x in fl["F-1"])
+      and all(f["status"] == "confirmed" for f in audit["cards"][0]["findings"]),
+      f"{fl['F-1']} {audit['cards'][0]['findings']}")
+late_quote = CARD_OK + " The mayor said \"every single family will have a home by spring\" there."
+fl, _ = floors_for(tree([card(cid, late_quote)], {cid: rec_late}))
+check("a fabricated quotation in the same place is now FLAGGED (E-14)",
+      any("E-14 absent" in x for x in fl["F-1"]), str(fl["F-1"]))
+
+# The same card against the same index read under the old shared-budget rule
+# was "cannot confirm": the defect this closes.
+legacy_late = copy.deepcopy(rec_late)
+for r in legacy_late["articles"]:
+    for k in ("bodyIndexed", "summaryIndexed", "summaryChars"):
+        r.pop(k, None)
+fl, audit = floors_for(tree([card(cid, late_bad)], {cid: legacy_late}))
+check("under the old shared budget the same fabrication was only cannot confirm",
+      not fl["F-1"] and audit["cards"][0]["state"] == "index cap below writer window",
+      f"{fl['F-1']} {audit['cards'][0]['state']}")
+
+# A summary-only article (no body): the writer read the summary whole, so a
+# summary cut short of that cannot confirm.
+no_body = dict(article(8, ""), summary="z " * (G.PASSAGE_CHARS + 200))
+rec_nb = G.build_record(cid, [no_body], stage=G.STAGE_PRE)
+check("a summary-only row cut short of the summary the writer read cannot confirm",
+      rigor.evidence_state(rec_nb, True) == "index cap below writer window",
+      rigor.evidence_state(rec_nb, True))
 
 cid2 = "11111111-0000-0000-0000-000000000002"
 point_rival = "The Operation Weekly says 312 people were moved."
