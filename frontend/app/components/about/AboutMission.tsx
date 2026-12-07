@@ -24,9 +24,11 @@ export default function AboutMission() {
           that a shared set of facts depends on.
         </p>
         <p ref={register(3)} style={{ opacity: 0 }}>
-          Void measures that tilt on six axes, rule by rule, with no opinion of its own. It reads two things:
-          what the outlet has published before, and what this article actually says. It ranks the day like a
-          newspaper, by what matters, not by what you click. And it gives the whole thing away: no account,
+          Void shows that tilt rule by rule, with no opinion of its own. Every rated outlet is placed on a
+          seven-point left-right roster, and each story shows where the outlets that covered it sit. The words
+          of a full article are read for sensationalism, opinion, rigor and framing. It ranks the day like a
+          newspaper, by what matters, not by what you click, and checks the numbers and quotations in its
+          summaries against the reporting before it prints. And it gives the whole thing away: no account,
           no tracking, no price. See the slant, see how it was reached, and decide for yourself. See through
           the void.
         </p>

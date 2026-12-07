@@ -3,7 +3,7 @@
 import { FEED_DISPLAYED } from "../../lib/feedConfig";
 import Link from "next/link";
 import { useReveal } from "./useReveal";
-import { SIX_AXES } from "../../film/data";
+import { FULL_TEXT_WORDS } from "../../lib/leanBounds";
 
 /* ---------------------------------------------------------------------------
    About — "What void is, and is not." A compact, honest FAQ. Covers the fixed
@@ -49,9 +49,20 @@ export default function AboutFaq() {
         <div className="faq__item" ref={register(2 + QA.length)} style={{ opacity: 0 }}>
           <dt className="faq__q">Can I check a bias score?</dt>
           <dd className="faq__a">
-            Yes. Political lean is the outlet&rsquo;s placement on the left-right axis, and every other score on the{" "}
-            {SIX_AXES.length}{" "}axes is read from the article&rsquo;s own words. Nothing is a black box.{" "}
+            Yes. Political lean is the outlet&rsquo;s placement on the left-right axis. Sensationalism, opinion,
+            factual rigor and framing are read from the article&rsquo;s own words once it runs to{" "}
+            {FULL_TEXT_WORDS}{" "}words; a shorter article carries fixed default scores on those four.{" "}
             <Link href="/sources#methodology" className="faq__link">Read the methodology</Link>.
+          </dd>
+        </div>
+
+        <div className="faq__item" ref={register(3 + QA.length)} style={{ opacity: 0 }}>
+          <dt className="faq__q">Are the summaries checked?</dt>
+          <dd className="faq__a">
+            Their numbers and direct quotations are checked against the articles they were written from, before
+            the edition is published, and a sentence the check finds wrong does not run. It is a check on numbers
+            and quotations, not on every claim.{" "}
+            <Link href="/standards" className="faq__link">What is checked</Link>.
           </dd>
         </div>
 

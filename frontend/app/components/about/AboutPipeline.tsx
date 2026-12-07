@@ -30,7 +30,7 @@ const STEPS = [
   {
     n: "03",
     verb: "Measure",
-    detail: `Each article is scored on ${SIX_AXES.length} bias axes. Political lean is the outlet's placement on the left-right axis; the article's words do not move it. The other axes are read from the article's own words once it runs to ${FULL_TEXT_WORDS} words. Rule-based language analysis, no AI opinion.`,
+    detail: `Each article is scored on ${SIX_AXES.length} bias axes. Political lean is the outlet's placement on the left-right axis; the article's words do not move it. Sensationalism, opinion, factual rigor and framing are read from the article's own words once it runs to ${FULL_TEXT_WORDS} words; a shorter article carries fixed default scores on those four. Rule-based language analysis, no AI opinion.`,
   },
   {
     n: "04",

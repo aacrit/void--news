@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   // for over a decade, so it was dead weight.
   title: "Void News. See through the void.",
   description:
-    `An experimental newsroom: free per-article bias analysis across ${ROSTER_SOURCES_TEXT} sources. Six axes. No paywall. No feed tuned to you. Just the news, dissected.`,
+    `One shared edition of the day's news from ${ROSTER_SOURCES_TEXT} sources, the same for every reader, with its numbers and quotations checked against the reporting. No paywall. No feed tuned to you.`,
   authors: [{ name: "Void News" }],
   // The three podcast feeds, so a podcast app or a feed reader pointed at
   // any page discovers them. Resolved against metadataBase. The daily and
@@ -96,7 +96,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Void News. See through the void.",
     description:
-      `An experimental newsroom: free per-article bias analysis across ${ROSTER_SOURCES_TEXT} sources. Six axes. No paywall. No feed tuned to you. Just the news, dissected.`,
+      `One shared edition of the day's news from ${ROSTER_SOURCES_TEXT} sources, the same for every reader, with its numbers and quotations checked against the reporting. No paywall. No feed tuned to you.`,
     type: "website",
     siteName: "Void News",
     // Static site-wide share image. Per-story OG images (a generated card per
@@ -115,7 +115,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Void News. See through the void.",
     description:
-      `An experimental newsroom: free per-article bias analysis across ${ROSTER_SOURCES_TEXT} sources. Six axes. No paywall. No feed tuned to you.`,
+      `One shared edition of the day's news from ${ROSTER_SOURCES_TEXT} sources, the same for every reader, with its numbers and quotations checked against the reporting. No paywall. No feed tuned to you.`,
     images: [`${BASE_PATH}/og-image.png`],
   },
   icons: {

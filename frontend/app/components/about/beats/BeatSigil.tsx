@@ -101,8 +101,9 @@ export default function BeatSigil() {
         </ul>
         <p className="beat__more-note">
           Political lean is the outlet&rsquo;s placement on the left-right axis; the article&rsquo;s words
-          do not move it, because tested on reports of the same event they did no better than chance. The
-          other axes read what this article actually says, once it runs to {FULL_TEXT_WORDS} words.{" "}
+          do not move it, because tested on reports of the same event they did no better than chance.
+          Sensationalism, opinion, factual rigor and framing read what this article actually says, once it
+          runs to {FULL_TEXT_WORDS} words.{" "}
           <Link href="/sources#methodology">How the method works</Link>. All rule-based NLP, no LLM, and the
           same text always gives the same result. Every score shows how it was reached.
         </p>

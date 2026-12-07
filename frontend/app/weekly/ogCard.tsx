@@ -22,7 +22,7 @@ import { voidCard, size, contentType, ACCENT_WEEKLY } from "../lib/ogCard";
 
 export { size, contentType };
 
-const TAGLINE = "Every source, every story, scored for bias.";
+const TAGLINE = "The week, from one shared edition.";
 
 export function issueCard(issue: WeeklyDigestData) {
   return voidCard({

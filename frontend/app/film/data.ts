@@ -189,7 +189,7 @@ export const TRANSPARENCY_TOOLS: ProductWorld[] = [
 
 export const FIRST_PRINCIPLES = [
   `A front page, not a feed. The same ${FEED_DISPLAYED} stories, in the same order, for every reader.`,
-  "Political lean is the outlet's placement; the other bias scores read the article's own words. No black box, no opinion.",
+  "Political lean is the outlet's placement; sensationalism, opinion, rigor and framing read the words of a full article. No black box, no opinion.",
   "Free to read. No paywall. No account. No feed tuned to you.",
 ];
 
@@ -212,7 +212,7 @@ export const BEATS: Beat[] = [
   {
     id: "sigil",
     headline: "One mark reads the bias.",
-    body: "Every story on Void carries this mark. The lean behind it comes from two things: what the outlet has published before, and what this article actually says. The beam is the lean. The ring is how many sources cover it. When they disagree, it splits. Try it.",
+    body: "Every story on Void carries this mark. The lean behind it comes from where the outlets covering the story sit on a seven-point left-right roster. The beam is the lean. The ring is how many sources cover it. When they disagree, it splits. Try it.",
   },
   {
     id: "engine",
