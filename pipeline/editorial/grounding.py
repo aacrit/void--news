@@ -229,7 +229,33 @@ class Bloom:
 
 # A number, with its thousands separators and its decimal part. "8.3%" is 8.3,
 # "1,200" is 1200, "47.6 percent" is 47.6.
-_NUM_RE = re.compile(r"\b\d[\d,]*(?:\.\d+)?\b")
+#
+# A number glued to a unit is the number (CEO 2026-12-07, kdd-ws3-glued-units):
+# "a 30km stretch" is 30 and "$40bn" is 40, exactly as "30 km" and "$40 bn"
+# always were. Until then the closing \b refused any digit run followed by a
+# letter, so a card writing "30km" was never checked and a source writing only
+# "30km" could not confirm a card's "30". The units are an ALLOWLIST, not "any
+# letters": "30th" and "2nd" (ordinals, which E-19 reads), "1990s" and "60s"
+# (decades, read before as nothing and still nothing), "10am", and an
+# identifier with a letter on both sides ("GFD-22T37", "A320") stay unread.
+# The unit must end the word, so "22T37" is not "22 T". A superscript ("km²")
+# is part of the unit. A glued read never starts on the decimal part of a
+# number the plain read refused ("N1.84tn" is not 84).
+_UNITS = (
+    # money and magnitude: $40bn, $3.5m, 40mn, 12tn, 40k, $40B, 30pc, 25bps
+    "bn|bln|b|mn|mln|m|tn|trn|k|pc|bps"
+    # length, area, speed, mass: 30km, 100m, 15mm, 30cm, 12ft, 40mi, 30ha
+    "|kms|km|cm|mm|ft|mi|mph|kph|kmh|ha|kg|mg|lbs|lb"
+    # energy, power, data: 30GW, 40MW, 12kWh, 64GB
+    "|kwh|mwh|gwh|twh|kw|mw|gw|tw|gb|tb"
+)
+_PLAIN_NUM = r"\b\d[\d,]*(?:\.\d+)?\b"
+_GLUED_NUM = (r"(?<!\d[.,])\b\d[\d,]*(?:\.\d+)?"
+              r"(?=(?i:" + _UNITS + r")[\u00b2\u00b3]?\b)")
+_PLAIN_NUM_RE = re.compile(_PLAIN_NUM)
+# Glued first: tried second, "3.5m" would be taken by the plain read as the
+# lone digit 3, which is out of scope, and the 3.5 lost.
+_NUM_RE = re.compile(_GLUED_NUM + "|" + _PLAIN_NUM)
 
 
 def fold(text: str) -> str:
@@ -275,6 +301,18 @@ def numbers_in(text: str) -> list[str]:
         if n is not None:
             out.add(n)
     return sorted(out, key=lambda s: (len(s), s))
+
+
+def glued_numbers_in(text: str) -> set[str]:
+    """Numbers in scope that `text` writes ONLY glued to a unit ("30km").
+
+    A record built before 2026-12-07 never indexed these (its `units` flag is
+    absent), so against such a record a card's glued-only number is "cannot
+    confirm", never "absent": the source may have written "30km" too.
+    """
+    plain = {n for m in _PLAIN_NUM_RE.finditer(text or "")
+             if (n := norm_number(m.group(0))) is not None}
+    return set(numbers_in(text)) - plain
 
 
 # Ordinals, second to tenth, in words or digits ("third", "3rd"). Recorded
@@ -600,6 +638,9 @@ def build_record(cluster_id: str, articles: list[dict[str, Any]],
         "truncated": any(r["truncated"] for r in rows),
         "numbers": sorted(all_numbers, key=lambda s: (len(s), s)),
         "ordinals": sorted(all_ordinals, key=int),
+        # Numbers glued to a unit ("30km") are indexed (2026-12-07). A record
+        # without this key predates that and cannot confirm their absence.
+        "units": True,
         "quotes": {
             "shingleWords": SHINGLE_WORDS,
             "bits": bits,
@@ -681,7 +722,7 @@ class Verifier:
     """
 
     __slots__ = ("numbers", "_bloom", "_size", "truncated", "present",
-                 "_ctx", "_junc", "decimals", "ordinals")
+                 "_ctx", "_junc", "decimals", "ordinals", "units")
 
     def __init__(self, record: dict[str, Any] | None):
         self.present = bool(record)
@@ -696,6 +737,8 @@ class Verifier:
         self.decimals = int(rec.get("format") or 0) >= 3
         # None, not empty, for a record that predates the key: unknown.
         self.ordinals = set(rec["ordinals"]) if "ordinals" in rec else None
+        # False for a record that predates glued-unit numbers ("30km").
+        self.units = bool(rec.get("units"))
 
     @property
     def contexts(self) -> bool:
@@ -738,7 +781,8 @@ class TextIndex:
     """
 
     __slots__ = ("numbers", "_folded", "_pairs", "_junc", "truncated",
-                 "present", "decimals", "contexts", "punctuation", "ordinals")
+                 "present", "decimals", "contexts", "punctuation", "ordinals",
+                 "units")
 
     def __init__(self, text: str):
         text = text or ""
@@ -753,6 +797,7 @@ class TextIndex:
         self.decimals = True
         self.contexts = True
         self.punctuation = True
+        self.units = True
 
     def has_number(self, n: str) -> bool:
         return str(n) in self.numbers

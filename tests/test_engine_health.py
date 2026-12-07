@@ -270,9 +270,9 @@ def _public_text(path: pathlib.Path) -> str:
 
 
 # What the check reads, exactly (desk review, 2026-12-07): E-13 reads figures
-# of two digits or more (grounding.numbers_in: "3 people died", "three people
-# died" and "a 30km stretch" yield nothing; "killed 12", "rose 4.5%" and
-# "1,200 troops" are read) and E-14 quotations of four words or more. So a
+# of two digits or more (grounding.numbers_in: "3 people died" and "three
+# people died" yield nothing; "killed 12", "rose 4.5%", "1,200 troops" and,
+# since 2026-12-07, "a 30km stretch" are read) and E-14 quotations of four words or more. So a
 # sentence that says the numbers or quotations are checked must carry that
 # scope in the same sentence, or say what is NOT checked. A short surface says
 # only that the summaries are checked against their sources.

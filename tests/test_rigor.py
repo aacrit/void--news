@@ -450,6 +450,23 @@ if OUT.exists():
         check("rigor-run.json keeps no string over twelve words",
               not list(long_strings(json.loads(run_file.read_text()))))
 
+# ============================================================ glued units
+# 2026-12-07: "30km" is read as 30. A record written before that never indexed
+# glued figures, so E-13 does not ask one of it, and a sentence whose only
+# anchor is such a figure must not be counted as checked against that record.
+print("\n-- glued units: a sentence is checked only when E-13 can ask it")
+_glued = "Troops held a 30km stretch."
+check("a glued figure is a number anchor", rigor.anchors(_glued) == {"number"})
+check("against a record that indexed glued units it is checked",
+      rigor._tally([_glued], rigor.CARD_ANCHORS, False, True, True)["checked"] == 1)
+check("against an older record it is anchored and not checked",
+      rigor._tally([_glued], rigor.CARD_ANCHORS, False, True, False)
+      == {**rigor._tally([_glued], rigor.CARD_ANCHORS, False, True, False),
+          "anchored": 1, "checked": 0})
+check("a plain figure beside it is still checked against an older record",
+      rigor._tally(["Troops held 30 km, a 30km stretch."], rigor.CARD_ANCHORS,
+                   False, True, False)["checked"] == 1)
+
 # ===================================================================== this run
 print("\n-- the floors on the committed data")
 real = rigor.compute()

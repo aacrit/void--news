@@ -693,6 +693,18 @@ def _numbers(text: str) -> set[str]:
     return set(_grounding.numbers_in(text))
 
 
+# Glued units (2026-12-07). "30km" and "$40bn" are read as 30 and 40, on the
+# card and in the sources. A record written before that never indexed a source
+# that wrote "30km", so against it a card's glued-only number cannot be
+# confirmed absent and is not asked. Evidence without the flag (a stand-in
+# object) is treated as able to answer, as for decimals.
+def _checkable_numbers(text: str, ev) -> set[str]:
+    nums = _numbers(text)
+    if getattr(ev, "units", True):
+        return nums
+    return nums - _grounding.glued_numbers_in(text)
+
+
 _DEFINITE = re.compile(r"\bthe\s+([a-z]+)\b")
 
 
@@ -816,7 +828,8 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
     findings: list[Finding] = []
     decimals = getattr(ev, "decimals", True)
     for field, text in (("headline", title), ("summary", summary)):
-        for n in sorted((n for n in _numbers(text) if not ev.has_number(n)),
+        for n in sorted((n for n in _checkable_numbers(text, ev)
+                         if not ev.has_number(n)),
                         key=lambda x: float(x)):
             if "." in n and not decimals:
                 continue  # a format-2 index never recorded decimals
@@ -826,7 +839,7 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
                 f"source it or cut it",
             ))
     for field, sent, names in _card_sentences(title, summary):
-        for n in sorted(_numbers(sent)):
+        for n in sorted(_checkable_numbers(sent, ev)):
             if not ev.has_number(n):
                 continue
             if _appositive_confirmed(ev, n, sent):
@@ -852,7 +865,7 @@ def e17_numbers_are_attached(title: str, summary: str, sources) -> list[Finding]
         words = {w for w in _grounding.context_words(sent)}
         if not words:
             continue
-        for n in sorted(_numbers(sent)):
+        for n in sorted(_checkable_numbers(sent, ev)):
             if not ev.has_number(n):
                 continue
             if not any(ev.has_pair(n, w) for w in words):

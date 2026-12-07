@@ -199,6 +199,67 @@ for probe in ("1,200 killed", "Toll of 21", "no numbers here", "007 agents"):
     check(f"numbers agree on {probe!r}",
           set(grounding.numbers_in(probe)) == standard._numbers(probe),
           f"{grounding.numbers_in(probe)} vs {sorted(standard._numbers(probe))}")
+# --- 2026-12-07: a number glued to a unit is the number (kdd-ws3-glued-units) --
+# "a 30km stretch" read as no number at all, on the card and in the sources,
+# so a card's "30km" was never checked and a source's "30km" could not confirm
+# a card's "30". Units are an allowlist: an ordinal, a decade and an
+# identifier with a letter on both sides stay unread.
+for probe, want in (("a 30km stretch", ["30"]), ("$40bn deal", ["40"]),
+                    ("30 km", ["30"]), ("$3.5m bond", ["3.5"]),
+                    ("1,200km border", ["1200"]), ("38,000ft", ["38000"]),
+                    ("30th", []), ("19th-century", []), ("the 1990s", []),
+                    ("the 60s", []), ("GFD-22T37", []), ("A320", []),
+                    ("10am", []), ("N1.84tn", [])):
+    check(f"glued units: numbers_in({probe!r}) == {want}",
+          grounding.numbers_in(probe) == want, str(grounding.numbers_in(probe)))
+    check(f"glued units: standard agrees on {probe!r}",
+          standard._numbers(probe) == set(want), str(sorted(standard._numbers(probe))))
+check("glued units: a glued-only number is known as one",
+      grounding.glued_numbers_in("a 30km stretch") == {"30"}
+      and grounding.glued_numbers_in("30km, or 30 km") == set())
+
+
+def _glued_findings(card: str, source: str, *, record: bool,
+                    units: bool = True) -> list[str]:
+    arts = [{"id": "u1", "url": "https://example.test/u1", "title": "Border",
+             "summary": "", "full_text": source}]
+    if not record:
+        ev = source
+    else:
+        rec = grounding.build_record("glued", arts, stage=grounding.STAGE_PRE)
+        if not units:
+            rec.pop("units")  # a record written before 2026-12-07
+        ev = grounding.Verifier(rec)
+    return [f.message for f in standard.e13_numbers_are_sourced("", card, ev)]
+
+
+for rec_mode in (False, True):
+    how = "record" if rec_mode else "text"
+    check(f"glued units ({how}): card 30km confirmed by source 30 km",
+          _glued_findings("Troops held a 30km stretch.",
+                          "They held 30 km of the road.", record=rec_mode) == [])
+    check(f"glued units ({how}): card 30 km confirmed by source 30km",
+          _glued_findings("Troops held a 30 km stretch.",
+                          "They held a 30km stretch of the road.", record=rec_mode) == [])
+    check(f"glued units ({how}): card $40bn confirmed by source $40 billion",
+          _glued_findings("A $40bn deal was signed.",
+                          "The $40 billion deal was signed.", record=rec_mode) == [])
+    # Planted defect: the card's glued figure is in no source.
+    got = _glued_findings("Troops held a 45km stretch.",
+                          "They held 30 km of the road.", record=rec_mode)
+    check(f"glued units ({how}): a fabricated 45km fails E-13",
+          len(got) == 1 and "45" in got[0], str(got))
+# A record written before glued units were indexed cannot confirm an absence
+# of one: its source may have written "45km". Not asked, never accused.
+check("glued units: a pre-2026-12-07 record does not accuse a glued-only figure",
+      _glued_findings("Troops held a 45km stretch.", "They held 30 km of the road.",
+                      record=True, units=False) == [])
+check("glued units: a pre-2026-12-07 record still checks a plain figure",
+      len(_glued_findings("Troops held a 45 km stretch.", "They held 30 km of the road.",
+                          record=True, units=False)) == 1)
+check("glued units: a new record says it indexed them",
+      grounding.build_record("u", [], stage=grounding.STAGE_PRE).get("units") is True)
+
 for probe in ("A “curly”  quote", "EM — dash", "  collapse\tme "):
     check(f"folding agrees on {probe!r}",
           grounding.fold(probe) == standard._fold_quote(probe),
