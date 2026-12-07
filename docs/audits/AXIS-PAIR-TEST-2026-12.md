@@ -68,6 +68,9 @@ outlet's own AUC where it has >= 20 units.
 
 ## Test 2: opinion vs reporting (if the corpus allows)
 
+(Pre-registered text, retained as written. See the results section: the label turned
+out to be circular.)
+
 Hypothesis: an article whose own URL path is an opinion section scores higher on
 `opinion_fact` than a news article of the same event.
 
@@ -116,7 +119,7 @@ minimum were fixed before any score was read and are unchanged.
 | | units (clusters) | AUC | 95% CI | verdict |
 |---|---|---|---|---|
 | Primary (English-language countries) | 278 | **0.464** | 0.408 to 0.523 | **stop** (< 0.65) |
-| Same country only | 214 | 0.481 | 0.411 to 0.547 | stop |
+| Same country only | 214 | 0.481 | 0.416 to 0.544 | stop |
 | Article level (1,326 pairs, cluster bootstrap) | 278 | 0.461 | 0.411 to 0.515 | stop |
 | New York Post | 106 | 0.429 | 0.340 to 0.519 | stop |
 | Daily Mail | 187 | 0.449 | 0.380 to 0.519 | stop |
@@ -142,16 +145,59 @@ informative; it is not proof that sensationalism is unmeasurable.
 
 ## Test 2: opinion vs reporting, opinion-section URL (secondary)
 
-160 clusters hold both an analysed opinion-path article and an analysed
-direct-URL news article. AUC **0.994** (CI 0.981 to 1.0), mean gap 53.3 points;
-0 ties. Over all analysed articles: opinion-path 68.5 (n=207), other 13.5
-(n=42,089). By the rule: proceed. The caveat is the one the rule already states:
-this agrees with the section label. Opinion pieces also differ in structure from
-news (first person, modals), which is what the axis reads, so this is the
-engine detecting the format, which is what the axis claims. 23,400 of 82,309
-articles are Google News redirect URLs whose path is hidden and are in neither
-class; only 397 opinion-path articles (207 analysed) exist in the corpus, so the
-result is about direct-feed outlets only.
+**INVALID AS PRE-REGISTERED (CIRCULAR). Do not read the 0.994 as a pass.** The
+label is the opinion-style URL path, and `pipeline/analyzers/opinion_detector.py`
+reads the URL: `_metadata_score` builds `f"{url} {section} {title}"`, returns 90
+when "opinion", "editorial", "op-ed", "oped" or "commentary" appears, adds it at
+weight 0.12, and then floors the score at 70 (`if metadata >= 90: weighted =
+max(weighted, 70.0)`). The test therefore measured that rule, not the words. I
+did not check the detector's inputs before pre-registering the label, which was
+my error; the desk review caught it. The original numbers are kept, labelled
+circular: AUC 0.994 (CI 0.981 to 1.0) over 160 clusters, mean gap 53.3 points,
+opinion-path 68.5 (n=207) against other 13.5 (n=42,089).
+
+**Text-only re-run (same design, same 160 clusters, same bootstrap).** The stored
+rationale carries all eight opinion sub-scores, including `metadata_score`, so
+the pre-floor text score can be rebuilt: the seven text signals at the engine's
+own weights (pronoun .12, subjectivity .18, modal .12, hedging .06, attribution
+.15, value judgment .06, absolutist .19), with the metadata term, the floor and
+the tier/source-type baseline all removed. Result: **AUC 0.863, 95% CI 0.806 to
+0.912**, 0 ties, mean gap 6.1 points (opinion-path mean 19.3, other 11.9, on that
+unscaled sum, which tops out near 88). By the pre-registered rule that is above
+0.75, and the lower CI bound is above 0.75. What it still is: agreement with a
+publisher's own section label, on 207 analysed opinion-path articles, direct-feed
+outlets only (23,400 Google News redirect URLs hide their path). Residual
+weakness: the text signals (first person, modals, absolutist phrasing) are
+exactly what opinion pages differ in, so this is the engine detecting format; it
+is not a test of accuracy on unlabelled copy. The reconstruction rebuilds the
+score from rounded (one decimal) sub-scores; I did not verify it against the
+stored score, because the stored score includes the floor by design.
+
+What a fully valid test would need: scores computed by the engine with the
+URL/section floor switched off on the same article text, which needs the article
+text and so is a pipeline-side measurement (not made). The reconstruction above
+is the offline approximation.
+
+## Sensationalism: inputs audited for bias in either direction
+
+`pipeline/analyzers/sensationalism.py` takes no URL, section or outlet-type
+input. Its only non-text input is `source.tier`, used as a baseline floor for
+short copy: us_major 15, international 18, independent 22, weighted by
+`1 - words/500`. That floor favours the broadsheets in the independent tier
+(22) over the tabloids (international 18; NY Post us_major 15), so it could
+only push the tabloid-minus-broadsheet gap DOWN, the direction of the result.
+It was therefore re-run on the pre-blend text score (0.5 headline + 0.5 body,
+stretched, floor 3, rebuilt from the stored `headline_score` and `body_score`):
+**AUC 0.473 (CI 0.415 to 0.532), 278 units, verdict stop.** The stored score
+agrees with the pre-blend score within one point for 88% of articles. The
+floor explains about 0.01 of AUC, not the result.
+
+## Data-handling correction
+
+1,241 stored rationales (of 82,309) are JSON text rather than objects (older
+export format). The first run matched them by substring; the final run parses
+them. Unit counts and the primary verdicts are unchanged; the only moved number
+is the same-country CI, 0.411 to 0.547 before, 0.416 to 0.544 now.
 
 ## Test 3: factual rigor and framing: not testable offline
 

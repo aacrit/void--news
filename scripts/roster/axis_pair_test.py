@@ -84,14 +84,41 @@ def summarise(units, rng):
             "mean_gap_A_minus_B": mean_gap}
 
 
-def score_of(a: dict, axis: str):
+def score_of(a: dict, axis: str, text_only: bool = False):
+    """Stored axis score, or (text_only) the score rebuilt from the stored sub-scores
+    with every non-text input removed.
+
+    opinion_fact: the engine adds `metadata` (the URL/section/title marker, weight
+    0.12) to the weighted sum, floors the result at 70 when the URL says opinion,
+    then lifts short copy toward a tier/source-type baseline. text_only is the
+    weighted sum of the seven text signals alone (weights from opinion_detector.py).
+    sensationalism: the engine lifts short copy toward a tier baseline; text_only
+    is 0.5 headline + 0.5 body, stretched, floor 3, no tier blend."""
     bs = (a.get("bias_scores") or [{}])[0]
     rat = bs.get("rationale") or {}
+    for _ in range(3):  # 1,241 stored rationales are JSON text (some doubly encoded)
+        if isinstance(rat, str):
+            try:
+                rat = json.loads(rat)
+            except ValueError:
+                rat = {}
+    if not isinstance(rat, dict):
+        rat = {}
     key = {"sensationalism": "sensationalism", "opinion_fact": "opinion"}[axis]
-    if key not in rat:
+    if not isinstance(rat.get(key), dict):
         return None  # default-scored (under 150 words): never a measurement
-    v = bs.get(axis)
-    return None if v is None else float(v)
+    if not text_only:
+        v = bs.get(axis)
+        return None if v is None else float(v)
+    r = rat[key]
+    if axis == "opinion_fact":
+        w = (("pronoun_score", .12), ("subjectivity_score", .18), ("modal_score", .12),
+             ("hedging_score", .06), ("attribution_score", .15),
+             ("value_judgment_score", .06), ("absolutist_assertion_score", .19))
+        return max(0.0, min(100.0, sum(r[k] * x for k, x in w)))
+    comb = 0.5 * r["headline_score"] + 0.5 * r["body_score"]
+    st = comb * (50.0 / 22.0) if comb <= 22 else 50.0 + (comb - 22.0) * (50.0 / 78.0)
+    return max(3.0, min(100.0, st))
 
 
 def mean(xs):
@@ -184,7 +211,48 @@ def main() -> int:
         "axis": "opinion_fact", "A": "opinion-section URL", "B": "other direct-URL article of the cluster",
         "opinion_path_articles_in_corpus": nA, "google_redirect_articles_excluded": nredirect,
         "analysed_opinion_articles": sum(len(d["A"]) for d in cl2.values()),
-        "primary": summarise(units2, rng)}
+        "primary": summarise(units2, rng),
+        "validity": "CIRCULAR: the label is the URL path and opinion_detector.py reads the "
+                    "URL (metadata 90 when it says opinion) and floors the score at 70. "
+                    "This number measures that rule, not the words. Kept for the record."}
+
+    # ---- Sensitivity runs on text-only scores (non-text inputs removed; see score_of)
+    units_o = defaultdict(lambda: {"A": [], "B": []})
+    for a in arts.values():
+        if "news.google.com" in a["url"]:
+            continue
+        s = score_of(a, "opinion_fact", text_only=True)
+        if s is None:
+            continue
+        units_o[a["_cluster"]]["A" if OPINION_PATH.search(a["url"].split("?")[0]) else "B"].append(s)
+    uo = [(mean(d["A"]), mean(d["B"])) for d in units_o.values() if d["A"] and d["B"]]
+    report["opinion_text_only"] = {
+        "axis": "opinion_fact rebuilt from the seven text sub-scores, metadata term, floor and "
+                "tier/type baseline removed",
+        "primary": summarise(uo, rng),
+        "mean_text_only_opinion_path": round(mean([x for d in units_o.values() for x in d["A"]]), 2),
+        "mean_text_only_other": round(mean([x for d in units_o.values() for x in d["B"]]), 2),
+}
+    cls2 = defaultdict(lambda: {"A": [], "B": []})
+    agree = tot = 0
+    for a in arts.values():
+        r = byname.get(a["source"]["name"])
+        if not r or r["country"] not in ENGLISH:
+            continue
+        s = score_of(a, "sensationalism", text_only=True)
+        if s is None:
+            continue
+        stored = score_of(a, "sensationalism")
+        tot += 1
+        agree += abs(round(s) - stored) <= 1
+        side = "A" if r["type"] == "tabloid" else "B" if r["type"] == "broadsheet" else None
+        if side:
+            cls2[a["_cluster"]][side].append(s)
+    us = [(mean(d["A"]), mean(d["B"])) for d in cls2.values() if d["A"] and d["B"]]
+    report["sensationalism_text_only"] = {
+        "axis": "sensationalism before the tier-baseline blend",
+        "primary": summarise(us, rng),
+        "share_stored_equals_text_only_within_1": round(agree / tot, 3)}
 
     txt = json.dumps(report, indent=1) + "\n"
     if args.out:

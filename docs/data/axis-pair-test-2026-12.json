@@ -35,8 +35,8 @@
    "units": 214,
    "auc": 0.481,
    "ci95": [
-    0.411,
-    0.547
+    0.416,
+    0.544
    ],
    "verdict": "stop",
    "ci_straddles_a_threshold": false,
@@ -118,6 +118,40 @@
    "ci_straddles_a_threshold": false,
    "tied_units": 0,
    "mean_gap_A_minus_B": 53.32
-  }
+  },
+  "validity": "CIRCULAR: the label is the URL path and opinion_detector.py reads the URL (metadata 90 when it says opinion) and floors the score at 70. This number measures that rule, not the words. Kept for the record."
+ },
+ "opinion_text_only": {
+  "axis": "opinion_fact rebuilt from the seven text sub-scores, metadata term, floor and tier/type baseline removed",
+  "primary": {
+   "units": 160,
+   "auc": 0.863,
+   "ci95": [
+    0.806,
+    0.912
+   ],
+   "verdict": "proceed",
+   "ci_straddles_a_threshold": false,
+   "tied_units": 0,
+   "mean_gap_A_minus_B": 6.1
+  },
+  "mean_text_only_opinion_path": 19.26,
+  "mean_text_only_other": 11.85
+ },
+ "sensationalism_text_only": {
+  "axis": "sensationalism before the tier-baseline blend",
+  "primary": {
+   "units": 278,
+   "auc": 0.473,
+   "ci95": [
+    0.415,
+    0.532
+   ],
+   "verdict": "stop",
+   "ci_straddles_a_threshold": false,
+   "tied_units": 1,
+   "mean_gap_A_minus_B": -1.29
+  },
+  "share_stored_equals_text_only_within_1": 0.879
  }
 }
