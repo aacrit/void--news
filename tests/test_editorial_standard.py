@@ -736,6 +736,19 @@ def test_stub_or_format2_record_cannot_confirm() -> None:
         {"stage": G.STAGE_PRE, "format": 3, "articles": [
             {"id": "a", "truncated": True, "chars": 4200, "bodyChars": 4000}]},
         ["a"], written_from_members=True) == "ok"
+    # Per-passage records (2026-12-07): the same long title and summary no
+    # longer eat the body's bound, so the row that was short above now covers.
+    assert stage2.cached_evidence_status(
+        {"stage": G.STAGE_PRE, "format": 3, "articles": [
+            {"id": "a", "truncated": True, "chars": 5200, "bodyChars": 4000,
+             "bodyIndexed": G.PER_ARTICLE_CHARS}]},
+        ["a"], written_from_members=True) == "ok"
+    # A row with no body whose summary was cut short of what the writer read.
+    assert stage2.cached_evidence_status(
+        {"stage": G.STAGE_PRE, "format": 3, "articles": [
+            {"id": "a", "truncated": True, "chars": 4000, "bodyChars": 0,
+             "bodyIndexed": 0, "summaryChars": 3900, "summaryIndexed": 3000}]},
+        ["a"], written_from_members=True) == "short-index"
     print("PASS  stub, format-2, export-stage and missing records cannot "
           "confirm, and cut nothing")
 

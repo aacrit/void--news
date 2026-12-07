@@ -86,7 +86,7 @@ MAX_WORDS = 12
 #: `cluster_summarizer._ARTICLE_BODY_MAX_CHARS`: the most of one body the card
 #: writer reads. A record whose index covers this much of every body covers
 #: everything the card can have been written from.
-SUMMARIZER_WINDOW = 2200
+SUMMARIZER_WINDOW = 2200  # == grounding.WRITER_BODY_CHARS (tests/test_grounding.py)
 #: `tests/test_feed_buildable.MIN_SOURCES`, the front page's own floor.
 MIN_SOURCES = 3
 #: Brief rows created on or after this date must say whether grounding ran.
@@ -278,14 +278,12 @@ def evidence_state(record: dict | None, fresh: bool | None) -> str:
     if record.get("stage") != G.STAGE_PRE:
         return "built after truncation"
     for a in record.get("articles") or []:
-        body = int(a.get("bodyChars") or 0)
         if a.get("stub") and not fresh:
             # Cut to 300 characters by an EARLIER run. A card written this run
             # read the same stub, so its index covers it; a cached card was
             # written from the whole body, which nobody kept.
             return "stub rows, card not fresh"
-        nonbody = max(0, int(a.get("chars") or 0) - body)
-        if body and G.PER_ARTICLE_CHARS - nonbody < min(body, SUMMARIZER_WINDOW):
+        if not G.row_covers_writer(a, SUMMARIZER_WINDOW):
             return "index cap below writer window"
     return CONFIRMABLE
 

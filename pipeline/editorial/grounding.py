@@ -104,11 +104,37 @@ from typing import Any
 # 24,000 until rev 85, when it was never reached: the index was built after
 # step 10 had cut every body to 300 characters. Built from whole bodies, 24,000
 # would commit roughly 300 KB per cluster, 10 MB a day, into a repository that
-# keeps every commit. The summarizer reads at most 2,200 characters of a body
-# (`cluster_summarizer._ARTICLE_BODY_MAX_CHARS`), so 3,000 covers everything a
-# card can have been written from with room to spare, and each article row
-# still records `truncated` for anything longer.
+# keeps every commit.
+#
+# PER PASSAGE since 2026-12-07. Until then this was ONE budget shared by the
+# title, the RSS summary and the body, in that order, so a long title plus
+# summary ate into the body: on 2026-12-06 seven of thirty shipped cards had a
+# row whose body was indexed short of the 2,200 characters the writer read
+# (Business Recorder's 1,062 characters of title and summary left 1,938 of
+# body), and every E-13 and E-14 absence on those cards read "cannot confirm".
+# Now each passage has its own bound. The body's is PER_ARTICLE_CHARS, above
+# WRITER_BODY_CHARS, so the index always covers the excerpt the writer read;
+# the title and the summary are indexed up to PASSAGE_CHARS each, because the
+# writer reads the summary whole when an article has no body. Measured on the
+# committed 2026-12-06 bench (45 records, 1,047 rows, 745 KB): +5.8% indexed
+# characters, so about +22 KB of Bloom bits plus about +22 KB for the new
+# `bodyIndexed` field, roughly +6% a day. Indexing whole bodies instead would
+# be +47% of the index. Each row still
+# records `truncated` for anything longer, `bodyIndexed` says how much of the
+# body the index holds, and `summaryIndexed` (written only when a summary was
+# cut) how much of the summary.
 PER_ARTICLE_CHARS = 3_000
+
+# The most of one body the card writer reads: `cluster_summarizer.
+# _ARTICLE_BODY_MAX_CHARS`, a sentence-bounded excerpt of the stripped body.
+# tests/test_grounding.py asserts the two agree and that PER_ARTICLE_CHARS is
+# not below it.
+WRITER_BODY_CHARS = 2_200
+
+# Bound on a title or an RSS summary. A summary longer than this is recorded
+# (`summaryIndexed` below `summaryChars`), and on an article with no body that
+# row then cannot confirm an absence.
+PASSAGE_CHARS = 3_000
 
 DIRNAME = "grounding"
 
@@ -503,6 +529,20 @@ def _bloom_spec(items: set[str], fp: float) -> dict[str, Any]:
             "bloom": bloom.encode()}
 
 
+def _passages(a: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """(key, whole passage, indexed part) for the title, summary and body.
+
+    Each passage has its OWN bound, so a long title or summary can never push
+    the part of the body the writer read out of the index.
+    """
+    out = []
+    for k, cap in (("title", PASSAGE_CHARS), ("summary", PASSAGE_CHARS),
+                   ("full_text", PER_ARTICLE_CHARS)):
+        whole = str(a.get(k) or "").strip()
+        out.append((k, whole, whole[:cap]))
+    return out
+
+
 def build_record(cluster_id: str, articles: list[dict[str, Any]],
                  stage: str = STAGE_EXPORT) -> dict[str, Any]:
     """One cluster's sources as a verification index. Stores no article text."""
@@ -513,35 +553,39 @@ def build_record(cluster_id: str, articles: list[dict[str, Any]],
     pairs: set[str] = set()
     junctions: set[str] = set()
     for a in articles or []:
-        text = " ".join(
-            str(a.get(k)) for k in ("title", "summary", "full_text") if a.get(k)
-        ).strip()
-        cut = len(text) > PER_ARTICLE_CHARS
-        indexed = text[:PER_ARTICLE_CHARS]
+        parts = _passages(a)
+        text = " ".join(whole for _, whole, _ in parts if whole)
+        indexed = " ".join(part for _, _, part in parts if part)
+        cut = any(len(part) < len(whole) for _, whole, part in parts)
         nums = numbers_in(indexed)
         all_numbers.update(nums)
         all_ordinals.update(ordinals_in(indexed))
         shingle_list.extend(shingles_of(indexed))
         # Title, summary and body are separate passages: a sentence or a
         # punctuated junction must not run from the end of one into the next.
-        budget = PER_ARTICLE_CHARS
-        for k in ("title", "summary", "full_text"):
-            part = str(a.get(k) or "")[:max(0, budget)]
-            budget -= len(part) + 1
+        for _, _, part in parts:
             if not part:
                 continue
             pairs.update(f"{n}|{key}" for n, key in context_pairs(part))
             junctions.update(junctions_of(part))
-        rows.append({
+        by = {k: (whole, part) for k, whole, part in parts}
+        row = {
             "id": a.get("id"),
             "url": a.get("url"),
             "chars": len(text),
-            "bodyChars": len(str(a.get("full_text") or "")),
+            "bodyChars": len(by["full_text"][0]),
+            "bodyIndexed": len(by["full_text"][1]),
             "words": len(words_of(indexed)),
             "truncated": cut,
             "stub": is_stub(a.get("full_text")),
             "numbers": nums,
-        })
+        }
+        # Written only when the summary was cut, which is rare: the two
+        # fields on every row cost more than the extra index itself.
+        if len(by["summary"][1]) < len(by["summary"][0]):
+            row["summaryChars"] = len(by["summary"][0])
+            row["summaryIndexed"] = len(by["summary"][1])
+        rows.append(row)
     uniq = sorted(set(shingle_list))
     bits, hashes = _bloom_params(len(uniq))
     bloom = Bloom(bits, hashes)
@@ -552,6 +596,7 @@ def build_record(cluster_id: str, articles: list[dict[str, Any]],
         "format": FORMAT,
         "stage": stage,
         "perArticleChars": PER_ARTICLE_CHARS,
+        "budget": "per-passage",
         "truncated": any(r["truncated"] for r in rows),
         "numbers": sorted(all_numbers, key=lambda s: (len(s), s)),
         "ordinals": sorted(all_ordinals, key=int),
@@ -567,6 +612,33 @@ def build_record(cluster_id: str, articles: list[dict[str, Any]],
         "junctions": _bloom_spec(junctions, BLOOM_FP),
         "articles": rows,
     }
+
+
+def row_covers_writer(row: dict[str, Any],
+                      window: int = WRITER_BODY_CHARS) -> bool:
+    """Whether one article row's index holds everything the writer read of it.
+
+    The writer reads the title, then a sentence-bounded excerpt of at most
+    `window` characters of the body, or the whole RSS summary when there is no
+    body. A row that falls short of that cannot confirm an absence: the number
+    may sit in the part the writer read and the index did not.
+
+    A row written before 2026-12-07 has no `bodyIndexed`: title, summary and
+    body shared one PER_ARTICLE_CHARS budget in that order, so the body got
+    the budget less the rest.
+    """
+    body = int(row.get("bodyChars") or 0)
+    if "bodyIndexed" in row:
+        if body:
+            return int(row.get("bodyIndexed") or 0) >= min(body, window)
+        # `summaryIndexed` is written only when the summary was cut.
+        return "summaryIndexed" not in row or (
+            int(row.get("summaryIndexed") or 0) >= int(row.get("summaryChars") or 0))
+    if body:
+        nonbody = max(0, int(row.get("chars") or 0) - body)
+        return PER_ARTICLE_CHARS - nonbody >= min(body, window)
+    # No body: the writer read the summary whole, and a cut row lost some of it.
+    return not row.get("truncated")
 
 
 def keep_existing(existing: dict[str, Any] | None, article_ids) -> bool:

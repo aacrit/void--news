@@ -11,6 +11,33 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## Numbers glued to a unit are invisible to E-13 (2026-12-07, CEO decision pending)
+
+`numbers_in('a 30km stretch') == []`: "30km" and "100m" read as no number, on the card and in the sources alike, so a card writing "30km" is never checked and a source writing only "30km" cannot confirm a card's "30". Fix as its own change after measuring, for one edition, how many cards it would newly flag; it moves the E-13 counts, and `test_rigor` requires the committed `rigor.json` to recompute exactly.
+
+---
+
+## Axis pair test: sensationalism fails; opinion untested cleanly (2026-12-07, CEO decision pending)
+
+`docs/audits/AXIS-PAIR-TEST-2026-12.md`, `docs/data/axis-pair-test-2026-12.json`, `scripts/roster/axis_pair_test.py`. Pre-registered before any score was read. Sensationalism, tabloid against broadsheet on the same event: AUC 0.464 over 278 stories (95% CI 0.408 to 0.523) against the 0.65 stop line; 0.473 with its tier floor removed. The first opinion result (0.994) was circular, because `opinion_detector.py` floors any URL carrying "opinion" at 70 and the label was that URL path; it is withdrawn. Rebuilt from the seven text signals alone it is 0.863, which shows agreement with publisher section labels only. A clean opinion test needs a pipeline-side run with the URL floor off. Factual rigor and framing are untested for want of an external label. The Sun contributes nothing: all 198 of its articles are default-scored. CEO call: take sensationalism off the story card (keep computing it)?
+
+---
+
+## Weekly audio: five Sundays rejected by its own validators (2026-12-07, CEO decision pending)
+
+Issues 33 to 37 shipped without audio. Gemini's script failed W-03/W-07/W-09/W-13/W-15/W-16 every week (runs 42527822917, 43771019797, 45083906580, 46326578604, 47720387275) and nothing retries; `weekly-digest.yml` reports success regardless, so the failure is invisible in the Actions UI (a .github fix). Options: keep it paused through the freeze, or add one retry that feeds the validator findings back (spends more of the 20/day flash cap on Sundays).
+
+---
+
+## Branches: 330 merged branches to prune (2026-12-07, CEO decision pending)
+
+`scripts/prune_branches.py` classifies remote branches (dry run by default; `--apply` deletes only the merged class, refuses on a shallow clone). On 2026-12-07: 366 remote, 330 merged, 7 protected, 19 with open PRs, 10 with unique work. Re-run the dry run immediately before `--apply`; counts drift.
+
+---
+
+## Audio out of git: ready in code, needs one hand-merged .github change and a seeding step (2026-12-07)
+
+`VOID_AUDIO_STORE` defaults to `git`. Turning on `release` needs, together: `pipeline.yml` and `weekly-digest.yml` env and commit lists, a new pull step in `deploy-cloudflare.yml` (without it every Listen button 404s), `tests/test_audio_store.py` added to auto-merge, two `.gitignore` lines, `test_onair_sidecar.py` S-01/S-02 reading the manifest alias, and a one-time seeding of the existing MP3s into the release store, then `git rm --cached`. No new secret. Recommended after the freeze has stabilised.
 ## Press time: set the Worker's GitHub token, then watch a week (2026-12-07)
 
 The 08:10 UTC Worker dispatch is deployed with the Worker but is a no-op until the CEO stores a fine-grained GitHub token (Actions read/write on aacrit/void--news only, 90-day expiry) as `GH_DISPATCH_TOKEN` (`npx wrangler secret put GH_DISPATCH_TOKEN` in `worker/`). Renew it every 90 days. After a week, confirm `feed.builtAt` lands near 08:10 UTC plus the pipeline runtime (about 1.5-2 h). A failed dispatch shows only in Worker logs; the GitHub crons cover it.
