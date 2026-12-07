@@ -57,6 +57,8 @@ export default function Footer({ lastUpdated }: FooterProps) {
           <span className="footer-link__sep" aria-hidden="true">&middot;</span>
           <ChromeLink href="/sources" className="footer-link">Sources</ChromeLink>
           <span className="footer-link__sep" aria-hidden="true">&middot;</span>
+          <ChromeLink href="/standards" className="footer-link">Standards</ChromeLink>
+          <span className="footer-link__sep" aria-hidden="true">&middot;</span>
           <ChromeLink href="/ship" className="footer-link">Feedback</ChromeLink>
           <span className="footer-link__sep" aria-hidden="true">&middot;</span>
           <ChromeLink href="/press" className="footer-link">Press</ChromeLink>

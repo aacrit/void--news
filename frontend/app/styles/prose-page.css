@@ -1,5 +1,6 @@
 /* ==========================================================================
-   prose-page.css: the shared reading surface for Listen, Press and Privacy.
+   prose-page.css: the shared reading surface for Listen, Press, Privacy
+   and Standards.
 
    Replaces about.css (2026-09-21). That file shipped 1,102 lines to four
    routes and matched nothing: every one of its 79 class tokens was absent
@@ -8,12 +9,13 @@
 
    This is the base they were importing it for: ONE measure, ONE type ramp,
    spacing from --space-*, radii from the three tokens. Page files layer on
-   top (privacy.css, press.css, listen.css) and win, being imported after.
+   top (privacy.css, press.css, listen.css, standards.css) and win, being imported after.
    ========================================================================== */
 
 .press,
-.privacy {
-  /* One reading measure for all three pages. Set as a custom property so a
+.privacy,
+.standards {
+  /* One reading measure for every prose page. Set as a custom property so a
      page that genuinely needs more room widens the token, not the rule. */
   --measure-prose: 72ch;
 
@@ -30,7 +32,8 @@
 
 /* ── The ramp: four voices, four sizes, no literals ─────────────────────── */
 .press h1,
-.privacy h1 {
+.privacy h1,
+.standards h1 {
   font-family: var(--font-editorial);
   font-size: var(--text-hero);
   line-height: 1.1;
@@ -39,7 +42,8 @@
 }
 
 .press h2,
-.privacy h2 {
+.privacy h2,
+.standards h2 {
   font-family: var(--font-editorial);
   font-size: var(--text-xl);
   line-height: 1.2;
@@ -49,32 +53,38 @@
 
 .press p,
 .privacy p,
+.standards p,
 .press li,
-.privacy li {
+.privacy li,
+.standards li {
   font-size: var(--text-lg);
   margin: 0 0 var(--space-5);
   color: var(--fg-secondary);
 }
 
 .press li,
-.privacy li {
+.privacy li,
+.standards li {
   margin-bottom: var(--space-3);
 }
 
 .press ul,
-.privacy ul {
+.privacy ul,
+.standards ul {
   padding-left: var(--space-6);
   margin: 0 0 var(--space-5);
 }
 
 .press section,
-.privacy section {
+.privacy section,
+.standards section {
   margin-bottom: var(--space-6);
 }
 
 /* ── Meta and data voices ───────────────────────────────────────────────── */
 .press__eyebrow,
-.privacy__eyebrow {
+.privacy__eyebrow,
+.standards__eyebrow {
   font-family: var(--font-meta);
   font-size: var(--text-sm);
   text-transform: uppercase;
@@ -91,7 +101,8 @@
 }
 
 .press code,
-.privacy code {
+.privacy code,
+.standards code {
   font-family: var(--font-data);
   font-size: var(--text-sm);
   background: var(--bg-card);
@@ -102,7 +113,8 @@
 }
 
 .press__hdr,
-.privacy__hdr {
+.privacy__hdr,
+.standards__hdr {
   border-bottom: 1px solid var(--divider);
   border-radius: var(--radius-none);
   padding-bottom: var(--space-5);
@@ -111,7 +123,8 @@
 
 /* ── Links: underlined, because a prose page has no other affordance ────── */
 .press a,
-.privacy a {
+.privacy a,
+.standards a {
   color: var(--fg-accent);
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -120,12 +133,14 @@
 }
 
 .press a:hover,
-.privacy a:hover {
+.privacy a:hover,
+.standards a:hover {
   text-decoration-thickness: 2px;
 }
 
 .press a:focus-visible,
-.privacy a:focus-visible {
+.privacy a:focus-visible,
+.standards a:focus-visible {
   outline: 2px solid var(--fg-accent);
   outline-offset: 2px;
   border-radius: var(--radius-sm);

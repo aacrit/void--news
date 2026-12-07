@@ -431,6 +431,15 @@ export default function MobileSidePanel({ open, onClose, editionBuiltAt = null }
             </ChromeLink>
             <span className="msp__util-sep" aria-hidden="true">&middot;</span>
             <ChromeLink
+              href="/standards"
+              className={`msp__util-link${isActive("/standards") ? " msp__util-link--active" : ""}`}
+              aria-current={isActive("/standards") ? "page" : undefined}
+              onClick={handleLinkClick}
+            >
+              Standards
+            </ChromeLink>
+            <span className="msp__util-sep" aria-hidden="true">&middot;</span>
+            <ChromeLink
               href="/privacy"
               className={`msp__util-link${isActive("/privacy") ? " msp__util-link--active" : ""}`}
               aria-current={isActive("/privacy") ? "page" : undefined}
