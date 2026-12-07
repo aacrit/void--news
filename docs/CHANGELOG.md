@@ -18,6 +18,12 @@ lives in this file.
 
 ---
 
+## Grounding covers what the writer read (2026-12-07, WS3)
+
+The grounding index shared one 3,000-character budget across title, summary and body, so a long title plus summary cut the body below the 2,200 characters the writer read. On 2026-12-06, 7 of 30 shipped cards read "cannot confirm" for that reason (105119c9: Business Recorder's 1,062 characters of title and summary left 1,938 of body). Each passage now has its own bound; rows record `bodyIndexed`; one helper, `grounding.row_covers_writer`, serves rigor and Stage 2. Size about +6% per edition, against +47% for whole bodies. Planted tests: a figure past the old cap is now confirmed, and a fabricated one is now F-1. Committed records keep their old reading; only new ones benefit. Card 105119c9's "30" passed Stage 2's uncapped check at write time, so the figure was in its sources; whether "30 km" is right cannot be settled from the repo.
+
+---
+
 ## Freeze, the axis pair test, and the branch classifier (2026-12-07, CEO Moves 2 and 3)
 
 The CEO approved strategy Moves 2 (rebuild the pitch on verification) and 3 (freeze the surface and stabilise). The 90-day freeze is now a rule in force in `CLAUDE.md`. The axis pair test held sensationalism to the test that retired text lean: AUC 0.464, a stop. Its first opinion result (0.994) was found circular at desk review, because the opinion score reads the article's URL and the test's label was that URL; it was withdrawn and rebuilt from text signals (0.863, agreement with section labels only). Lesson for the next test: read the scorer's inputs before choosing the label. The Weekly audio row said Live while five issues had shipped without audio; it now says what happened. `scripts/prune_branches.py` classifies remote branches and deletes only merged ones, dry run by default.
