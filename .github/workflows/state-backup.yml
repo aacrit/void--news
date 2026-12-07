@@ -1,0 +1,77 @@
+name: State Backup
+
+# Weekly encrypted copy of pipeline_state.db to a GitHub Release (tag
+# `state-backup`), outside the Actions cache and the 90-day artifact. The
+# printed_stories archive (every /story/<id> permalink) had no other floor.
+#
+# THE REPO IS PUBLIC, so the asset is public. What is uploaded is a scrubbed
+# copy (publisher prose columns blanked) encrypted with AES-256-GCM under the
+# VOID_STATE_BACKUP_KEY secret. Without the secret the backup step warns and
+# stops: there is no plaintext path (tests/test_state_backup.py SB-03).
+#
+# Restore: scripts/state_backup.py fetch / restore, see its docstring.
+# The last 8 backups are kept. Sunday 20:17 UTC, after the 18:07 weekly digest.
+
+on:
+  schedule:
+    - cron: '17 20 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # release assets
+  actions: read     # gh run download of the state snapshot artifact
+
+concurrency:
+  group: state-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+      - name: Install cryptography
+        run: pip install --quiet cryptography==44.0.0
+      - name: Test the backup tool
+        run: python tests/test_state_backup.py
+
+      # Restore-only, never saved back: the daily pipeline owns that cache.
+      - name: Restore pipeline state DB from cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: pipeline_state.db
+          key: void-state-v1-${{ github.run_id }}
+          restore-keys: |
+            void-state-v1-
+      - name: Fall back to the state snapshot artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f pipeline_state.db ]; then echo "State DB restored from cache."; exit 0; fi
+          for rid in $(gh run list --workflow=pipeline.yml --status success -L 12 \
+                         --json databaseId --jq '.[].databaseId'); do
+            if gh run download "$rid" -n void-state-snapshot --dir _snap 2>/dev/null; then
+              gunzip -c _snap/pipeline_state.db.gz > pipeline_state.db
+              echo "State DB restored from the snapshot of run $rid"; exit 0
+            fi
+          done
+          echo "::warning::No state DB in cache or snapshot; nothing to back up."
+
+      - name: Encrypt and store
+        env:
+          VOID_STATE_BACKUP_KEY: ${{ secrets.VOID_STATE_BACKUP_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f pipeline_state.db ]; then echo "::warning::no state DB, skipping"; exit 0; fi
+          if [ -z "$VOID_STATE_BACKUP_KEY" ]; then
+            echo "::warning::VOID_STATE_BACKUP_KEY is not set; skipping the backup. Nothing was uploaded."
+            exit 0
+          fi
+          python scripts/state_backup.py backup --db pipeline_state.db --out _backup
+          f=$(ls _backup/state-*.db.gz.enc)
+          python scripts/state_backup.py verify "$f"
+          python scripts/state_backup.py upload "$f" --keep 8
