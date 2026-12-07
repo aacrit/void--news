@@ -1,54 +1,50 @@
 {
-  "builtAt": "2026-12-06T09:06:02.269463Z",
+  "builtAt": "2026-12-07T09:28:19.004921Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "6b59e3c2-629c-4878-bf2e-086d19c4bdbb",
-      "title": "Donald Trump Issues Posthumous Clemency for Jazz Singer Billie Holiday",
+      "id": "b6e32c97-ba9b-49f7-8a05-79c1060da8a5",
+      "title": "United Nations Appeals for 37 Billion Dollars in Humanitarian Aid for 2027 Amid Crises",
       "sentences": [
         {
-          "text": "Her 1939 recording of \"Strange Fruit,\" an anti-lynching anthem, has been cited by historians and biographers as a focal point of federal scrutiny that preceded her narcotics prosecution.",
+          "text": "The United Nations appealed for 37 billion dollars on Monday to deliver aid in 2027 to 148 million people across 41 countries.",
           "rule": "E-13",
-          "message": "summary puts 1939 beside \"strange fruit\", but no source sentence carrying 1939 names it and one names another \"strange ...\": \"Her 1939 recording of \"Strange Fruit,\" an anti-lynching anthem, has been cited by historia\""
+          "message": "summary puts 41 beside \"united nations\", but no source sentence carrying 41 names it and one names another \"united ...\": \"The United Nations appealed for 37 billion dollars on Monday to deliver aid in 2027 to 148\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "266c3ced-78fa-4b17-97b2-4c4523a9ac7a",
-      "title": "United States and European Officials Hold Consultations on Ukraine Negotiations",
+      "id": "ebd03aa7-f1bd-4f82-ae90-18e554e7289b",
+      "title": "Trump Administration Redirects TikTok Settlement Funds to Finance Washington Projects",
+      "sentences": [
+        {
+          "text": "The initial payment of $300 million was wired into a National Park Service donations account managed by the Treasury Department rather than the U.S. Treasury general fund, where Congress oversees federal spending.",
+          "rule": "E-13",
+          "message": "summary puts 300 beside \"us treasury\", but no source sentence carrying 300 names it and one names another \"us ...\": \"The initial payment of $300 million was wired into a National Park Service donations accou\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "2996694d-32be-449c-abc6-403015d90c36",
+      "title": "Meta Removes Over 1.5 1,000,000 Australian Teen Accounts Under Social Media Ban",
       "sentences": [],
-      "points": [
-        {
-          "text": "RT focused on European security architecture disagreements and the size of the 11-party format, while Anadolu Agency led with comments from Kremlin spokesman Dmitry Peskov questioning the utility of EU participation.",
-          "rule": "E-13",
-          "message": "summary states 11, which appears in none of the source articles: source it or cut it"
-        }
-      ],
-      "left": []
-    },
-    {
-      "id": "4db0f3c0-ed07-4358-9b53-f4b85dc5f1b2",
-      "title": "Jake Weatherald Earns Australia Test Squad Recall for New Zealand Series",
-      "sentences": [
-        {
-          "text": "South Australian opener Jake Weatherald was named as the 14th member of Australia's Test squad on December 6, 2026, edging out Cameron Bancroft for the final spot ahead of the four-Test series against New Zealand starting Wednesday in Perth.",
-          "rule": "E-13",
-          "message": "summary puts 2026 beside \"cameron bancroft\", but no source sentence carrying 2026 names it and one names another \"cameron ...\": \"South Australian opener Jake Weatherald was named as the 14th member of Australia's Test s\""
-        }
-      ],
       "points": [],
-      "left": []
+      "left": [
+        "headline states 1000000, which appears in none of the source articles: source it or cut it"
+      ]
     },
     {
-      "id": "7bfb4cb7-f9b5-450e-b92a-5a9b7c4eb5d0",
-      "title": "Luigi Mangione Requests Twenty-Five-Year Sentence in Brian Thompson Killing",
+      "id": "be585062-4362-476d-a5dd-3f86df2dfabb",
+      "title": "Thousands Gather at Bondi Beach to Remember Victims of Mass Shooting",
       "sentences": [
         {
-          "text": "The defense document detailed Mangione's history, noting he suffered debilitating brain fog while attending the University of Pennsylvania between 2016 and 2020 and sustained a severe back injury while surfing in Hawaii on Jan. 30, 2022.",
+          "text": "Two gunmen opened fire at a Chanukah by the Sea event at Archer Park next to Bondi Beach on December 14, 2025, killing 15 people and injuring dozens in Australia's worst mass shooting since Port Arthur.",
           "rule": "E-13",
-          "message": "summary puts 2022 beside \"university of pennsylvania\", but no source sentence carrying 2022 names it and one names another \"university ...\": \"The defense document detailed Mangione's history, noting he suffered debilitating brain fo\""
+          "message": "summary puts 15 beside \"archer park\", but no source sentence carrying 15 names it and one names another \"archer ...\": \"Two gunmen opened fire at a Chanukah by the Sea event at Archer Park next to Bondi Beach o\""
         }
       ],
       "points": [],
