@@ -46,6 +46,9 @@ def make_db(path: Path) -> None:
     con.executescript(f"""
     CREATE TABLE articles (id TEXT PRIMARY KEY, title TEXT, summary TEXT, full_text TEXT);
     CREATE TABLE article_claims (id TEXT PRIMARY KEY, claim_text TEXT NOT NULL, source_sentence TEXT);
+    CREATE TABLE live_updates (id TEXT PRIMARY KEY, title TEXT, summary TEXT);
+    CREATE TABLE ig_mentions (id TEXT PRIMARY KEY, caption TEXT, raw TEXT);
+    CREATE TABLE engine_snapshots (id TEXT PRIMARY KEY, payload TEXT NOT NULL);
     CREATE TABLE printed_days (printed_on TEXT PRIMARY KEY, story_count INTEGER);
     CREATE TABLE printed_stories (id TEXT PRIMARY KEY, printed_on TEXT, title TEXT, summary TEXT);
     CREATE INDEX idx_ps_day ON printed_stories(printed_on);
@@ -53,6 +56,9 @@ def make_db(path: Path) -> None:
     for i in range(50):
         con.execute("INSERT INTO articles VALUES (?,?,?,?)", (f"a{i}", f"t{i}", PROSE, PROSE * 20))
         con.execute("INSERT INTO article_claims VALUES (?,?,?)", (f"c{i}", PROSE, PROSE))
+        con.execute("INSERT INTO live_updates VALUES (?,?,?)", (f"l{i}", f"t{i}", PROSE))
+        con.execute("INSERT INTO ig_mentions VALUES (?,?,?)", (f"m{i}", PROSE, PROSE))
+        con.execute("INSERT INTO engine_snapshots VALUES (?,?)", (f"e{i}", PROSE))
     for d in range(3):
         con.execute("INSERT INTO printed_days VALUES (?,?)", (f"2026-12-0{d + 1}", 20))
         for p in range(20):
@@ -148,6 +154,51 @@ with tempfile.TemporaryDirectory() as td:
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "state_backup.py"), "verify", str(enc)],
                        env=dict(os.environ), capture_output=True, text=True)
     check("SB-01 verify command passes", r.returncode == 0 and "verify ok" in r.stdout, r.stderr)
+
+
+# SB-02 for the newer scrub entries: the planted text in live_updates,
+# ig_mentions and engine_snapshots is gone after a backup.
+with tempfile.TemporaryDirectory() as td:
+    td = Path(td)
+    live = td / "pipeline_state.db"
+    make_db(live)
+    os.environ[sb.KEY_ENV] = KEY
+    enc = sb.backup(live, td / "out")
+    restored = td / "r.db"
+    sb.restore_bytes(enc.read_bytes(), KEY, restored)
+    con = sqlite3.connect(restored)
+    left = (con.execute("SELECT COUNT(*) FROM live_updates WHERE summary IS NOT NULL").fetchone()[0]
+            + con.execute("SELECT COUNT(*) FROM ig_mentions WHERE caption IS NOT NULL OR raw IS NOT NULL").fetchone()[0]
+            + con.execute("SELECT COUNT(*) FROM engine_snapshots WHERE payload != '{}'").fetchone()[0])
+    con.close()
+    check("SB-02 live_updates, ig_mentions and engine_snapshots text is blank", left == 0, str(left))
+
+# SB-07: every table and column in the state schema is classified. A table or
+# column added later fails here until someone decides whether it is publisher
+# or third-party text (SCRUB) or Void's own (KEEP), so nothing new can reach a
+# public release unexamined.
+import re  # noqa: E402
+schema = (ROOT / "migration" / "schema_pipeline.sql").read_text()
+scrub = {(t, c) for t, c, _ in sb.SCRUB}
+unclassified = []
+for m in re.finditer(r"CREATE TABLE (?:IF NOT EXISTS )?(\w+)\s*\((.*?)\n\);", schema, re.S):
+    table, body = m.group(1), m.group(2)
+    if table in sb.KEEP_TABLES:
+        continue
+    if table not in sb.KEEP_COLS:
+        unclassified.append(table)
+        continue
+    for line in body.split("\n"):
+        w = line.strip().split()
+        # Only TEXT and JSON columns can carry prose; numbers and flags cannot.
+        if len(w) < 2 or w[0].upper() in {"PRIMARY", "UNIQUE", "CHECK", "FOREIGN", "CONSTRAINT"} \
+                or w[0].startswith("--") or w[1].strip(",").upper() not in {"TEXT", "JSON", "JSONB"}:
+            continue
+        col = w[0].strip('",')
+        if (table, col) not in scrub and col not in sb.KEEP_COLS[table]:
+            unclassified.append(f"{table}.{col}")
+check("SB-07 every state table and column is classified scrub or keep", not unclassified, ", ".join(unclassified))
+check("SB-07 no table is both kept whole and mixed", not (sb.KEEP_TABLES & set(sb.KEEP_COLS)))
 
 print(f"\n{'FAILED' if fails else 'all state backup checks passed'} ({fails} failing)")
 sys.exit(1 if fails else 0)

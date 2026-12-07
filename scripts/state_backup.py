@@ -11,7 +11,8 @@ THE REPO IS PUBLIC, so a Release asset is public. Two independent guards:
 
  1. SCRUB. The state holds publisher prose (`articles.full_text`,
     `articles.summary`, `article_claims.source_sentence` / `claim_text`) and
-    third-party Instagram text (`ig_comments.text`, `ig_dms.text`). Publishing
+    third-party Instagram text (`ig_comments`, `ig_dms`, `ig_mentions`), plus
+    `live_updates.summary` and old engine payloads (see SCRUB). Publishing
     that violates docs/IP-COMPLIANCE.md. Those columns are blanked in a COPY
     before it is compressed. The copy is the only thing that is ever
     encrypted or uploaded; the live DB is never touched. The printed archive
@@ -59,8 +60,52 @@ SCRUB = [
     ("article_claims", "source_sentence", None),
     ("article_claims", "claim_text", ""),       # NOT NULL
     ("ig_comments", "text", ""),                # NOT NULL, third-party text
+    ("ig_comments", "raw", None),               # the whole third-party payload
     ("ig_dms", "text", None),
+    ("ig_dms", "raw", None),
+    ("ig_mentions", "caption", None),           # third-party captions
+    ("ig_mentions", "raw", None),
+    ("ig_hashtag_candidates", "caption", None),
+    ("live_updates", "summary", None),          # the publisher's own summary
+    ("engine_snapshots", "payload", "{}"),      # NOT NULL; no writer left, may hold article data
+    ("sandbox_runs", "result_payload", None),   # engine output, same reason
 ]
+
+# Every table in migration/schema_pipeline.sql is classified, so a column
+# added later cannot reach a public release unexamined
+# (tests/test_state_backup.py SB-07). KEEP_TABLES hold Void's own words,
+# metadata, scores and ids. A MIXED table keeps the TEXT columns listed here;
+# every other TEXT column in it must be in SCRUB.
+KEEP_TABLES = {
+    "sources", "bias_scores", "story_clusters", "cluster_articles", "categories",
+    "article_categories", "pipeline_runs", "source_topic_lean", "cluster_archive",
+    "story_memory", "daily_briefs", "weekly_digests", "source_claim_accuracy",
+    "history_events", "history_perspectives", "history_media", "history_connections",
+    "history_arcs", "history_arc_perspectives", "history_arc_chapters",
+    "history_arc_chapter_perspectives", "history_arc_events", "history_arc_statistics",
+    "revolt_events", "revolt_perspectives", "revolt_media", "revolt_connections",
+    "revolt_metrics", "ig_posts", "engine_runs", "printed_days", "printed_stories",
+}
+KEEP_COLS = {
+    "articles": {"id", "source_id", "url", "title", "author", "published_at", "fetched_at",
+                 "section", "image_url", "created_at", "updated_at", "wire_origin_publisher_id"},
+    "article_claims": {"id", "article_id", "cluster_id", "subject_entity", "subject_entity_type",
+                       "claim_type", "status", "corroborating_sources", "contradiction_type",
+                       "contradicting_claim_id", "created_at", "updated_at"},
+    "live_updates": {"id", "story_memory_id", "article_url", "title", "source_slug", "source_name",
+                     "published_at", "update_summary", "summarized_at", "discovered_at",
+                     "merged_into_cluster_id", "created_at"},
+    "ig_comments": {"id", "created_at", "ig_comment_id", "ig_media_id", "parent_id", "ig_user_id",
+                    "ig_username", "reply_drafted", "reply_sent_at", "reply_ig_id"},
+    "ig_dms": {"id", "created_at", "ig_thread_id", "ig_message_id", "ig_user_id", "ig_username",
+               "priority", "matched_keywords"},
+    "ig_mentions": {"id", "created_at", "ig_media_id", "ig_user_id", "ig_username", "permalink"},
+    "ig_hashtag_candidates": {"id", "created_at", "hashtag", "ig_media_id", "ig_user_id",
+                              "ig_username", "permalink"},
+    "engine_snapshots": {"id", "engine_run_id", "created_at"},
+    "sandbox_runs": {"id", "base_snapshot_id", "param_overrides", "status", "triggered_via",
+                     "error_message", "created_at", "completed_at"},
+}
 # Tables a restore must contain.
 MUST_HAVE = ("printed_stories", "printed_days")
 
