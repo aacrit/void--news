@@ -110,7 +110,7 @@ H: paragraph two
 H: paragraph three
 ## CLOSE
 H: the open question?
-H: That's The Argument, from Void News. Every source, every story, scored for bias.
+H: That's The Argument, from Void News. The week, from one shared edition.
 """
 
 

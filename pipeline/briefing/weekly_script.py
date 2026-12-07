@@ -74,7 +74,14 @@ CONTENTS_OPEN = "Inside this week."
 WEEK_OPEN = "The week in brief."
 OPINION_OPEN = "This is Void Opinion."
 CLOSE_PREFIX = "That's The Argument, from Void News."
-CLOSE_TAG = "Every source, every story, scored for bias."
+# CEO 2026-12-07 (kdd-ws1-argument-signoff): the old tag, "Every source,
+# every story, scored for bias.", was the retired six-axes pitch.
+CLOSE_TAG = "The week, from one shared edition."
+#: The tag already spoken in recorded issues. Accepted by W-17 only for a week
+#: that started on or before the last recorded issue, so a committed rundown
+#: still renders as recorded and no new script can carry it.
+RECORDED_CLOSE_TAG = "Every source, every story, scored for bias."
+RECORDED_CLOSE_LAST_WEEK = "2026-10-26"
 FORMULAS = (SIGN_ON, CONTENTS_OPEN, WEEK_OPEN, OPINION_OPEN, CLOSE_PREFIX, CLOSE_TAG,
             "The left column first.", "The right column.", "The week in one image.")
 
@@ -823,7 +830,10 @@ def _w17_formulas(script: Script, issue: dict) -> list[Finding]:
             out.append(Finding("W-17", "fail", "CLOSE", "the close has no spoken line"))
             continue
         last = seg.lines[-1].text
-        if not (last.startswith(CLOSE_PREFIX) and last.rstrip().endswith(CLOSE_TAG)):
+        tags = (CLOSE_TAG,)
+        if str(issue.get("week_start") or "9999") <= RECORDED_CLOSE_LAST_WEEK:
+            tags = (CLOSE_TAG, RECORDED_CLOSE_TAG)
+        if not (last.startswith(CLOSE_PREFIX) and last.rstrip().endswith(tags)):
             out.append(Finding("W-17", "fail", "CLOSE",
                                f"the sign-off is {CLOSE_PREFIX!r} ... {CLOSE_TAG!r}: {last[:80]!r}"))
     return out
