@@ -95,3 +95,83 @@ Per axis, as in the lean programme: AUC < 0.65 on >= 20 units means the axis doe
 not separate the classes it claims to read; between 0.65 and 0.75 is
 inconclusive and said so; >= 0.75 means it agrees with the class label. The CEO
 decides what to do with the result; this document changes no surface.
+
+---
+
+# Results (run 2026-12-07)
+
+Run with `python3 scripts/roster/axis_pair_test.py --out docs/data/axis-pair-test-2026-12.json`
+(numbers only; the script and data are reproducible from git history pinned at
+`b553a8b200ec`). The design above was not changed after the scores were read.
+
+**Correction to the pre-registration text.** It quoted a corpus of 22,377
+articles and 1,155 clusters over 26 editions. That was measured on a checkout
+whose git history was still being fetched. On the full history the corpus is
+**82,309 articles, 4,277 clusters, 99 deepdive commits across 94 dates
+(2026-08-30 to 2026-12-06)**. Class definitions, metric, thresholds and
+minimum were fixed before any score was read and are unchanged.
+
+## Test 1: sensationalism, tabloid vs broadsheet (primary)
+
+| | units (clusters) | AUC | 95% CI | verdict |
+|---|---|---|---|---|
+| Primary (English-language countries) | 278 | **0.464** | 0.408 to 0.523 | **stop** (< 0.65) |
+| Same country only | 214 | 0.481 | 0.411 to 0.547 | stop |
+| Article level (1,326 pairs, cluster bootstrap) | 278 | 0.461 | 0.411 to 0.515 | stop |
+| New York Post | 106 | 0.429 | 0.340 to 0.519 | stop |
+| Daily Mail | 187 | 0.449 | 0.380 to 0.519 | stop |
+| Daily Express | 34 | 0.471 | 0.294 to 0.647 | stop |
+| The Sun | 0 | n/a | n/a | insufficient |
+
+754 analysed tabloid articles and 2,468 analysed broadsheet articles. The
+tabloid mean sits 1.45 points BELOW the broadsheet mean in the same event
+(mean of unit gaps); 10 of 278 units tie exactly. Over all analysed articles the
+per-class mean is 15.6 (tabloid) against 14.4 (broadsheet), on a 0 to 100 scale
+where nearly everything is 10 to 20. No CI reaches 0.65; the upper bound of the
+primary is 0.523. The axis does not separate the outlets the roster itself
+types as tabloids from broadsheets covering the same event, and the point
+estimate is on the wrong side of 0.5, as lean was (0.443). By the pre-registered
+rule: stop.
+
+What this does and does not show. It shows the sensationalism score does not
+track the outlet-class label. It does not show the label is right about every
+article (a tabloid can run a sober wire rewrite, which pulls the AUC toward
+0.5; the lean test carried the same caveat), and the Mirror, a tabloid by common
+usage, is excluded because the roster types it `digital`. A low AUC is
+informative; it is not proof that sensationalism is unmeasurable.
+
+## Test 2: opinion vs reporting, opinion-section URL (secondary)
+
+160 clusters hold both an analysed opinion-path article and an analysed
+direct-URL news article. AUC **0.994** (CI 0.981 to 1.0), mean gap 53.3 points;
+0 ties. Over all analysed articles: opinion-path 68.5 (n=207), other 13.5
+(n=42,089). By the rule: proceed. The caveat is the one the rule already states:
+this agrees with the section label. Opinion pieces also differ in structure from
+news (first person, modals), which is what the axis reads, so this is the
+engine detecting the format, which is what the axis claims. 23,400 of 82,309
+articles are Google News redirect URLs whose path is hidden and are in neither
+class; only 397 opinion-path articles (207 analysed) exist in the corpus, so the
+result is about direct-feed outlets only.
+
+## Test 3: factual rigor and framing: not testable offline
+
+The corpus has no ground truth for either. What is missing: a label of which
+article of an event is more rigorous, or more loaded, that does not come from the
+outlet. The smallest pipeline change that would collect one (not made): add an
+optional `reference_label` field per article in the deepdive export, populated
+from an independent source (fact-check `ClaimReview` markup where the article
+carries it, or a small hand-labelled gold set of about 60 clusters with the
+article pair chosen by a human), and run this same script on it. Without that,
+the only labels available are the outlet's own type, which tests the outlet and
+not the words.
+
+## Risks and limits
+
+- One engine version per article: the corpus spans 94 days of scoring code; the
+  analysers may have changed within it.
+- Cluster membership is the pipeline's own; a loosely clustered event adds noise
+  that pulls AUC toward 0.5.
+- Test 1 has only four tabloid outlets, two of which carry most units; The Sun
+  contributes none: all 198 of its articles in the corpus are default-scored
+  (no full-text block), so none is analysed.
+- A tie rule of one half and means per class per cluster are as pre-registered.
