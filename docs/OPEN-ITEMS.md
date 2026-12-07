@@ -38,6 +38,9 @@ Issues 33 to 37 shipped without audio. Gemini's script failed W-03/W-07/W-09/W-1
 ## Audio out of git: ready in code, needs one hand-merged .github change and a seeding step (2026-12-07)
 
 `VOID_AUDIO_STORE` defaults to `git`. Turning on `release` needs, together: `pipeline.yml` and `weekly-digest.yml` env and commit lists, a new pull step in `deploy-cloudflare.yml` (without it every Listen button 404s), `tests/test_audio_store.py` added to auto-merge, two `.gitignore` lines, `test_onair_sidecar.py` S-01/S-02 reading the manifest alias, and a one-time seeding of the existing MP3s into the release store, then `git rm --cached`. No new secret. Recommended after the freeze has stabilised.
+## Press time: set the Worker's GitHub token, then watch a week (2026-12-07)
+
+The 08:10 UTC Worker dispatch is deployed with the Worker but is a no-op until the CEO stores a fine-grained GitHub token (Actions read/write on aacrit/void--news only, 90-day expiry) as `GH_DISPATCH_TOKEN` (`npx wrangler secret put GH_DISPATCH_TOKEN` in `worker/`). Renew it every 90 days. After a week, confirm `feed.builtAt` lands near 08:10 UTC plus the pipeline runtime (about 1.5-2 h). A failed dispatch shows only in Worker logs; the GitHub crons cover it.
 
 ---
 

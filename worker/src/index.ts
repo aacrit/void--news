@@ -29,8 +29,12 @@
  * a guessable salt makes the IPv4 space brute-forceable from the hash.
  */
 
+import { pressTime } from "./press";
+
 export interface Env {
   DB: D1Database;
+  /** Fine-grained GitHub token, Actions read/write on the repo only. Optional. */
+  GH_DISPATCH_TOKEN?: string;
   ALLOWED_ORIGINS: string;
   IP_SALT: string;
 }
@@ -133,6 +137,10 @@ async function countLastHour(
 }
 
 export default {
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(pressTime(env).then(() => undefined));
+  },
+
   async fetch(request: Request, env: Env): Promise<Response> {
     const origin = request.headers.get("Origin");
     const cors = corsHeaders(origin, env);
