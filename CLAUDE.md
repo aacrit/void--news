@@ -50,7 +50,10 @@ fail for reasons that have nothing to do with your change.
 **State** lives in `pipeline_state.db` (gitignored), restored from the Actions
 cache (`void-state-v1-`), falling back to the gzipped `void-state-snapshot`
 artifact (90-day retention). **There is no R2 sync** — several in-repo comments
-claim one; it was never implemented. That artifact window plus the cache is the
+claim one; it was never implemented. A weekly encrypted, scrubbed copy goes to the `state-backup` release
+(`state-backup.yml`, `scripts/state_backup.py`, key `VOID_STATE_BACKUP_KEY`, last 8 kept;
+publisher and third-party text columns are blanked before encryption, and
+`tests/test_state_backup.py` SB-07 fails on any text column left unclassified). That artifact window plus the cache is the
 entire durability floor for the `printed_stories` archive.
 
 **The Worker deploys from `deploy-worker.yml`** on any change under `worker/`

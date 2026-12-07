@@ -18,6 +18,12 @@ lives in this file.
 
 ---
 
+## State backup: weekly, encrypted, scrubbed (2026-12-07, CEO Move 3)
+
+`pipeline_state.db` had no durability beyond the Actions cache and a 90-day artifact. `scripts/state_backup.py` copies it, blanks publisher prose (`articles.full_text`/`summary`, `article_claims` sentences, `live_updates.summary`) and third-party Instagram text, encrypts with AES-256-GCM (scrypt key from `VOID_STATE_BACKUP_KEY`), and uploads to the public `state-backup` release, keeping 8. No key, no output; `upload` refuses anything that is not a VSB1 container. Desk review added four columns the first scrub list missed and SB-07, which classifies every TEXT column in the schema as scrub or keep. Restore: `fetch`, `verify`, `restore --db pipeline_state.db`; article text comes back blank and the next run refetches it.
+
+---
+
 ## The promise rebuilt on verification, and /standards published (2026-12-07, CEO Move 2)
 
 `/press`, `/about`, `/sources`, `/film`, site and home meta, the manifest and the share-card taglines now lead with one shared edition, the same for every reader, its summaries checked against the reporting they were written from. Retired as untrue: "six axes on every story", a "written explanation" for every score, "per-article bias analysis", the two-things lean, "the same story always scores the same way". Desk review caught the first rewrite saying "its numbers and quotations are checked": E-13 reads figures of two digits or more (not single digits, spelled numbers or "30km") and E-14 quotations of four words or more, so short surfaces now claim only that a check runs and long ones give the exact scope. Gate: `test_engine_health.py` §4c (retired claims and unscoped check claims, with planted defects from the copy that shipped). `/standards` publishes the rigor record that was internal: tested share per product (26% of summary sentences on 2026-12-06), cuts by reason, the cut-and-publish audit, 18 corrections, the 63-build trend and the failed lean pair test; ST-01..ST-05 gate the served page.
