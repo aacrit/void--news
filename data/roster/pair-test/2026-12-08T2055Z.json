@@ -1,0 +1,101 @@
+{
+ "collected_at": "2026-12-08T20:55:48Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16354781/Woman-69-dies-days-hit-brick-hurled-bus-window-Eight-boys-arrested-murder.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Woman, 69, dies days after being hit by brick hurled through bus window: Five boys arrested",
+      "published": "Tue, 08 Dec 2026 20:09:42 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/woman-dies-brick-bus-window-37957969",
+      "title": "Woman, 69, dies days after 'brick was thrown at bus window' as five boys arrested",
+      "published": "Tue, 8 Dec 2026 19:28:29 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16354391/Wayne-Rooney-interview-Jungle-King.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Wayne Rooney's first interview: Jungle King reveals his six months of sobriety, how he's moved past his 'big mistakes' and the therapy that's helped him show his 'emotional, sensitive' side",
+      "published": "Tue, 08 Dec 2026 19:32:25 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/im-celeb-full-results-breakdown-37957797",
+      "title": "I'm A Celeb results revealed - and it was incredibly close before Wayne Rooney won",
+      "published": "Tue, 8 Dec 2026 19:40:21 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 102,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917541",
+      "title": "Yashar MK Chili Tropper resigns from Knesset, Eisenkot says he acted properly",
+      "published": "Tue, 08 Dec 2026 18:33:13 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-08/ty-article/.premium/yashar-mk-chili-tropper-breaks-with-eisenkot-resigns-from-knesset/000001a2-56ed-d619-adb3-7fff44060000",
+      "title": "Yashar MK Chili Tropper breaks with Eisenkot, resigns from Knesset",
+      "published": "Tue, 08 Dec 2026 20:53:13 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 311,
+    "left": 10
+   }
+  }
+ }
+}
