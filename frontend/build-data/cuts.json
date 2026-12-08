@@ -1,50 +1,67 @@
 {
-  "builtAt": "2026-12-07T09:28:19.004921Z",
+  "builtAt": "2026-12-08T12:34:15.591135Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "b6e32c97-ba9b-49f7-8a05-79c1060da8a5",
-      "title": "United Nations Appeals for 37 Billion Dollars in Humanitarian Aid for 2027 Amid Crises",
+      "id": "46fb2bdc-5a7f-4a25-a333-fab92965061e",
+      "title": "President Trump Attends Kennedy Center Honors at Capital One Arena",
       "sentences": [
         {
-          "text": "The United Nations appealed for 37 billion dollars on Monday to deliver aid in 2027 to 148 million people across 41 countries.",
+          "text": "During the Oval Office ceremony, David Mamet spoke about arriving in a nation that protects free speech, calling it unparalleled in Jewish history, while Andy Garcia stated that he accepted his award on behalf of his mother and father who brought him to the United States from Cuba in 1961.",
           "rule": "E-13",
-          "message": "summary puts 41 beside \"united nations\", but no source sentence carrying 41 names it and one names another \"united ...\": \"The United Nations appealed for 37 billion dollars on Monday to deliver aid in 2027 to 148\""
+          "message": "summary puts 1961 beside \"andy garcia\", but no source sentence carrying 1961 names it and one names another \"andy ...\": \"During the Oval Office ceremony, David Mamet spoke about arriving in a nation that protect\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "ebd03aa7-f1bd-4f82-ae90-18e554e7289b",
-      "title": "Trump Administration Redirects TikTok Settlement Funds to Finance Washington Projects",
+      "id": "4ae7b02e-bfff-4adc-8d22-1fcc5fc986af",
+      "title": "Americans Observe Eighty-Fifth Anniversary of Pearl Harbor Attack",
       "sentences": [
         {
-          "text": "The initial payment of $300 million was wired into a National Park Service donations account managed by the Treasury Department rather than the U.S. Treasury general fund, where Congress oversees federal spending.",
+          "text": "Americans marked the eighty-fifth anniversary of the Pearl Harbor attack with ceremonies across the United States on Monday, remembering the service members and civilians killed in the 1941 raid.",
           "rule": "E-13",
-          "message": "summary puts 300 beside \"us treasury\", but no source sentence carrying 300 names it and one names another \"us ...\": \"The initial payment of $300 million was wired into a National Park Service donations accou\""
+          "message": "summary puts 1941 beside \"united states\", but no source sentence carrying 1941 names it and one names another \"united ...\": \"Americans marked the eighty-fifth anniversary of the Pearl Harbor attack with ceremonies a\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "2996694d-32be-449c-abc6-403015d90c36",
-      "title": "Meta Removes Over 1.5 1,000,000 Australian Teen Accounts Under Social Media Ban",
-      "sentences": [],
-      "points": [],
-      "left": [
-        "headline states 1000000, which appears in none of the source articles: source it or cut it"
-      ]
-    },
-    {
-      "id": "be585062-4362-476d-a5dd-3f86df2dfabb",
-      "title": "Thousands Gather at Bondi Beach to Remember Victims of Mass Shooting",
+      "id": "1d8c5b43-0fa6-4d66-b119-eb7a7deaddca",
+      "title": "Syria Marks Second Anniversary of Assad Regime Fall",
       "sentences": [
         {
-          "text": "Two gunmen opened fire at a Chanukah by the Sea event at Archer Park next to Bondi Beach on December 14, 2025, killing 15 people and injuring dozens in Australia's worst mass shooting since Port Arthur.",
+          "text": "Syria marked the second anniversary of the overthrow of the regime of former President Bashar al-Assad on Tuesday, December 8, 2026, with nationwide celebrations and official events.",
           "rule": "E-13",
-          "message": "summary puts 15 beside \"archer park\", but no source sentence carrying 15 names it and one names another \"archer ...\": \"Two gunmen opened fire at a Chanukah by the Sea event at Archer Park next to Bondi Beach o\""
+          "message": "summary puts 2026 beside \"president bashar\", but no source sentence carrying 2026 names it and one names another \"president ...\": \"Syria marked the second anniversary of the overthrow of the regime of former President Bas\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "027e48da-75a6-4d7e-8e99-dbce953828e5",
+      "title": "Eli Lilly Reports Next-Generation Weight-Loss Drug Outperforms Zepbound in Trial",
+      "sentences": [
+        {
+          "text": "Eli Lilly announced Monday at its Innovation Day event that its next-generation weight-loss drug, retatrutide, outperformed Zepbound in an 80-week phase 3 head-to-head clinical trial involving 863 patients.",
+          "rule": "E-13",
+          "message": "summary puts 80 beside \"innovation day\", but no source sentence carrying 80 names it and one names another \"innovation ...\": \"Eli Lilly announced Monday at its Innovation Day event that its next-generation weight-los\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "1e14c47a-6f61-4d6e-a84d-2288699bf119",
+      "title": "Donald Trump turns 2028 race into ‘The Apprentice’ with empty White House frame asking ‘Who will be next?’",
+      "sentences": [
+        {
+          "text": "The Trump White House’s so-called “Presidential Walk of Fame” now features a new frame teasing the identity of his successor with a printout asking: “Who will be next?” An accompanying brass plaque is engraved with the years 2029, 2033.While Vice President JD Vance is seen as the natural successor to lead the president’s MAGA movement in 2028, the new frame features no portrait.",
+          "rule": "E-13",
+          "message": "summary puts 2033 beside \"presidential walk of fame\", but no source sentence carrying 2033 names it and one names another \"presidential ...\": \"The Trump White House’s so-called “Presidential Walk of Fame” now features a new frame tea\""
         }
       ],
       "points": [],
