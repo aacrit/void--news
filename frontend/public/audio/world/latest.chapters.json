@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Tuesday 08 December 2026",
+ "title": "On Air \u00b7 Wednesday 09 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 37.409
+   "endTime": 36.169
   },
   {
-   "startTime": 37.409,
-   "title": "Opposition Leader Gadi Eisenkot Announces Formation",
+   "startTime": 36.169,
+   "title": "North Korea Fires Multiple Short-Range Ballistic",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "18273b9c-be68-4603-bceb-8db9d5d87cb3",
-   "endTime": 138.289
+   "cluster_id": "848c2239-a985-4254-9740-0696b421034f",
+   "endTime": 131.069
   },
   {
-   "startTime": 138.289,
-   "title": "Trump Defends Diverting TikTok Settlement Funds",
+   "startTime": 131.069,
+   "title": "Trump Threatens Global Troop Withdrawals and",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "755b5ad9-3211-4b55-8835-983cc7fc588b",
-   "endTime": 258.639
+   "cluster_id": "5af00bf4-7b94-4bbb-97c9-8ead327239a7",
+   "endTime": 211.137
   },
   {
-   "startTime": 258.639,
+   "startTime": 211.137,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 392.839
+   "endTime": 368.607
   },
   {
-   "startTime": 392.839,
+   "startTime": 368.607,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Presidential vanity projects require financing, and corporate settlements offer a convenient treasury.",
-   "endTime": 526.188
+   "subtitle": "Missiles Reach Five Hundred Miles Across The Sea",
+   "endTime": 500.397
   },
   {
-   "startTime": 526.188,
-   "endTime": 540.389,
+   "startTime": 500.397,
+   "endTime": 514.597,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "Weekly",
-   "promo": "weekly-05-cover"
+   "subtitle": "Void News",
+   "promo": "site-01-twenty"
   }
  ]
 }

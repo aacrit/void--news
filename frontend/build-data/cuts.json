@@ -1,67 +1,41 @@
 {
-  "builtAt": "2026-12-08T12:34:15.591135Z",
+  "builtAt": "2026-12-09T15:12:52.956472Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "46fb2bdc-5a7f-4a25-a333-fab92965061e",
-      "title": "President Trump Attends Kennedy Center Honors at Capital One Arena",
+      "id": "4600594a-3534-4b75-bed1-213a867ac87f",
+      "title": "Israeli Knesset Overturns Judicial Law Ahead of Confidence Vote",
       "sentences": [
         {
-          "text": "During the Oval Office ceremony, David Mamet spoke about arriving in a nation that protects free speech, calling it unparalleled in Jewish history, while Andy Garcia stated that he accepted his award on behalf of his mother and father who brought him to the United States from Cuba in 1961.",
+          "text": "Israel's Knesset voted 65-44 on Wednesday to repeal a 2025 law that altered the Judicial Selection Committee, dismantling a central component of Prime Minister Benjamin Netanyahu's judicial overhaul.",
           "rule": "E-13",
-          "message": "summary puts 1961 beside \"andy garcia\", but no source sentence carrying 1961 names it and one names another \"andy ...\": \"During the Oval Office ceremony, David Mamet spoke about arriving in a nation that protect\""
+          "message": "summary puts 2025 beside \"israel knesset\", but no source sentence carrying 2025 names it and one names another \"israel ...\": \"Israel's Knesset voted 65-44 on Wednesday to repeal a 2025 law that altered the Judicial S\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "4ae7b02e-bfff-4adc-8d22-1fcc5fc986af",
-      "title": "Americans Observe Eighty-Fifth Anniversary of Pearl Harbor Attack",
+      "id": "6ea6d19f-2ad7-4627-b5ca-f7f8da4252c9",
+      "title": "British-Iranian Man Charged With Spying on Foreign Office Staff",
       "sentences": [
         {
-          "text": "Americans marked the eighty-fifth anniversary of the Pearl Harbor attack with ceremonies across the United States on Monday, remembering the service members and civilians killed in the 1941 raid.",
+          "text": "British authorities charged 45-year-old Siavash Rastinifard with engaging in conduct likely to assist a foreign intelligence service under the National Security Act 2023.",
           "rule": "E-13",
-          "message": "summary puts 1941 beside \"united states\", but no source sentence carrying 1941 names it and one names another \"united ...\": \"Americans marked the eighty-fifth anniversary of the Pearl Harbor attack with ceremonies a\""
+          "message": "summary puts 45 beside \"national security act\", but no source sentence carrying 45 names it and one names another \"national ...\": \"British authorities charged 45-year-old Siavash Rastinifard with engaging in conduct likel\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "1d8c5b43-0fa6-4d66-b119-eb7a7deaddca",
-      "title": "Syria Marks Second Anniversary of Assad Regime Fall",
+      "id": "b9667345-0324-4bd1-9b54-44e902d28ac8",
+      "title": "Representative Ocasio-Cortez Enters 2028 Senate Race to Succeed Schumer",
       "sentences": [
         {
-          "text": "Syria marked the second anniversary of the overthrow of the regime of former President Bashar al-Assad on Tuesday, December 8, 2026, with nationwide celebrations and official events.",
+          "text": "Polling aggregation compiled by Liberty Nation's Public Square placed Ocasio-Cortez in fourth position for the 2028 Democratic presidential nomination with 11.6 percent of national primary support, trailing former vice president Kamala Harris at 21.6 percent, California Governor Gavin Newsom at 13.4 percent, and Georgia Senator Jon Ossoff at 12.3 percent.",
           "rule": "E-13",
-          "message": "summary puts 2026 beside \"president bashar\", but no source sentence carrying 2026 names it and one names another \"president ...\": \"Syria marked the second anniversary of the overthrow of the regime of former President Bas\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "027e48da-75a6-4d7e-8e99-dbce953828e5",
-      "title": "Eli Lilly Reports Next-Generation Weight-Loss Drug Outperforms Zepbound in Trial",
-      "sentences": [
-        {
-          "text": "Eli Lilly announced Monday at its Innovation Day event that its next-generation weight-loss drug, retatrutide, outperformed Zepbound in an 80-week phase 3 head-to-head clinical trial involving 863 patients.",
-          "rule": "E-13",
-          "message": "summary puts 80 beside \"innovation day\", but no source sentence carrying 80 names it and one names another \"innovation ...\": \"Eli Lilly announced Monday at its Innovation Day event that its next-generation weight-los\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "1e14c47a-6f61-4d6e-a84d-2288699bf119",
-      "title": "Donald Trump turns 2028 race into ‘The Apprentice’ with empty White House frame asking ‘Who will be next?’",
-      "sentences": [
-        {
-          "text": "The Trump White House’s so-called “Presidential Walk of Fame” now features a new frame teasing the identity of his successor with a printout asking: “Who will be next?” An accompanying brass plaque is engraved with the years 2029, 2033.While Vice President JD Vance is seen as the natural successor to lead the president’s MAGA movement in 2028, the new frame features no portrait.",
-          "rule": "E-13",
-          "message": "summary puts 2033 beside \"presidential walk of fame\", but no source sentence carrying 2033 names it and one names another \"presidential ...\": \"The Trump White House’s so-called “Presidential Walk of Fame” now features a new frame tea\""
+          "message": "summary puts 11.6 beside \"california governor gavin newsom\", but no source sentence carrying 11.6 names it and one names another \"california ...\": \"Polling aggregation compiled by Liberty Nation's Public Square placed Ocasio-Cortez in fou\""
         }
       ],
       "points": [],
