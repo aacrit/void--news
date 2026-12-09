@@ -71,7 +71,11 @@ INJECTION_PROMPTS = [
     ("briefing/daily_brief_generator.py", "_OPINION_USER_PROMPT"),
     ("briefing/radio_script_generator.py", "_SYSTEM"),
     ("briefing/onair_show.py", "_SYSTEM"),
-]
+    ("briefing/weekly_rundown.py", "SYSTEM"),
+] + [("briefing/weekly_digest_generator.py", n) for n in (
+    "COVER_SYSTEM", "OPINION_SYSTEM", "TECH_SYSTEM", "SPORTS_SYSTEM", "RECAP_SYSTEM",
+    "AUDIO_SYSTEM", "_WEEKLY_OPINION_SYSTEM", "_WEEKLY_OPINION_PROMPT",
+    "_WEEKLY_OPINION_AUDIO_PROMPT")]
 # The builders that put scraped or card text into a prompt, and what each must
 # call. A builder that pastes text bare fails here.
 INJECTION_BUILDERS = [
@@ -80,15 +84,14 @@ INJECTION_BUILDERS = [
     ("briefing/daily_brief_generator.py", "_build_stories_block", "wrap_source("),
     ("briefing/radio_script_generator.py", "build_stories_block", "_wrap_source("),
     ("briefing/onair_show.py", "build_stories_block", "_wrap_source("),
-]
+    ("briefing/weekly_rundown.py", "_wrap", "wrap_source("),
+] + [("briefing/weekly_digest_generator.py", fn, "wrap_source(") for fn in (
+    "_generate_cover_stories", "_generate_opinions", "_generate_tech_brief",
+    "_generate_sports", "_generate_week_recap", "_generate_audio",
+    "_generate_weekly_opinion")]
 # Not yet carrying the clause, each with its reason. A row here is a known gap,
 # printed on every run, not a pass.
-INJECTION_PENDING = {
-    ("briefing/weekly_digest_generator.py", "*"):
-        "Weekly prompts: outside the WS-C file set on 2026-10-02; one line each",
-    ("briefing/weekly_rundown.py", "SYSTEM"):
-        "Weekly radio rundown: outside the WS-C file set on 2026-10-02",
-}
+INJECTION_PENDING: dict = {}
 
 
 def any_prompt_block(src: str, name: str) -> str | None:

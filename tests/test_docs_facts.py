@@ -286,6 +286,18 @@ if _games_row:
         check(f"CLAUDE.md '{_claimed} UNDERTOW puzzles'", int(_claimed) == _bank,
               f"undertow/data.ts holds {_bank}")
 
+# ------------------------------------------- "N validators" matches the registry
+# CLAUDE.md said 18 while standard.VALIDATORS held 21, then 22. Counted from the
+# registry source (no import: the module pulls the grounding stack).
+_std = (ROOT / "pipeline/editorial/standard.py").read_text()
+_reg = _std[_std.index("VALIDATORS: list[Validator] = ["):]
+_reg = _reg[:_reg.index("\n]\n")]
+_n_validators = len(re.findall(r'^\s*Validator\("', _reg, re.M))
+for _claimed in re.findall(r"\((\d+) validators", text):
+    check(f"CLAUDE.md '{_claimed} validators'", int(_claimed) == _n_validators,
+          f"pipeline/editorial/standard.py VALIDATORS holds {_n_validators}")
+check("CLAUDE.md states the validator count", bool(re.search(r"\(\d+ validators", text)))
+
 if failures:
     print(f"FAIL  {len(failures)} docs-facts check(s)")
     for f in failures:

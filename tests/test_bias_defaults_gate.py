@@ -285,6 +285,43 @@ def check_defaults_are_marked_unscored() -> list:
     return out
 
 
+STAMPING_LANDED = "2026-09-22"  # first day after d0a3a725 (2026-09-21) reached an export
+
+
+def exemption_verdict(built: str, rows: list) -> str:
+    """A failure message when the 'predates the field' exemption cannot apply.
+
+    The key is carried by a row only if export_static stamped it, so an export
+    built after STAMPING_LANDED with the key on no row means the marker broke
+    (or an unparseable builtAt hides the export's age).
+    """
+    if any("lean_unscored" in r for r in rows):
+        return ""
+    if built[:4].isdigit() and built[:10] < STAMPING_LANDED:
+        return ""
+    return (f"export built {built!r} is on/after {STAMPING_LANDED} (when "
+            f"lean_unscored stamping landed) but no row carries a "
+            f"lean_unscored key: the marker is broken, not the export old")
+
+
+def check_exemption_lapses() -> list:
+    """Planted defect: strip every mark from a post-stamping export."""
+    out = []
+    rows = bias_rows_from_deepdive(synthetic_export(100, 0.30))
+    mark_unscored(rows)
+    if exemption_verdict("2026-12-08T12:34:15", rows):
+        out.append("a marked export was failed")
+    for r in rows:
+        r.pop("lean_unscored", None)
+    if not exemption_verdict("2026-12-08T12:34:15", rows):
+        out.append("a fresh export with the marks stripped still gets the exemption")
+    if not exemption_verdict("", rows):
+        out.append("an export with no builtAt still gets the exemption")
+    if exemption_verdict("2026-09-20T18:00:00", rows):
+        out.append("a pre-stamping export lost its exemption")
+    return out
+
+
 def check_the_committed_export() -> list:
     """The share of the feed THIS REPO ships, not a synthetic one.
 
@@ -336,18 +373,17 @@ def check_the_committed_export() -> list:
     print(f"       committed export built {built}: {defaults}/{total} default "
           f"rows ({share:.1%}), lean at 50 {lean_share:.1%}")
 
-    # Self-detecting, self-clearing exemption. An export written before
-    # `lean_unscored` was carried out of the database has the key on no row at
-    # all, so there is nothing to assert about marks; asserting anyway would
-    # fail on the export's age rather than on anything wrong with it. The
-    # moment a run from current code commits, the key appears and the
-    # assertion below starts biting with no edit here.
-    carries_the_field = any("lean_unscored" in r for r in rows)
-    if not carries_the_field:
-        print(f"       exempt: no row carries a lean_unscored key, so this "
-              f"export predates the field reaching the page. The mark "
-              f"assertion starts biting on the first export from current "
-              f"code, with no edit here.")
+    # The exemption lapses on a date, not on nothing being marked. "No row
+    # carries the key" cannot tell an old export from a broken marker (2026-09-22:
+    # 186 unmarked default rows passed). Stamping reached the page on
+    # 2026-09-21 (d0a3a725), so an export built on or after STAMPING_LANDED
+    # that carries the key on no row is the failure, not an excuse.
+    problem = exemption_verdict(built, rows)
+    if problem:
+        return [problem]
+    if not any("lean_unscored" in r for r in rows):
+        print(f"       exempt: export built {built} predates {STAMPING_LANDED}, "
+              f"before lean_unscored reached the page.")
         return []
 
     unmarked = [r for r in rows if is_default_tuple(r) and not r.get("lean_unscored")]
@@ -383,6 +419,7 @@ CHECKS = (
     ("per-axis catches a varying fifth axis", check_per_axis_catches_a_varying_fifth_axis),
     ("per-axis passes a healthy population", check_per_axis_passes_a_healthy_population),
     ("defaults are marked unscored", check_defaults_are_marked_unscored),
+    ("planted defect: stripped marks on a fresh export fail", check_exemption_lapses),
     ("the committed export", check_the_committed_export),
 )
 
