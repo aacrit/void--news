@@ -90,6 +90,35 @@ the real files and on a synthetic one in the test itself.
 **Audio** was not touched. `H18_KNOWN` gains 235 and 1939 (armenian) and 1947
 (haitian), which the rendered episodes still say; the lines that speak a
 corrected claim are listed in `docs/OPEN-ITEMS.md`.
+## Four gate holes closed (2026-12-09, WS9)
+
+- **The default-tuple gate no longer exempts itself on its own failure.**
+  `tests/test_bias_defaults_gate.py` skipped the mark assertion whenever no row
+  carried a `lean_unscored` key. The exemption now lapses on a date:
+  `STAMPING_LANDED = "2026-09-22"` (the stamping reached an export on
+  2026-09-21, d0a3a725). An export built on or after it with the key on no row,
+  or with no readable `builtAt`, fails (`exemption_verdict`). The committed
+  export (built 2026-12-08, 0/1031 default rows, 225 marked) passes. Planted
+  defect: a post-stamping export with every mark stripped fails, a pre-stamping
+  one keeps the exemption.
+- **`--sense-high` was still text.** The sweep of `frontend/app` found one use:
+  the `Contested` tag (`.lean-coverage--contested .lean-coverage__tag`,
+  3.16:1 on #F0EBDD). It is `--fg-primary` now; the track outline keeps the
+  accent. `frontend/test/sense-text-contrast.test.mjs` (in `npm test`) reads
+  every `color:` declaration in CSS and TS/TSX and every `color=` prop that
+  resolves to a `--sense-*`, `--rigor-*` or `--type-*` token and fails any under
+  4.5:1 on either paper; the Sigil underline strokes are the one named
+  non-text allowlist entry. Tokens unchanged; dots and bars unchanged.
+- **The Weekly prompts carry the data clause.** Every prompt constant in
+  `weekly_digest_generator.py` (nine) carries `SOURCE_DATA_CLAUSE` beside the
+  grounding line, and the passages the writers read (`row_corpus` for cover,
+  opinion, tech, sports, recap; the audio and editorial context blocks) are
+  wrapped with `wrap_source`. The rundown prompt's clause is now the standard
+  sentence. `tests/test_prompt_grounding.py` asserts all of them and
+  `INJECTION_PENDING` is empty. Prompt text only.
+- **CLAUDE.md said 18 validators; `standard.VALIDATORS` holds 22.** Corrected,
+  and `tests/test_docs_facts.py` now counts the registry and fails a stale
+  number.
 
 ---
 
