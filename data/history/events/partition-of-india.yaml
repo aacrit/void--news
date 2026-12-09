@@ -558,22 +558,6 @@ perspectives:
   - The broader political and diplomatic history of partition beyond gendered violence
   - Women's active roles in resettlement, refugee camps, and nation-building after partition
 media:
-- media_type: photograph
-  title: Refugee train during Partition, Punjab, 1947
-  description: Overcrowded train carrying refugees between India and Pakistan. Passengers sit on rooftops and hang from doors, a scene repeated across hundreds of trains in August-November 1947.
-  source_url: https://commons.wikimedia.org/wiki/File:Oxcart_-_Train_to_Pakistan%2C_1947.jpg
-  attribution: Unknown photographer, 1947, public domain
-  license: public-domain
-  creator: Unknown
-  creation_date: '1947'
-- media_type: photograph
-  title: Sikhs migrating to India, September 1947
-  description: A Sikh family walks along a road in Punjab carrying their possessions during the mass migration. Margaret Bourke-White photographed the refugee columns for LIFE Magazine.
-  source_url: https://commons.wikimedia.org/wiki/File:Sikh_refugees_1947.jpg
-  attribution: Margaret Bourke-White / LIFE Magazine, 1947
-  license: fair-use
-  creator: Margaret Bourke-White
-  creation_date: September 1947
 - media_type: map
   title: The Radcliffe Line, Punjab and Bengal boundaries
   description: Map showing the boundary lines drawn by Sir Cyril Radcliffe dividing Punjab in the west and Bengal in the east. The line was published on August 17, 1947, two days after independence.
@@ -582,14 +566,6 @@ media:
   license: cc-by-sa
   creator: RaviC (Wikimedia Commons)
   creation_date: '2017'
-- media_type: photograph
-  title: Nehru delivering 'Tryst with Destiny' speech, August 14, 1947
-  description: Jawaharlal Nehru addresses the Constituent Assembly at midnight on August 14-15, 1947, delivering the speech that became independent India's founding text.
-  source_url: https://commons.wikimedia.org/wiki/File:Nehru_delivering_tryst_with_destiny.jpg
-  attribution: Government of India, public domain
-  license: public-domain
-  creator: Government of India
-  creation_date: August 14, 1947
 connections:
 - target_slug: creation-of-israel-nakba
   connection_type: parallel

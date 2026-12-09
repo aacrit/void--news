@@ -33,7 +33,7 @@ export const HOOKS: Record<string, string> = {
   "congo-free-state":
     "Leopold II never visited the Congo. His agents collected severed hands as proof of productivity. The population fell by 10 million.",
   "cambodian-genocide":
-    "Tuol Sleng processed 17,000 prisoners. Seven survived. The guards photographed every face before killing them.",
+    "Tuol Sleng photographed its prisoners on arrival. The tribunal counted no fewer than 12,273 and found that only a very small number survived.",
   "tiananmen-square":
     "On June 5, 1989, a man with two shopping bags stopped a column of tanks. No one knows his name. China erased the photograph.",
   "peloponnesian-war":

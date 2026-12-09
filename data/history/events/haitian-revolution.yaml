@@ -29,21 +29,21 @@ summary: 'On the night of August 14, 1791, in a clearing at Bois Caiman in the n
   The revolution lasted thirteen years and consumed five armies. Toussaint Louverture, himself formerly enslaved, emerged from the chaos as the revolution''s strategist, a man who read Caesar''s commentaries,
   corresponded with Napoleon, and defeated Spanish, British, and French invasions through a combination of guerrilla warfare, diplomatic maneuvering, and the yellow fever that killed European soldiers faster
   than any army could. Napoleon sent his brother-in-law General Leclerc with 20,000 troops in 1802 to restore slavery and French authority. Toussaint was captured under a flag of truce and deported to Fort
-  de Joux in the Jura mountains, where he died of pneumonia and deliberate neglect on April 7, 1803. His successor, Jean-Jacques Dessalines, finished the war. At the Battle of Vertieres on November 18,
-  1803, Dessalines''s army broke the last French position. On January 1, 1804, he declared independence, renamed the country Haiti (the Taino word for "mountainous land") and spoke the sentence that defined
-  the new nation: "I have avenged America."
+  de Joux in the Jura mountains, where he died in April 1803; the accounts disagree on the day, Saint-Remy''s editor giving 27 April, Beard the beginning of the month and Madiou the middle of it. His successor, Jean-Jacques Dessalines, finished the war. At the Battle of Vertieres on November 18,
+  1803, Dessalines''s army broke the last French position. On January 1, 1804, he declared independence and renamed the country Haiti (the Taino word for "mountainous land"). In a proclamation that April, announcing
+  the killing of the French, he wrote: "J''ai vengé l''Amérique," I have avenged America.
 
   '
 significance: 'The Haitian Revolution was the only successful slave revolution in recorded history. It produced the first independent Black republic and the second independent nation in the Western Hemisphere
   (after the United States). Dessalines''s 1805 Constitution declared all Haitian citizens "Black" regardless of skin color, abolishing racial categories through legal fiat. The revolution terrified slaveholding
   societies across the Americas: the U.S. Congress banned trade with Haiti in 1806, France demanded 150 million francs in "indemnity" for lost property (including lost "property" in human beings) in 1825,
-  and Haiti was not diplomatically recognized by the United States until 1862, during the Civil War, when Southern slaveholders no longer sat in Congress. The indemnity debt, restructured and refinanced
-  over 122 years, was not fully paid until 1947. The New York Times estimated in 2022 that the payments cost Haiti between $21 billion and $115 billion in economic growth over two centuries.
+  and Haiti was not diplomatically recognized by the United States until 1862, during the Civil War, when Southern slaveholders no longer sat in Congress. One study dates the indemnity Haiti paid to 1825-1883, and
+  sets it apart from the loans Haiti later placed on the Paris market to balance its finances. The New York Times estimated in 2022 that the payments cost Haiti between $21 billion and $115 billion in economic growth over two centuries.
 
   '
 key_figures:
 - name: Toussaint Louverture
-  role: Formerly enslaved military leader; governed Saint-Domingue 1797-1802; died in French captivity, April 7, 1803
+  role: Formerly enslaved military leader; governed Saint-Domingue 1797-1802; died in French captivity, April 1803
   wikidata: Q205783
   born: 1743
   died: 1803
@@ -80,29 +80,23 @@ key_figures:
 legacy_points:
 - The only successful slave revolution in recorded history. 500,000 enslaved people defeated the armies of France, Spain, and Britain
 - The 1805 Constitution declared all Haitians 'Black' regardless of skin color, abolishing racial hierarchy by legal decree
-- France extorted 150 million francs in 'indemnity' in 1825; Haiti paid for its own freedom for 122 years
+- France extorted 150 million francs in 'indemnity' in 1825; Haiti paid it until 1883, by one study's dating
 - The revolution accelerated abolition debates across the Atlantic while simultaneously provoking a racist backlash that isolated Haiti for decades
 - Petion's support for Bolivar in 1816 connected the Haitian and South American independence movements
 primary_source_excerpts:
 - text: I have avenged America.
-  author: Jean-Jacques Dessalines
-  work: Declaration of Independence of Haiti
-  date: January 1, 1804
-  doi: 10.1215/9781478007609-006
+  author: Jean-Jacques Dessalines (Void translation from the French)
+  work: Proclamation of April 1804, as Thomas Madiou prints it in Histoire d'Haiti, tome III (1848), p. 142, in Void's translation of J'ai vengé l'Amérique (ledger extract src-madiou-1848-t3.p142)
+  date: April 1804
 - text: In overthrowing me, they have cut down at Saint-Domingue only the trunk of the tree of the liberty of the blacks; it will grow back from the roots, because they are deep and many.
   author: Toussaint Louverture
   work: Words to Captain Savary aboard the Heros, as reported by General Pamphile de Lacroix in his memoir (1819), in Void's translation from the French
   date: June 1802
-- text: Listen to the voice of liberty that speaks in the hearts of all.
-  author: Boukman Dutty
-  work: Prayer at the Bois Caiman ceremony (oral tradition, recorded by Antoine Dalmas)
-  date: August 14, 1791
 - text: The slaves of San Domingo took the revolutionary slogans — liberty, equality, fraternity — and gave them a meaning that the makers of the slogans never dreamed of.
   author: C.L.R. James
   work: 'The Black Jacobins: Toussaint L''Ouverture and the San Domingo Revolution'
   date: '1938'
   archive_url: https://archive.org/details/blackjacobinstou0000jame
-  doi: 10.2307/2507494
 - text: "No, this country will not die: it will never again know a king, nor know wicked masters; it will rise from its ashes, and it will be more brilliant than ever; it will be like France, which is now the land of liberty and the land of equality, and the French republic will still find in it children who will serve it well."
   author: Étienne Polverel and Léger-Félicité Sonthonax, civil commissioners of the Republic (Void translation from the Creole)
   work: Proclamation of 2 July 1793, the Creole broadside, rendered by Void from the Creole and checked against the French broadside of the same day (ledger extract src-commissaires-17930702-ht.sec1.en)
@@ -207,20 +201,17 @@ perspectives:
     author: C.L.R. James
     year: '1938'
     type: book
-    doi: 10.2307/2507494
     archive_url: https://archive.org/details/blackjacobinstou0000jame
   - title: 'Avengers of the New World: The Story of the Haitian Revolution'
     author: Laurent Dubois
     year: '2004'
     type: book
-    doi: 10.2307/4129048
     archive_url: https://archive.org/details/avengersofnewwor00
   - title: 'Silencing the Past: Power and the Production of History'
     author: Michel-Rolph Trouillot
     year: '1995'
     type: book
-    doi: 10.2307/2952745
-    archive_url: https://archive.org/details/michel-rolph-trouillot-silencing-the-past-power-and-the-production-of-history-beacon-press-1995
+    verified: false
   notable_quotes:
   - text: In overthrowing me, they have cut down at Saint-Domingue only the trunk of the tree of the liberty of the blacks; it will grow back from the roots, because they are deep and many.
     speaker: Toussaint Louverture
@@ -255,7 +246,7 @@ perspectives:
     instructions were explicit: pacify the colony, arrest Toussaint, and restore the plantation economy. The word "slavery" was to be avoided until military control was established. Napoleon''s private
     correspondence to Leclerc reveals the strategy in stages: first, flatter the Black generals; second, disarm them; third, deport them to France; finally, restore the ancien regime. Leclerc succeeded
     in the first two stages. Toussaint was lured to a meeting under a flag of truce, seized on June 7, 1802, and shipped to Fort de Joux, where he was held in a stone cell without adequate food or heating.
-    He died on April 7, 1803, weighing barely 80 pounds.
+    He died there in April 1803; the held accounts disagree on the day.
 
 
     But Leclerc could not complete the third stage. Yellow fever (Aedes aegypti, breeding in the standing water of the ruined plantations) killed French soldiers at a rate of 100 per day by the summer
@@ -285,7 +276,6 @@ perspectives:
     author: Carolyn Fick
     year: '1990'
     type: book
-    doi: 10.2307/2165920
     archive_url: https://archive.org/details/makingofhaitisai0000fick
   - title: 'Napoleon and the Struggle for Germany: The Franco-Prussian War of 1813'
     author: Michael V. Leggiere
@@ -325,7 +315,7 @@ perspectives:
 
     The nationalist narrative frames post-independence Haiti''s struggles as consequences of external punishment, not internal failure. France''s indemnity demand of 1825 (150 million francs, later reduced
     to 90 million) was collected at gunpoint: Charles X sent 14 warships to Port-au-Prince. President Jean-Pierre Boyer accepted rather than face invasion. Haiti borrowed from French banks to make the
-    payments, creating a debt cycle that lasted until 1947. The United States refused diplomatic recognition until 1862. Britain, which had profited from the revolution by seizing French Caribbean trade,
+    payments, and later placed loans on the Paris market to balance its finances; one study dates the indemnity itself to 1825-1883. The United States refused diplomatic recognition until 1862. Britain, which had profited from the revolution by seizing French Caribbean trade,
     was marginally more accommodating but still treated Haiti as a pariah.
 
 
@@ -361,15 +351,14 @@ perspectives:
     author: Laurent Dubois
     year: '2012'
     type: book
-    doi: 10.5860/choice.49-6458
     archive_url: https://archive.org/details/haitiaftershocks0000dubo_r9e2
   notable_quotes:
   - text: It is not enough to have expelled the barbarians who have bloodied our land for two centuries.
     speaker: Louis Boisrond-Tonnerre / Jean-Jacques Dessalines
     context: Haitian Declaration of Independence, January 1, 1804
   - text: I have avenged America.
-    speaker: Jean-Jacques Dessalines
-    context: Haitian Declaration of Independence, January 1, 1804
+    speaker: Jean-Jacques Dessalines (Void translation from the French)
+    context: Proclamation of April 1804, as Madiou prints it (Void's translation of J'ai vengé l'Amérique)
   emphasized:
   - Haitian independence as a moral achievement, not just political sovereignty but human liberation
   - External economic warfare (indemnity, isolation, occupation) as the cause of Haitian poverty
@@ -469,7 +458,7 @@ perspectives:
 
 
     Haiti borrowed the first installment from French banks (primarily Ternaux Gandolphe et Cie, later Caisse des Depots et Consignations) at interest rates of 6%. The debt was restructured in 1838, reduced
-    to 90 million francs, and refinanced through the French banking system. Haiti continued to make payments until 1947, 122 years after the original agreement. The debt consumed between 50% and 80% of Haiti''s
+    to 90 million francs, and refinanced through the French banking system. One study dates the indemnity Haiti paid to 1825-1883 and sets it apart from the loans Haiti later placed on the Paris market. The debt consumed between 50% and 80% of Haiti''s
     annual government revenue in its first decades. Schools were not built. Roads were not paved. The army consumed most of what remained. When the debt was finally retired, Haiti had paid the equivalent of
     $21 billion in 2022 dollars, according to a New York Times investigation published on May 20, 2022. The investigation traced the financial flows from Port-au-Prince through the Parisian banking system
     and concluded that France had extracted from its former colony a sum that dwarfed what the colony had produced in its entire period of enslavement.
@@ -494,7 +483,7 @@ perspectives:
     '
   key_arguments:
   - France demanded 150 million gold francs (ten times annual revenue) as compensation for slaveholders who lost "property" in human beings
-  - Haiti paid the indemnity for 122 years (1825-1947), consuming 50-80% of government revenue in early decades
+  - Haiti paid the indemnity from 1825 to 1883, by one study's dating, consuming 50-80% of government revenue in early decades
   - The New York Times calculated the total extraction at $21 billion in 2022 dollars
   - The indemnity's legal framework treated self-liberation as property theft; the enslaved owed compensation for freeing themselves
   - Aristide demanded restitution in 2003; France declined; Aristide was overthrown within a year
@@ -520,10 +509,10 @@ perspectives:
     context: 'Haiti: The Aftershocks of History, 2012'
   - text: The amount of $21,685,135,571.48 — we calculated it to the last cent, because they calculated what we owed them to the last centime.
     speaker: Jean-Bertrand Aristide
-    context: Restitution demand, April 7, 2003 (the 200th anniversary of Toussaint's death)
+    context: Restitution demand, 2003
   emphasized:
   - The indemnity as the mechanism that converted revolutionary freedom into economic bondage
-  - 122 years of debt payments consuming the majority of government revenue
+  - Decades of indemnity payments consuming the majority of government revenue
   - The legal framework treating self-liberation as theft and enslaved people as property owed back to owners
   - The $21 billion extraction calculated by the New York Times in 2022
   omitted:
@@ -552,15 +541,6 @@ media:
   creator: Unknown
   creation_date: 19th century
   supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/haitian-revolution/wiki_1.jpg
-- media_type: document
-  title: Haitian Declaration of Independence, January 1, 1804
-  description: The only surviving manuscript copy of the Haitian Declaration of Independence was discovered in the British National Archives in 2010 by Julia Gaffield. The document, drafted by Louis Boisrond-Tonnerre
-    and proclaimed by Dessalines, declares Haiti's separation from France and indicts French colonial brutality.
-  source_url: https://commons.wikimedia.org/wiki/File:Haitian_Declaration_of_Independence.png
-  attribution: British National Archives, public domain
-  license: public-domain
-  creator: Louis Boisrond-Tonnerre
-  creation_date: January 1, 1804
 connections:
 - target_slug: french-revolution
   connection_type: consequence

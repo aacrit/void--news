@@ -230,58 +230,65 @@ ledger, not the event data; the chapter title is the ledger row's full title;
 "How many", "The force that was supposed to hold", "Women's history" and
 "Legacy" master 2 to 3 LU above their mood targets.
 
-### The cambodian-genocide event YAML carries errors the thesis ledger refuted (2026-09-25)
+### History: what WS8 left on the five audited events (2026-12-09)
 
-Found while settling the record for the thesis; the YAML and the script were
-not edited (parallel-work rule). Each item names what the fetched record says.
+The refuted claims listed on 2026-09-25 for cambodian-genocide,
+scramble-for-africa, spanish-flu-1918, armenian-genocide and
+haitian-revolution are out of the YAML and the served `history.json`, and
+`tests/test_history_data.py` pins each one (`REFUTED`). Left, with the reason:
 
-- `hero_image_attribution` and the media rows name Commons files that do not
-  exist: `File:Tuol_Sleng_Genocide_Museum.jpg` and `File:Vann_Nath_Painting.jpg`
-  both answer 404. `File:Choeungek2.JPG` exists but is Adam Carr, February 2005,
-  released to the public domain, not "Bong Vat, CC BY-SA 3.0, 2007".
-- Subtitle and legacy points: "14,000 faces, 7 survivors" and "14,000-17,000
-  prisoners; between 7 and 12 survived". The Case 001 Judgement's floor is
-  12,273 detained and 12,272 executed, and it says only "a very small number"
-  survived; no held record counts the survivors.
-- "Nuon Chea and Khieu Samphan, both convicted of genocide": Khieu Samphan was
-  convicted for the Vietnamese only and found not responsible for the Cham
-  (Case 002/02 summary paragraph 62).
-- The Ba Chuc massacre is dated "April 1978" in one perspective and "April 30,
-  1977" in another; neither date is in any held record.
-- "Mark Harmon resigned in 2019": the ECCC's own notice has Harmon resigning
-  in 2015 and Bohlander in 2019 (search only; not held as an extract).
-- Bibliography identifiers: `10.2307/20045600` and `10.2307/20034330` are
-  Foreign Affairs reviews, `10.5860/choice.*` are Choice reviews and
-  `10.1355/cs36-2h` is a Contemporary Southeast Asia review, none of them the
-  books they are attached to; Chanda's `OL2552862M` resolves to "The business
-  of shipping"; Mertha's archive item is a libgen upload, not a lawful copy.
-- The Duch quotation "I am not a violent man. I was simply doing my duty..."
-  is not in the ECCC's compilation of his statements of apology.
-- "$337 million over 16 years" is press reporting; the ECCC's own 2014 sheet
-  gives $204.6 million for 2006 to 2013 and no total.
-
-### Four more event YAMLs carry errors their thesis ledgers refuted (2026-09-25)
-
-Found during the Stage 5 audits of the 2026-09-25 theses. The theses are
-correct; the Hearing data and the audio scripts are not yet. Fix each during
-that event's audio pilot, and run `tests/test_history_quote_ledger.py` after.
-
-- **scramble-for-africa**: Leopold's "cake" letter is 1877, not 1876; the
-  Rhodes, Casement, Yaa Asantewaa, Mahdi and Omar Mukhtar quotations are not
-  in any held source; Morel's "smoked hands"; "104 days"; Adwa "6,000"; a dash
-  in the Kipling line; several attributions.
-- **spanish-flu-1918**: Samoa "8,500 / 22%" against the held 7,542 / 19.8%;
-  "revised upward by every study" is false; "21 million"; the Sanitary
-  Commissioner, Vaughan and other quotations are unsourced; Gandhi's 1918
-  illness was dysentery; the Pacific studies name the wrong authors; the
-  Funston cook detail is unsourced.
-- **armenian-genocide**: the Biden and Hitler quotations are misworded; the
-  Mardiganian, Scheubner-Richter and Morgenthau quotations are not in their
-  texts; "235 arrests"; the death_toll floor omits the 450,000 figure.
-- **haitian-revolution**: "I have avenged America" is from Dessalines's April
-  1804 proclamation; the Boukman prayer is not in Dalmas; "until 1947"
-  conflates the indemnity with the loans; review DOIs attached as books; the
-  7 April 1803 death date is unsupported by the held record.
+- **41 quotations on the five thesis events are still served in
+  `history.json` without a match in a ledger extract.**
+  `quote_ledger.held_to_ledger` exempts an event with a published thesis
+  (CEO, 2026-10-03), because its route renders the thesis, not the Hearing;
+  the rows still ship in the public JSON. Two of the 41 are Dessalines's "I
+  have avenged America", which is held in French (Madiou III p. 142) and is
+  now labelled Void's translation. The rest include the Khmer Rouge slogan
+  and directive, Pol Pot, Loung Ung, Haing Ngor, Nhem En, Chanda,
+  Brzezinski, Kipling, the Tutu aphorism, Menelik, Rodney, Fanon, the Enza
+  rhyme, the San Francisco mask notice, the Mau slogan, the Brevig Mission
+  "72 of about 80", Jesse B. Jackson (twice), Mustafa Arif, Tehlirian, Lemkin
+  (twice), Akcam, Cetin, C.L.R. James, Condorcet, Napoleon's "Damn sugar",
+  Dubois, Trouillot and Aristide. The count is `quote_ledger.verified` run
+  over each excerpt and notable quote of the five events. **CEO decision:**
+  extend the withdrawal to the Hearing data of published-thesis events (one
+  condition in `held_to_ledger`, history.json only, not the script export),
+  or keep the exemption.
+- **Claims not on the 2026-09-25 list and not held by the ledgers**, left
+  rather than cut without a ruling: the Choeung Ek media caption (8,000
+  skulls, 129 graves, 20,000 bodies; the ledger exhibit says the file page
+  counts none), the Ba Chuc count of 3,157 (its two dates and two durations
+  were cut), India's "12 to 18 million" (the ledger qualifies it against
+  7,089,694 registered-excess deaths for 1918), the 1838 "90 million francs"
+  (the treaties are not held), the Bois Caiman date of August 14, 1791 (Dalmas
+  gives none), and a scramble-for-africa source titled "Poor Numbers ...
+  (Uzuazo Etemire)", which looks like a review entered as the book.
+- **The Choeung Ek credit.** The ledger exhibit names Adam Carr, public
+  domain; the Commons API record the exporter credits from returns
+  "AnonymousUnknown author", so the page reads "Anonymous, Public domain".
+  The YAML now says Adam Carr; the served credit follows the API.
+- **Harmon's 2015 resignation** is search-only (not held as an extract), so
+  the YAML now says nothing of Harmon rather than a corrected year.
+- **87 media rows on other events still name a Commons file Wikimedia
+  refused** (`commons_media.json` `refused`). None is served (the exporter
+  drops them, and the test now asserts it); they were left because a future
+  `resolve_commons --backfill` searches by their captions. The test requires
+  none on a published-thesis event.
+- **Audio that still speaks a corrected claim** (frozen; re-render after the
+  freeze). The scripts were rewritten against the ledgers on 2026-09-25 and
+  mostly cite the event record as the thing in error, so several lines now
+  describe a record that no longer says it:
+  `cambodian-genocide` line 113 ("the event record puts the survivors at
+  between seven and twelve"); `armenian-genocide` line 63 (235 arrests),
+  lines 62 and 210 (the count "from six hundred thousand", omitting the
+  450,000 floor that line 124 speaks), lines 212-213 (the Nuremberg
+  document's question, attribution disputed, which the record no longer
+  carries); `haitian-revolution` line 119 ("the event record gives the
+  seventh"), line 147 ("the event record places those words in January") and
+  line 201 ("the event record carries the debt to nineteen forty seven").
+  235, 1939 and 1947 are on `H18_KNOWN` so H-18 warns rather than fails until
+  the re-render cuts them. The scramble-for-africa and spanish-flu-1918
+  scripts speak none of the corrected claims.
 
 ### 62% of article volume is scored on eleven words (2026-09-22)
 
@@ -1120,36 +1127,6 @@ accruing in git history.
   failing). Among them `.dd-page__section`, `.hist-hr-account__type`,
   `.fp__playlist`. Each is either a hook nothing styles yet or a name that
   outlived its CSS; the owner of each component decides which.
-
-## History: 70 over-escaped apostrophes reach the reader
-
-Found 2026-09-21 by a drafter working the dash pass, who flagged it rather than
-silently editing text outside its remit.
-
-70 string values across `apartheid`, `bandung-conference`, `mongol-empire`,
-`silk-road` and `the-crusades` carry a literal doubled apostrophe, and it
-reaches `frontend/public/data/history.json`. Readers see `Mandela''s`,
-`Biko''s`, `Chang''an`, `the world''s tallest equestrian statue`, and
-`Jami'' al-Tawarikh` for what should be `Jami' al-Tawarikh`.
-
-The diagnosis is certain. In a single-quoted YAML scalar `''` is the escape for
-one apostrophe and the parser collapses it, so anything still doubled AFTER
-`yaml.safe_load` is an escape written into a scalar that does not honour it.
-
-What is NOT certain is where each one sits, and that is why this is written
-down rather than fixed. Every sampled instance is on a CONTINUATION line of a
-multi-line scalar, with no `key:` prefix to say how the scalar opened. A
-line-based replacement cannot tell a plain continuation from the continuation
-of a single-quoted scalar, where `''` is correct and must stay. A first attempt
-proved it: it broke all four files it touched, and only a "revert anything that
-will not re-parse" guard kept the damage at zero.
-
-The sound fix is a formatting-preserving round trip (`ruamel.yaml`, not
-installed here) or a scalar-span tracker that knows which quoting style opened
-the block. Not a regex.
-
-Worth doing with the tree quiet, since the same five files were being rewritten
-by the dash pass when this was found.
 
 ## History audio: two episodes nobody has ear-checked
 

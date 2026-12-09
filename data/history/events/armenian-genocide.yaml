@@ -9,12 +9,12 @@ region: middle-east
 country: Ottoman Empire
 category: genocide
 severity: catastrophic
-death_toll: 600,000-1,500,000
+death_toll: 450,000 to 1.5 million (estimates disagree; 450,000 to 850,000 in the American Committee's bulletin of May 1916, which called at least 600,000 safe; about 600,000 in Toynbee's summary of 1916; 800,000 to 1.5 million in later scholarship; 1.5 million in the US President's statement of 2021)
 affected_population: Entire Armenian population of the Ottoman Empire, approximately 2 million in 1914; survivors scattered across 20+ countries
 duration: 1915-1923 (deportations and massacres); preceded by Hamidian massacres of 1894-1896 and Adana massacre of 1909
 hero_image_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/armenian-genocide/wiki_0.jpg
 hero_image_attribution: American Committee for Relief in the Near East, 1915, public domain via Wikimedia Commons
-summary: 'On the night of April 24, 1915, Ottoman authorities in Constantinople arrested 235 Armenian intellectuals, clergy, physicians, editors, lawyers, and community leaders. By the end of May, the number
+summary: 'On April 24, 1915, Ottoman authorities in Constantinople began arresting Armenian intellectuals, clergy, physicians, editors, lawyers, and community leaders. By the end of May, the number
   detained reached 600. Most were deported to Chankiri and Ayash in central Anatolia. Almost none survived. The date, April 24, is commemorated annually by Armenians worldwide as Genocide Remembrance
   Day.
 
@@ -112,10 +112,6 @@ primary_source_excerpts:
   author: Talat Pasha
   work: As recorded by Henry Morgenthau in his memoir, from a conversation in Constantinople
   date: '1915'
-- text: Who, after all, speaks today of the annihilation of the Armenians?
-  author: Adolf Hitler
-  work: Obersalzberg speech to Wehrmacht commanders, August 22, 1939 (disputed attribution, cited in Nuremberg documents L-3)
-  date: August 22, 1939
 - text: "that the Porte is intent on taking advantage of the World War in order to make a clean sweep of internal enemies - the indigenous Christians - without being hindered in doing so by diplomatic intervention from other countries."
   author: Talat Pasha (Talaat Bey), Ottoman Minister of the Interior, as reported by Hans von Wangenheim, German Ambassador at Constantinople
   work: Report No. 372 to the Reichskanzler, Pera, 17 June 1915, in the English translation of the Gust edition, sponsored by the Zoryan Institute (ledger extract src-gust-19150617-en.para4)
@@ -302,9 +298,9 @@ perspectives:
     year: '2015'
     type: book
   notable_quotes:
-  - text: They took us from our homes, our gardens, our churches. They walked us until we dropped, and then they walked over us.
-    speaker: Aurora Mardiganian
-    context: Ravished Armenia, 1918
+  - text: Lusanne and I clung close to mother, who tried to hide us, but one of three Kurds who walked near us saw me.
+    speaker: Aurora Mardiganian, as recounted to H. L. Gates
+    context: Ravished Armenia, 1918, pp. 81-82
   - text: I have killed a man but I am not a murderer.
     speaker: Soghomon Tehlirian
     context: Statement at his trial for the assassination of Talat Pasha, Berlin, June 1921
@@ -332,7 +328,7 @@ perspectives:
     Morgenthau''s position gave him direct access to the CUP leadership. He met repeatedly with Talat Pasha and Enver Pasha throughout 1915, recording their conversations in his diary and later in his memoir
     Ambassador Morgenthau''s Story (1918). In one exchange, Talat told Morgenthau that the Armenians had enriched themselves at Turkish expense, that they had sided with Russia, and that the government
     intended to solve the Armenian question permanently. When Morgenthau raised the matter of Armenian life insurance policies held by American companies, Talat asked whether the ambassador could obtain
-    the names and policy amounts of the deceased Armenians, so the Ottoman government could collect the proceeds. Morgenthau described the request as "perhaps the most astonishing thing I have ever heard."
+    the names and policy amounts of the deceased Armenians, so the Ottoman government could collect the proceeds. Morgenthau called it "perhaps the most astonishing request I had ever heard."
 
 
     The German Empire, the Ottomans'' wartime ally, had its own witnesses. Johannes Lepsius, a German Protestant pastor and Near East scholar, collected consular reports, missionary dispatches, and eyewitness
@@ -386,12 +382,12 @@ perspectives:
       of reprisal against rebellion.
     speaker: Henry Morgenthau Sr.
     context: Cable to the U.S. State Department, July 16, 1915
-  - text: I do not believe there was ever a more complete case of a whole nation being wiped out of existence.
+  - text: The real purpose of the deportation was robbery and destruction; it really represented a new method of massacre.
     speaker: Henry Morgenthau Sr.
-    context: Ambassador Morgenthau's Story, 1918
-  - text: The Armenian race is being exterminated in fulfillment of a plan conceived and directed from Constantinople.
+    context: Ambassador Morgenthau's Story, 1918, p. 309
+  - text: the Turkish Armenians, with the exception of several hundred thousand living in Constantinople and other larger cities, have been practically wiped out.
     speaker: Max Erwin von Scheubner-Richter
-    context: Dispatch from the German Vice-Consulate in Erzurum to Berlin, July 1915
+    context: Report to the Reichskanzler, 4 December 1916, in the English translation of the Gust edition
   emphasized:
   - Comprehensive diplomatic documentation from American and German witnesses
   - The humanitarian response through Near East Relief
@@ -512,7 +508,7 @@ perspectives:
 
 
     The Armenian case sits at the center of the recognition problem. By 2024, 34 countries had formally recognized the Armenian Genocide. Turkey does not. The United States did not until April 24, 2021, when
-    President Biden issued a statement using the word "genocide" for the first time in official U.S. presidential communication, 106 years after the events. Every previous administration had avoided the term.
+    President Biden issued a statement using the word "genocide", 106 years after the events.
     Ronald Reagan used it once, in a 1981 proclamation about the Holocaust, referencing "the genocide of the Armenians", and the State Department spent the next forty years insisting the reference was not
     official policy. The reason was strategic: Turkey joined NATO in 1952, hosted Incirlik Air Base (used for operations in Iraq, Syria, and Afghanistan), and threatened diplomatic retaliation every time recognition
     was proposed. In 2007, when the House Foreign Affairs Committee passed a non-binding resolution calling the events genocide, Turkey recalled its ambassador and threatened to restrict U.S. access to Incirlik.
@@ -553,9 +549,9 @@ perspectives:
   - text: Why is the killing of a million a lesser crime than the killing of a single individual?
     speaker: Raphael Lemkin
     context: Totally Unofficial, autobiography, recounting his reaction to the Tehlirian trial
-  - text: Each year on April 24th, we remember the lives of all those who died in the Ottoman-era Armenian genocide and recommit ourselves to preventing such an atrocity from ever again occurring.
+  - text: Each year on this day, we remember the lives of all those who died in the Ottoman-era Armenian genocide and recommit ourselves to preventing such an atrocity from ever again occurring.
     speaker: Joseph Biden
-    context: Presidential statement, April 24, 2021; the first U.S. presidential use of 'genocide' for the Armenian case
+    context: Statement on Armenian Remembrance Day, April 24, 2021
   emphasized:
   - The direct causal line from the Armenian case through Lemkin to the Genocide Convention
   - The politics of non-recognition (NATO, Incirlik, and strategic alliance as barriers to legal acknowledgment)
@@ -587,15 +583,6 @@ media:
   creator: Near East Relief
   creation_date: '1920'
   supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/armenian-genocide/wiki_1.jpg
-- media_type: photograph
-  title: Henry Morgenthau Sr., U.S. Ambassador to the Ottoman Empire
-  description: Henry Morgenthau Sr., who served as U.S. Ambassador to the Ottoman Empire from 1913 to 1916. His diary entries and cables to Washington constitute one of the primary diplomatic archives of
-    the genocide. His 1918 memoir remains a foundational text in genocide studies.
-  source_url: https://commons.wikimedia.org/wiki/File:Henry_Morgenthau_Sr.jpg
-  attribution: Library of Congress, public domain
-  license: public-domain
-  creator: Library of Congress
-  creation_date: '1913'
 connections:
 - target_slug: rwandan-genocide
   connection_type: parallel
@@ -605,7 +592,3 @@ connections:
   connection_type: parallel
   description: The CUP's destruction of the Armenian population paralleled European colonial violence (mass displacement, demographic engineering, and the exploitation of wartime conditions to reshape
     populations along ethnic lines)
-- target_slug: hiroshima-nagasaki
-  connection_type: influenced
-  description: Hitler's invocation of Armenian impunity ('Who, after all, speaks today of the annihilation of the Armenians?') connected 1915 to the escalation of state violence that culminated in World
-    War II and the atomic bombings
