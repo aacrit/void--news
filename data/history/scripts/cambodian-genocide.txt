@@ -110,7 +110,7 @@ N: Three million charged, two million at most accepted, and a list the prison ke
 # MOOD: grief
 N: January nineteen seventy nine. A Vietnamese army is taking Phnom Penh; the regime is fleeing west. At the prison it is the last morning.
 N: Vann Nath walks out of the painting workshop in a single line with woodcrafters, electricians and blacksmiths, about thirteen men, not tied, not handcuffed. No other prisoners remain.
-N: The event record puts the survivors at between seven and twelve; the court wrote only that a very small number survived.
+N: The court found that only a very small number of those detained at S-21 survived.
 
 ## DOCUMENT | Vann Nath | testimony as a witness, Case 001 transcript, in the court's English | June 29, 2009
 # extract: src-eccc-tr-20090629.p53

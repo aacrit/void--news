@@ -18,6 +18,50 @@ lives in this file.
 
 ---
 
+## History audio: the three scripts that still spoke WS8's refuted claims (2026-12-09, WS10)
+
+WS8 corrected five event YAMLs and left the audio. Three scripts still said
+what the ledgers refute, mostly by citing "the event record" for a claim the
+record no longer makes. Each line was corrected from the ledger extract or
+the corrected YAML, nothing added; format, casting and directives unchanged.
+
+- **cambodian-genocide** line 113, "The event record puts the survivors at
+  between seven and twelve; the court wrote only that a very small number
+  survived" became "The court found that only a very small number of those
+  detained at S-21 survived" (src-eccc-001-tj para 598).
+- **armenian-genocide.** SCENE 1's title "The night of the twenty fourth"
+  became "The twenty fourth of April", and line 63's "Ottoman police arrest two
+  hundred and thirty five Armenians: writers, ..." became "Ottoman authorities
+  begin arresting Armenians: intellectuals, ..." (the corrected YAML summary;
+  no held source counts the arrests or names the night). Lines 62 and 210 open
+  the count at four hundred and fifty thousand, not six hundred thousand (the
+  American Committee's floor, src-bryce-1916 p664, which line 124 already
+  speaks). Line 212 loses "its attribution disputed": the held page
+  (src-nca-vii-1946 p752-753) heads Document L-3 as Hitler's talk of 22-8-39
+  and does not discuss its standing. The question itself (line 213) is the
+  volume's wording and stays; the YAML's cut line was a different, unheld
+  wording.
+- **haitian-revolution.** Line 119's "the event record gives the seventh"
+  became Madiou's middle of the month and Beard's beginning
+  (ledger `toussaint-death`; Saint-Remy's own "7 floreal an XI" is 27 April).
+  Line 147 drops the January placement of "avenged America" (Madiou III
+  p. 142 prints it in April). Line 201 drops the 1947 debt and the
+  "disputed": the one held article dates the indemnity 1825-1883.
+- `H18_KNOWN` loses armenian `235` and haitian `1947`; armenian `1939` stays,
+  with its reason rewritten (held, see above).
+- The three recordings still speak the old lines, and `test_history_audio`
+  fails a hash mismatch. They could not be rendered here (Python 3.13 with no
+  `audioop`, no `espeak-ng`, and the MP3 store is a GitHub Release only a
+  workflow uploads to), so the manifest marks them `audio_withdrawn` with the
+  reason, the podcast feed (71 items) and the thesis exports were rebuilt,
+  and `render-history-audio.yml` on main restores them (OPEN-ITEMS).
+- scramble-for-africa and spanish-flu-1918 speak none of WS8's refuted
+  claims. The flu script's "fifteen million to a hundred million" is held as
+  Chandra's recital but is run together in a way the ledger's finding
+  declines; logged in OPEN-ITEMS rather than changed.
+
+---
+
 ## History: the errors the thesis ledgers refuted, off the served page (2026-12-09, WS8)
 
 Five event YAMLs carried claims their own evidence ledgers had refuted on

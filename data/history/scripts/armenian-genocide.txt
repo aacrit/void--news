@@ -54,13 +54,13 @@ N: The ally wrote it down. The neutral wrote it down. Neither of them stopped it
 # MOOD: dread
 N: The Armenian genocide, nineteen fifteen to nineteen twenty three.
 
-## SCENE 1 | The night of the twenty fourth
+## SCENE 1 | The twenty fourth of April
 # MOOD: rupture
 N: The spring of nineteen fifteen. The Ottoman Empire, the Turkish empire whose capital is Constantinople, is fighting the First World War beside Germany, against Russia on its eastern border.
 N: Its Armenians are a Christian people, about two million in nineteen fourteen, concentrated in the eastern provinces along that border.
 N: This year the government, the Young Turks of the Committee of Union and Progress, will order them from their homes and march them towards the Syrian desert. The record calls it deportation.
-N: How many died is a set of counts, from six hundred thousand to one and a half million.
-N: Constantinople, the night of the twenty fourth of April. Ottoman police arrest two hundred and thirty five Armenians: writers, clergy, physicians, editors, lawyers.
+N: How many died is a set of counts, from four hundred and fifty thousand to one and a half million.
+N: Constantinople, the twenty fourth of April. Ottoman authorities begin arresting Armenians: intellectuals, clergy, physicians, editors, lawyers.
 N: By the end of May the number reaches six hundred. Johannes Lepsius, a German pastor who gathered the consular reports, wrote that eight were released and the rest vanished without trace.
 
 ## DOCUMENT | Talat Pasha (Talaat Bey), Ottoman Minister of the Interior, as reported by Hans von Wangenheim, German Ambassador at Constantinople | Report No. 372 to the Reichskanzler, 17 June 1915, in the English translation of the Gust edition | June 17, 1915
@@ -207,9 +207,9 @@ N: The law has no judgment. And no Kurdish participant speaks here, though the c
 ## CLOSE
 # MOOD: grief
 N: In nineteen fifteen the Ottoman government drove its Armenians, a Christian people of about two million, from their homes towards the Syrian desert.
-N: The counts of the dead run from six hundred thousand to one and a half million. The Turkish state rejects the charge of genocide as unfounded.
+N: The counts of the dead run from four hundred and fifty thousand to one and a half million. The Turkish state rejects the charge of genocide as unfounded.
 N: Berlin, the fifteenth of March, nineteen twenty one. Soghomon Tehlirian, an Armenian, shoots Talat Pasha, the minister who ordered the deportations, and stands trial for murder. A jury acquits him after two days of testimony about the massacres.
-N: A prosecution document at Nuremberg, the trial of the Nazi leaders, headed as a talk Hitler gave his commanders in nineteen thirty nine, its attribution disputed, ends a passage on killing the Polish population with one question.
+N: A prosecution document at Nuremberg, the trial of the Nazi leaders, headed as a talk Hitler gave his commanders in nineteen thirty nine, ends a passage on killing the Polish population with one question.
 N: Who still talks nowadays of the extermination of the Armenians.
 N: The ally wrote it down. The neutral wrote it down. Neither of them stopped it.
 

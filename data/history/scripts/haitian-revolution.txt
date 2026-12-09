@@ -116,7 +116,7 @@ M: The next day my wife, together with my children who had been arrested with he
 # MOOD: testimony
 N: The words attributed to Toussaint Louverture aboard the ship Heros rest on one source, the memoir of Pamphile de Lacroix, a general of the expedition, in Void's translation.
 M: In overthrowing me, they have cut down at Saint-Domingue only the trunk of the tree of the liberty of the blacks; it will grow back from the roots, because they are deep and many.
-N: On the day he died the record disagrees. Lacroix writes of cold and regret after ten months of captivity. Saint-Remy, the memoir's Haitian editor, gives the twenty seventh of April, eighteen oh three; the event record gives the seventh.
+N: On the day he died the record disagrees. Lacroix writes of cold and regret after ten months of captivity. Saint-Remy, the memoir's Haitian editor, gives the twenty seventh of April, eighteen oh three; Madiou, the middle of the month; Beard, a biographer, its beginning.
 
 ## REST
 # MOOD: grief
@@ -144,7 +144,7 @@ N: As Madiou prints it, the Act carries thirty seven names. The original, in the
 ## ASIDE
 # MOOD: grief
 N: In April Madiou prints another proclamation of Dessalines, announcing the general extermination of the French, which almost every arm, he writes, had carried out. He counts the victims, in the thousands.
-N: Its text says its author has avenged America; the event record places those words in January, this record in April.
+N: Its text says its author has avenged America.
 
 ## REST
 # MOOD: grief
@@ -198,7 +198,7 @@ N: The fifth account is a receipt, and this record holds it.
 N: Paris, the seventeenth of April, eighteen twenty five. Charles the Tenth, King of France, signs an ordinance, a royal edict.
 N: It requires the inhabitants of the former colony to pay a hundred and fifty million francs in five annual terms, an indemnity to compensate the former colonists, and on that condition concedes the independence, full and entire, of their government.
 N: It does not name the enslaved. It names the colonists. The lost property, by the event record, was five hundred thousand human beings.
-N: How long Haiti paid is disputed here: the one article that dates the indemnity runs it to eighteen eighty three, apart from the later loans; the event record carries the debt to nineteen forty seven.
+N: How long Haiti paid rests here on one article, which runs the indemnity to eighteen eighty three, apart from the later loans.
 
 ## REST
 # MOOD: reckoning
