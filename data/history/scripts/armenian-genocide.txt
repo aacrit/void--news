@@ -207,7 +207,7 @@ N: The law has no judgment. And no Kurdish participant speaks here, though the c
 ## CLOSE
 # MOOD: grief
 N: In nineteen fifteen the Ottoman government drove its Armenians, a Christian people of about two million, from their homes towards the Syrian desert.
-N: The counts of the dead run from four hundred and fifty thousand to one and a half million. The Turkish state rejects the charge of genocide as unfounded.
+N: The Turkish state rejects the charge of genocide as unfounded.
 N: Berlin, the fifteenth of March, nineteen twenty one. Soghomon Tehlirian, an Armenian, shoots Talat Pasha, the minister who ordered the deportations, and stands trial for murder. A jury acquits him after two days of testimony about the massacres.
 N: A prosecution document at Nuremberg, the trial of the Nazi leaders, headed as a talk Hitler gave his commanders in nineteen thirty nine, ends a passage on killing the Polish population with one question.
 N: Who still talks nowadays of the extermination of the Armenians.
