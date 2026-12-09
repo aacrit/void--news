@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-10-10T04:49:35+00:00",
+ "generatedAt": "2026-12-09T12:01:31+00:00",
  "episodes": {
   "alexanders-conquests": {
    "url": "/audio/history/alexanders-conquests.mp3?v=ab0c51b6",
@@ -707,110 +707,107 @@
    }
   },
   "armenian-genocide": {
-   "url": "/audio/history/armenian-genocide.mp3?v=58d97375",
-   "chaptersUrl": "/audio/history/armenian-genocide.chapters.json?v=58d97375",
+   "url": "/audio/history/armenian-genocide.mp3?v=b36a8661",
+   "chaptersUrl": "/audio/history/armenian-genocide.chapters.json?v=b36a8661",
    "title": "The Armenian Genocide",
-   "durationSeconds": 910.132,
-   "bytes": 14579912,
+   "durationSeconds": 924.628,
+   "bytes": 14812522,
    "chapters": [
     {
      "startTime": 0.0,
      "title": "Opening",
      "kind": "segment",
-     "endTime": 63.045
+     "endTime": 66.48
     },
     {
-     "startTime": 63.045,
-     "title": "The night of the twenty fourth",
+     "startTime": 66.48,
+     "title": "The twenty fourth of April",
      "kind": "segment",
-     "endTime": 211.866
+     "endTime": 220.355
     },
     {
-     "startTime": 211.866,
+     "startTime": 220.355,
      "title": "The road",
      "kind": "segment",
-     "endTime": 273.054
+     "endTime": 284.72
     },
     {
-     "startTime": 273.054,
+     "startTime": 284.72,
      "title": "The woman from Kheiban",
      "kind": "segment",
-     "endTime": 375.999
+     "endTime": 383.135
     },
     {
-     "startTime": 375.999,
+     "startTime": 383.135,
      "title": "The counts",
      "kind": "segment",
-     "endTime": 453.491
+     "endTime": 465.818
     },
     {
-     "startTime": 453.491,
+     "startTime": 465.818,
      "title": "Five accounts",
      "kind": "segment",
-     "endTime": 480.68
+     "endTime": 493.295
     },
     {
-     "startTime": 480.68,
+     "startTime": 493.295,
      "title": "The Ottoman government and the Turkish state",
      "kind": "segment",
-     "endTime": 556.198
+     "endTime": 571.322
     },
     {
-     "startTime": 556.198,
+     "startTime": 571.322,
      "title": "The survivors and the Republic of Armenia",
      "kind": "segment",
-     "endTime": 630.375
+     "endTime": 646.395
     },
     {
-     "startTime": 630.375,
+     "startTime": 646.395,
      "title": "The witnesses",
      "kind": "segment",
-     "endTime": 677.82
+     "endTime": 695.128
     },
     {
-     "startTime": 677.82,
+     "startTime": 695.128,
      "title": "Genocide studies",
      "kind": "segment",
-     "endTime": 709.87
+     "endTime": 727.964
     },
     {
-     "startTime": 709.87,
+     "startTime": 727.964,
      "title": "The Convention and the parliaments",
      "kind": "segment",
-     "endTime": 784.897
+     "endTime": 806.539
     },
     {
-     "startTime": 784.897,
+     "startTime": 806.539,
      "title": "What each one leaves out",
      "kind": "segment",
-     "endTime": 832.197
+     "endTime": 851.705
     },
     {
-     "startTime": 832.197,
+     "startTime": 851.705,
      "title": "Legacy",
      "kind": "segment",
-     "endTime": 897.983
+     "endTime": 912.528
     },
     {
-     "startTime": 897.983,
+     "startTime": 912.528,
      "title": "Also from Void News",
      "kind": "segment",
-     "endTime": 910.083
+     "endTime": 924.628
     }
    ],
-   "renderedAt": "2026-10-10T00:47:32+00:00",
-   "publishedAt": "2026-10-10T00:47:32+00:00",
-   "edition": "first-listener",
-   "script_sha256": "2ba6f58e8ce7c1c486eccfd23d00975d172dfc2765355097b02a7824090837b8",
+   "renderedAt": "2026-12-09T12:01:30+00:00",
+   "publishedAt": "2026-12-09T12:01:30+00:00",
+   "script_sha256": "0de0f0b01eb38c723f56a86dab46f89369a3c80e90363988188a8ed7ab428a6d",
    "script_sha256_basis": "armenian-genocide.script.json written by history_producer.py at render",
    "promo": {
     "id": "site-06-sources",
     "sha": "86f1cdbf5435",
     "voice": "af_kore",
-    "startTime": 897.983
-   },
-   "audio_withdrawn": true,
-   "audio_withdrawn_reason": "2026-12-09 WS10: the episode speaks 235 arrests on the night of 24 April (no held source counts them), opens and closes the death toll at six hundred thousand while the held floor is the American Committee's 450,000 (src-bryce-1916 p664), and calls the Nuremberg document's attribution disputed, which the held page does not say (src-nca-vii-1946 p752-753). The script is corrected from the ledger. Withdrawn until the re-render."
+    "startTime": 912.528
+   }
   },
   "ashoka-maurya-empire": {
    "url": "/audio/history/ashoka-maurya-empire.mp3?v=6b7ba300",
@@ -1352,122 +1349,119 @@
    }
   },
   "cambodian-genocide": {
-   "url": "/audio/history/cambodian-genocide.mp3?v=847e1327",
-   "chaptersUrl": "/audio/history/cambodian-genocide.chapters.json?v=847e1327",
+   "url": "/audio/history/cambodian-genocide.mp3?v=53a6e332",
+   "chaptersUrl": "/audio/history/cambodian-genocide.chapters.json?v=53a6e332",
    "title": "The Cambodian Genocide",
-   "durationSeconds": 878.498,
-   "bytes": 14073396,
+   "durationSeconds": 889.26,
+   "bytes": 14246186,
    "chapters": [
     {
      "startTime": 0.0,
      "title": "Opening",
      "kind": "segment",
-     "endTime": 64.059
+     "endTime": 63.305
     },
     {
-     "startTime": 64.059,
+     "startTime": 63.305,
      "title": "The road",
      "kind": "segment",
-     "endTime": 140.408
+     "endTime": 137.397
     },
     {
-     "startTime": 140.408,
+     "startTime": 137.397,
      "title": "The camera",
      "kind": "segment",
-     "endTime": 205.775
+     "endTime": 202.556
     },
     {
-     "startTime": 205.775,
+     "startTime": 202.556,
      "title": "The list",
      "kind": "segment",
-     "endTime": 287.344
+     "endTime": 284.874
     },
     {
-     "startTime": 287.344,
+     "startTime": 284.874,
      "title": "The last morning",
      "kind": "segment",
-     "endTime": 347.642
+     "endTime": 341.741
     },
     {
-     "startTime": 347.642,
+     "startTime": 341.741,
      "title": "The count",
      "kind": "segment",
-     "endTime": 430.176
+     "endTime": 428.784
     },
     {
-     "startTime": 430.176,
+     "startTime": 428.784,
      "title": "The word",
      "kind": "segment",
-     "endTime": 525.489
+     "endTime": 526.811
     },
     {
-     "startTime": 525.489,
+     "startTime": 526.811,
      "title": "Five accounts",
      "kind": "segment",
-     "endTime": 554.711
+     "endTime": 552.282
     },
     {
-     "startTime": 554.711,
+     "startTime": 552.282,
      "title": "The Khmer Rouge Leadership",
      "kind": "segment",
-     "endTime": 596.336
+     "endTime": 595.502
     },
     {
-     "startTime": 596.336,
+     "startTime": 595.502,
      "title": "The Survivors",
      "kind": "segment",
-     "endTime": 638.169
+     "endTime": 638.502
     },
     {
-     "startTime": 638.169,
+     "startTime": 638.502,
      "title": "Viet Nam and the Vietnamese Liberation",
      "kind": "segment",
-     "endTime": 685.625
+     "endTime": 688.231
     },
     {
-     "startTime": 685.625,
+     "startTime": 688.231,
      "title": "The ECCC Tribunal and the Demographers",
      "kind": "segment",
-     "endTime": 721.164
+     "endTime": 722.683
     },
     {
-     "startTime": 721.164,
+     "startTime": 722.683,
      "title": "The Regional Intervention and the Cold War",
      "kind": "segment",
-     "endTime": 771.096
+     "endTime": 774.487
     },
     {
-     "startTime": 771.096,
+     "startTime": 774.487,
      "title": "What each one leaves out",
      "kind": "segment",
-     "endTime": 822.179
+     "endTime": 828.803
     },
     {
-     "startTime": 822.179,
+     "startTime": 828.803,
      "title": "Legacy",
      "kind": "segment",
-     "endTime": 865.76
+     "endTime": 876.56
     },
     {
-     "startTime": 865.76,
+     "startTime": 876.56,
      "title": "Also from Void News",
      "kind": "segment",
-     "endTime": 878.46
+     "endTime": 889.26
     }
    ],
-   "renderedAt": "2026-10-10T00:17:28+00:00",
-   "publishedAt": "2026-10-10T00:17:28+00:00",
-   "edition": "first-listener",
-   "script_sha256": "d1802702b7c5f285bcedca876d0de1c6e1246d4ddfc0651331b45c9b39c96bd3",
+   "renderedAt": "2026-12-09T12:01:31+00:00",
+   "publishedAt": "2026-12-09T12:01:31+00:00",
+   "script_sha256": "57f6fb452af575164c02a007d2514afa8c16b5a1aeced6676b871511b3f3edef",
    "script_sha256_basis": "cambodian-genocide.script.json written by history_producer.py at render",
    "promo": {
     "id": "onair-04-front-page",
     "sha": "bf338b01af9d",
     "voice": "af_kore",
-    "startTime": 865.76
-   },
-   "audio_withdrawn": true,
-   "audio_withdrawn_reason": "2026-12-09 WS10: the episode says the event record puts the S-21 survivors at between seven and twelve; the record and the tribunal (Case 001 TJ para 598) say only that a very small number survived. The script now reads the court's line. Withdrawn until the re-render."
+    "startTime": 876.56
+   }
   },
   "chernobyl-disaster": {
    "url": "/audio/history/chernobyl-disaster.mp3?v=716c98e6",
@@ -3659,116 +3653,113 @@
    }
   },
   "haitian-revolution": {
-   "url": "/audio/history/haitian-revolution.mp3?v=93abec9c",
-   "chaptersUrl": "/audio/history/haitian-revolution.chapters.json?v=93abec9c",
+   "url": "/audio/history/haitian-revolution.mp3?v=de0d8b84",
+   "chaptersUrl": "/audio/history/haitian-revolution.chapters.json?v=de0d8b84",
    "title": "The Haitian Revolution",
-   "durationSeconds": 879.412,
-   "bytes": 14087944,
+   "durationSeconds": 886.683,
+   "bytes": 14205090,
    "chapters": [
     {
      "startTime": 0.0,
      "title": "Opening",
      "kind": "segment",
-     "endTime": 55.834
+     "endTime": 54.889
     },
     {
-     "startTime": 55.834,
+     "startTime": 54.889,
      "title": "The night of the twenty second",
      "kind": "segment",
-     "endTime": 148.626
+     "endTime": 150.774
     },
     {
-     "startTime": 148.626,
+     "startTime": 150.774,
      "title": "Free, and bound",
      "kind": "segment",
-     "endTime": 223.06
+     "endTime": 224.201
     },
     {
-     "startTime": 223.06,
+     "startTime": 224.201,
      "title": "One fortnight",
      "kind": "segment",
-     "endTime": 302.007
+     "endTime": 309.922
     },
     {
-     "startTime": 302.007,
+     "startTime": 309.922,
      "title": "The Heros",
      "kind": "segment",
-     "endTime": 383.918
+     "endTime": 395.185
     },
     {
-     "startTime": 383.918,
+     "startTime": 395.185,
      "title": "Gonaives",
      "kind": "segment",
-     "endTime": 502.205
+     "endTime": 503.141
     },
     {
-     "startTime": 502.205,
+     "startTime": 503.141,
      "title": "Five accounts",
      "kind": "segment",
-     "endTime": 525.292
+     "endTime": 525.754
     },
     {
-     "startTime": 525.292,
+     "startTime": 525.754,
      "title": "The enslaved revolutionaries",
      "kind": "segment",
-     "endTime": 592.255
+     "endTime": 594.738
     },
     {
-     "startTime": 592.255,
+     "startTime": 594.738,
      "title": "The French colonial account",
      "kind": "segment",
-     "endTime": 637.652
+     "endTime": 639.736
     },
     {
-     "startTime": 637.652,
+     "startTime": 639.736,
      "title": "The Haitian nationalist account",
      "kind": "segment",
-     "endTime": 681.904
+     "endTime": 687.609
     },
     {
-     "startTime": 681.904,
+     "startTime": 687.609,
      "title": "The Atlantic academic account",
      "kind": "segment",
-     "endTime": 716.881
+     "endTime": 724.879
     },
     {
-     "startTime": 716.881,
+     "startTime": 724.879,
      "title": "The indemnity",
      "kind": "segment",
-     "endTime": 772.277
+     "endTime": 775.771
     },
     {
-     "startTime": 772.277,
+     "startTime": 775.771,
      "title": "What each one leaves out",
      "kind": "segment",
-     "endTime": 831.346
+     "endTime": 833.052
     },
     {
-     "startTime": 831.346,
+     "startTime": 833.052,
      "title": "Legacy",
      "kind": "segment",
-     "endTime": 866.671
+     "endTime": 873.983
     },
     {
-     "startTime": 866.671,
+     "startTime": 873.983,
      "title": "Also from Void News",
      "kind": "segment",
-     "endTime": 879.371
+     "endTime": 886.683
     }
    ],
-   "renderedAt": "2026-10-10T00:17:29+00:00",
-   "publishedAt": "2026-10-10T00:17:29+00:00",
-   "edition": "first-listener",
-   "script_sha256": "091b50e1d758be5480cf86652f747d5f0b89edcda0b7e5d8e12ea322af3aeddd",
+   "renderedAt": "2026-12-09T12:01:31+00:00",
+   "publishedAt": "2026-12-09T12:01:31+00:00",
+   "script_sha256": "2fffeb50874f708a669a206d9b230f2388615f6ae907626353072de1e810f6fe",
    "script_sha256_basis": "haitian-revolution.script.json written by history_producer.py at render",
    "promo": {
     "id": "onair-05-cold-open",
     "sha": "d2845fcb5ec1",
     "voice": "af_kore",
-    "startTime": 866.671
-   },
-   "audio_withdrawn": true,
-   "audio_withdrawn_reason": "2026-12-09 WS10: the episode says the event record gives the seventh of April for Toussaint's death, places 'avenged America' in January, and carries the indemnity to 1947; the corrected record gives Saint-Remy's 27 April, Madiou's middle and Beard's beginning of the month, the April 1804 proclamation (Madiou III p. 142), and Blancpain's 1825-1883. The script now says so. Withdrawn until the re-render."
+    "startTime": 873.983
+   }
   },
   "hiroshima-nagasaki": {
    "url": "/audio/history/hiroshima-nagasaki.mp3?v=12012a19",
