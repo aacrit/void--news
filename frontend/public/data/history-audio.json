@@ -808,7 +808,9 @@
     "sha": "86f1cdbf5435",
     "voice": "af_kore",
     "startTime": 897.983
-   }
+   },
+   "audio_withdrawn": true,
+   "audio_withdrawn_reason": "2026-12-09 WS10: the episode speaks 235 arrests on the night of 24 April (no held source counts them), opens and closes the death toll at six hundred thousand while the held floor is the American Committee's 450,000 (src-bryce-1916 p664), and calls the Nuremberg document's attribution disputed, which the held page does not say (src-nca-vii-1946 p752-753). The script is corrected from the ledger. Withdrawn until the re-render."
   },
   "ashoka-maurya-empire": {
    "url": "/audio/history/ashoka-maurya-empire.mp3?v=6b7ba300",
@@ -1463,7 +1465,9 @@
     "sha": "bf338b01af9d",
     "voice": "af_kore",
     "startTime": 865.76
-   }
+   },
+   "audio_withdrawn": true,
+   "audio_withdrawn_reason": "2026-12-09 WS10: the episode says the event record puts the S-21 survivors at between seven and twelve; the record and the tribunal (Case 001 TJ para 598) say only that a very small number survived. The script now reads the court's line. Withdrawn until the re-render."
   },
   "chernobyl-disaster": {
    "url": "/audio/history/chernobyl-disaster.mp3?v=716c98e6",
@@ -3762,7 +3766,9 @@
     "sha": "d2845fcb5ec1",
     "voice": "af_kore",
     "startTime": 866.671
-   }
+   },
+   "audio_withdrawn": true,
+   "audio_withdrawn_reason": "2026-12-09 WS10: the episode says the event record gives the seventh of April for Toussaint's death, places 'avenged America' in January, and carries the indemnity to 1947; the corrected record gives Saint-Remy's 27 April, Madiou's middle and Beard's beginning of the month, the April 1804 proclamation (Madiou III p. 142), and Blancpain's 1825-1883. The script now says so. Withdrawn until the re-render."
   },
   "hiroshima-nagasaki": {
    "url": "/audio/history/hiroshima-nagasaki.mp3?v=12012a19",

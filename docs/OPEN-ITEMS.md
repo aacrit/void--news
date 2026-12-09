@@ -274,21 +274,28 @@ haitian-revolution are out of the YAML and the served `history.json`, and
   drops them, and the test now asserts it); they were left because a future
   `resolve_commons --backfill` searches by their captions. The test requires
   none on a published-thesis event.
-- **Audio that still speaks a corrected claim** (frozen; re-render after the
-  freeze). The scripts were rewritten against the ledgers on 2026-09-25 and
-  mostly cite the event record as the thing in error, so several lines now
-  describe a record that no longer says it:
-  `cambodian-genocide` line 113 ("the event record puts the survivors at
-  between seven and twelve"); `armenian-genocide` line 63 (235 arrests),
-  lines 62 and 210 (the count "from six hundred thousand", omitting the
-  450,000 floor that line 124 speaks), lines 212-213 (the Nuremberg
-  document's question, attribution disputed, which the record no longer
-  carries); `haitian-revolution` line 119 ("the event record gives the
-  seventh"), line 147 ("the event record places those words in January") and
-  line 201 ("the event record carries the debt to nineteen forty seven").
-  235, 1939 and 1947 are on `H18_KNOWN` so H-18 warns rather than fails until
-  the re-render cuts them. The scramble-for-africa and spanish-flu-1918
-  scripts speak none of the corrected claims.
+- **Three History episodes withdrawn until a re-render (WS10, 2026-12-09).**
+  The cambodian-genocide, armenian-genocide and haitian-revolution scripts are
+  corrected from the ledgers (CHANGELOG, WS10), and the three manifest entries
+  are `audio_withdrawn`: their recorded audio still speaks the refuted lines,
+  so it is served nowhere (History page, `/audio`, the podcast feed, the
+  thesis episode marks) until it is re-rendered. **To lift it, after merge:**
+  dispatch `render-history-audio.yml` on `main` with `slugs:
+  cambodian-genocide,armenian-genocide,haitian-revolution` and `publish: true`;
+  `publish_audio.py` writes fresh entries (no withdrawal) and
+  `tests/test_history_audio.py` then holds each to its new script hash.
+  armenian-genocide loses its `first-listener` edition mark on that publish
+  (the workflow passes no `--edition`). A broken-render fix under the freeze.
+  `H18_KNOWN` keeps armenian-genocide `1939`: the Nuremberg heading the script
+  reads is held (src-nca-vii-1946 p752-753, "22-8-39"), but H-18 reads the
+  record, which carries the year only in that form.
+- **spanish-flu-1918 speaks "from fifteen million to a hundred million"**
+  (lines 67 and 244). Chandra's held abstract recites exactly that range, but
+  the ledger's own finding says the like-for-like low end is 17.4 million
+  (15 million is Spreeuwenberg's 1918 alone) and the thesis does not run the
+  figures together as one range. Not on WS8's refuted list, so not changed;
+  a ruling on whether it is an error goes with the next render of that
+  episode.
 
 ### 62% of article volume is scored on eleven words (2026-09-22)
 
