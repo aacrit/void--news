@@ -762,9 +762,10 @@
   color: var(--fg-tertiary);
 }
 .lean-coverage--contested .lean-coverage__tag {
-  /* Contested = both wings large. Borrow the high-divergence accent so a
-     centrist-looking mean reads as genuinely split at a glance. */
-  color: var(--sense-high);
+  /* Contested = both wings large. The track's outline carries the accent;
+     the word is --fg-primary because --sense-high is 3.16:1 on the light
+     paper (held by test/sense-text-contrast.test.mjs). */
+  color: var(--fg-primary);
 }
 .lean-coverage__track {
   flex: 1 1 auto;

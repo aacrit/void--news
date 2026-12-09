@@ -18,6 +18,38 @@ lives in this file.
 
 ---
 
+## Four gate holes closed (2026-12-09, WS9)
+
+- **The default-tuple gate no longer exempts itself on its own failure.**
+  `tests/test_bias_defaults_gate.py` skipped the mark assertion whenever no row
+  carried a `lean_unscored` key. The exemption now lapses on a date:
+  `STAMPING_LANDED = "2026-09-22"` (the stamping reached an export on
+  2026-09-21, d0a3a725). An export built on or after it with the key on no row,
+  or with no readable `builtAt`, fails (`exemption_verdict`). The committed
+  export (built 2026-12-08, 0/1031 default rows, 225 marked) passes. Planted
+  defect: a post-stamping export with every mark stripped fails, a pre-stamping
+  one keeps the exemption.
+- **`--sense-high` was still text.** The sweep of `frontend/app` found one use:
+  the `Contested` tag (`.lean-coverage--contested .lean-coverage__tag`,
+  3.16:1 on #F0EBDD). It is `--fg-primary` now; the track outline keeps the
+  accent. `frontend/test/sense-text-contrast.test.mjs` (in `npm test`) reads
+  every `color:` declaration in CSS and TS/TSX and every `color=` prop that
+  resolves to a `--sense-*`, `--rigor-*` or `--type-*` token and fails any under
+  4.5:1 on either paper; the Sigil underline strokes are the one named
+  non-text allowlist entry. Tokens unchanged; dots and bars unchanged.
+- **The Weekly prompts carry the data clause.** Every prompt constant in
+  `weekly_digest_generator.py` (nine) carries `SOURCE_DATA_CLAUSE` beside the
+  grounding line, and the passages the writers read (`row_corpus` for cover,
+  opinion, tech, sports, recap; the audio and editorial context blocks) are
+  wrapped with `wrap_source`. The rundown prompt's clause is now the standard
+  sentence. `tests/test_prompt_grounding.py` asserts all of them and
+  `INJECTION_PENDING` is empty. Prompt text only.
+- **CLAUDE.md said 18 validators; `standard.VALIDATORS` holds 22.** Corrected,
+  and `tests/test_docs_facts.py` now counts the registry and fails a stale
+  number.
+
+---
+
 ## E-13 reads a number glued to its unit (2026-12-07, CEO decision kdd-ws3-glued-units)
 
 `grounding.numbers_in('a 30km stretch')` returned nothing, so a card writing "30km" or "$40bn" was never checked and a source writing only "30km" could not confirm a card's "30". The closing word boundary refused any digit run followed by a letter. `grounding._NUM_RE` now also reads a number followed by a unit from an allowlist (money and magnitude: bn, m, mn, k, tn, pc, bps; length, mass, speed: km, m, cm, mm, ft, mi, mph, kg, lb; power and data: kW, MW, GW, kWh, GB, TB), read first so "$3.5m" is 3.5 and not the lone digit 3. Ordinals ("30th"), decades ("1990s", read as nothing before and still), times ("10am") and identifiers with a letter on both sides ("GFD-22T37", "A320") stay unread. It also corrects three old misreads in the archive of a separated or decimal figure glued to a unit: "38,000ft" was read as 38 and "124.5mm" as 124; they are 38000 and 124.5 now. `standard._numbers` is still `grounding.numbers_in`, one implementation. Records now carry `units: true`; against a record without it, a card's glued-only figure is not asked (E-13, E-17, the Stage 2 cut) and `rigor` does not count such a sentence as checked, because that record never indexed a source's "30km" and would accuse a correct card. `/standards` says a joined number is read from the edition of 8 December 2026 and was not checked before it. Measured over the committed archive and feed (3,530 cards): 43 cards (54 titles, summaries or points) newly carry a number, none of them in the 2026-12-06 edition; none of the 2,992 committed records carries the flag, so E-13 findings over the archive are 798 before and after and the committed `rigor.json` recomputes unchanged. Gates: `tests/test_grounding.py` (glued read, ordinal, decade and identifier not read, a card's "30km" confirmed by a source's "30 km" and the reverse, a fabricated "45km" fails, an older record does not accuse), `tests/test_rigor.py` (an older record does not count a glued-only sentence as checked).

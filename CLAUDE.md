@@ -334,7 +334,7 @@ adds nothing to the state that anything reads back.
 |---|---|
 | Frontend, CSS, animation | `docs/DESIGN-SYSTEM.md` |
 | Pipeline flow, ranker, bias axes | `docs/PIPELINE-BRAIN.md` ⚠ predates rev 64 restructure |
-| Editorial rules (18 validators incl. E-15 hedge-is-not-attribution, one impl, two consumers) | `docs/EDITORIAL-STANDARD.md`, `pipeline/editorial/standard.py` |
+| Editorial rules (22 validators incl. E-15 hedge-is-not-attribution, one impl, two consumers) | `docs/EDITORIAL-STANDARD.md`, `pipeline/editorial/standard.py` |
 | Voice and brand | `docs/VOICE-BRAND.md` |
 | Stage 2 (bench → coherence → summarize → merge → critique → validate → order) | `pipeline/editorial/stage2.py` |
 | Clustering (5 live phases; 2.5/2.55/2.6 parked, no prod caller; `MERGE_HARD_CEILING=120`) | `pipeline/clustering/story_cluster.py` |
