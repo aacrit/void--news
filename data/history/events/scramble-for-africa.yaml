@@ -13,15 +13,15 @@ death_toll: 'Millions; Congo Free State alone: 1-10 million estimated; German So
 affected_population: Entire African continent, approximately 110 million people in 1885 brought under European colonial rule
 duration: Berlin Conference (1884-1885) through World War I (1914)
 hero_image_url: https://commons.wikimedia.org/wiki/File:Afrikakonferenz.jpg
-hero_image_attribution: Adalbert von Rosler, 1884, public domain
+hero_image_attribution: Die Gartenlaube, 1884, public domain (the file page gives no artist)
 summary: 'On November 15, 1884, representatives of fourteen nations (Germany, France, Britain, Portugal, Spain, Italy, Belgium, the Netherlands, Denmark, Sweden-Norway, Austria-Hungary, the Ottoman Empire,
   Russia, and the United States) gathered at Otto von Bismarck''s official residence in Berlin to settle European claims to African territory. No African ruler, diplomat, or representative was present.
-  Over 104 days, the Berlin Conference established the rules by which European powers could claim African land: "effective occupation" (meaning a flag, a garrison, and the establishment of administrative
+  By the General Act signed on February 26, 1885, the Berlin Conference established the rules by which European powers could claim African land: "effective occupation" (meaning a flag, a garrison, and the establishment of administrative
   authority) superseded prior claims based on exploration or treaty.
 
 
   In 1870, approximately 10% of Africa was under European control, concentrated in coastal trading posts and the French-conquered territory of Algeria. By 1914, European powers controlled over 90% of the
-  continent. Only Ethiopia (which defeated Italy at the Battle of Adwa on March 1, 1896, killing 6,000 Italian soldiers) and Liberia retained independence. In 30 years, from the Berlin Conference of 1884
+  continent. Only Ethiopia (which defeated Italy at the Battle of Adwa on March 1, 1896; an Ethiopian journal counts 11,000 casualties on both sides and nearly 43% of the Italian forces killed, wounded or missing) and Liberia retained independence. In 30 years, from the Berlin Conference of 1884
   to the outbreak of World War I, borders were drawn, armies deployed, railways built, and economies restructured to serve European needs.
 
 
@@ -107,21 +107,9 @@ primary_source_excerpts:
   author: General Lothar von Trotha
   work: Vernichtungsbefehl (Extermination Order), in the English translation published by German History in Documents and Images
   date: October 2, 1904
-- text: I do not want to miss a good chance of getting us a slice of this magnificent African cake.
-  author: Leopold II
-  work: Letter to his London ambassador, Baron Solvyns
-  date: '1876'
-- text: The native is to be treated as a child and denied the franchise. We must adopt a system of despotism in our relations with the barbarians of South Africa.
-  author: Cecil Rhodes
-  work: Speech to the Cape House of Assembly
-  date: '1887'
-- text: If you, the men of Ashanti, will not go forward, then we will. I shall call upon my fellow women. We will fight the white men. We will fight till the last of us falls in the battlefields.
-  author: Yaa Asantewaa
-  work: Address to Ashanti chiefs before the War of the Golden Stool
-  date: '1900'
-- text: He kept the left hands of all the corpses he had in his collection. These hands were smoked to keep them from putrefying.
-  author: E.D. Morel
-  work: 'Red Rubber: The Story of the Rubber Slave Trade Flourishing on the Congo'
+- text: They kill some and bring the hands to the Commissioner.
+  author: E.D. Morel, quoting the missionary Sjoblom
+  work: 'Red Rubber: The Story of the Rubber Slave Trade Flourishing on the Congo, Morel''s summary and quotation of Sjoblom''s statements (ledger extract src-morel-1906.p46-47)'
   date: '1906'
 - text: I have already stated that the decision of territorial claims is not among the bases of the Conference.
   author: Lord Edmond Fitzmaurice
@@ -251,12 +239,9 @@ perspectives:
     openlibrary: OL3320007M
     archive_url: https://archive.org/details/isbn_9781447235514
   notable_quotes:
-  - text: Take up the White Man's burden — Send forth the best ye breed.
+  - text: Take up the White Man's burden / Send forth the best ye breed
     speaker: Rudyard Kipling
     context: The White Man's Burden, published in McClure's Magazine, February 1899
-  - text: I do not want to miss a good chance of getting us a slice of this magnificent African cake.
-    speaker: Leopold II
-    context: Letter to his London ambassador, 1876
   emphasized:
   - Strategic necessity of managing European rivalries over African territory
   - Economic benefits of colonial resource extraction
@@ -282,7 +267,7 @@ perspectives:
 
 
     Women led some of the fiercest resistance. Yaa Asantewaa, Queen Mother of Ejisu, commanded the Ashanti war against the British in 1900 after the colonial governor demanded the Golden Stool, the sacred
-    symbol of Ashanti sovereignty. When the male chiefs hesitated, she addressed them: "If you, the men of Ashanti, will not go forward, then we will. I shall call upon my fellow women." The resulting War
+    symbol of Ashanti sovereignty. The resulting War
     of the Golden Stool lasted a year; the British eventually won but never captured the stool. Yaa Asantewaa was exiled to the Seychelles, where she died in 1921. In 1929, 25,000 Igbo women in southeastern
     Nigeria organized the Women''s War (Ogu Umunwaanyi, called the "Aba Women''s Riots" by the British) against colonial taxation and the warrant chief system. They besieged colonial courts and native administration
     buildings across two provinces. British forces opened fire, killing 55 women. The colonial administration subsequently abolished the warrant chief system, a concession won by women''s collective action
@@ -341,9 +326,6 @@ perspectives:
   - text: We have beaten them! We have beaten them!
     speaker: Menelik II
     context: After the Battle of Adwa, March 1, 1896, as reported by observers
-  - text: If you, the men of Ashanti, will not go forward, then we will. I shall call upon my fellow women.
-    speaker: Yaa Asantewaa
-    context: Address to Ashanti chiefs before the War of the Golden Stool, 1900
   emphasized:
   - Sophistication and diversity of precolonial African political systems
   - Widespread military and diplomatic resistance to European conquest, including women-led campaigns such as Yaa Asantewaa's war and the 1929 Women's War
@@ -502,12 +484,9 @@ perspectives:
     openlibrary: OL26812887M
     archive_url: https://archive.org/details/poornumbershowwe0000jerv
   notable_quotes:
-  - text: He kept the left hands of all the corpses he had in his collection. These hands were smoked to keep them from putrefying.
-    speaker: E.D. Morel
-    context: Red Rubber, 1906, describing practices in the Congo Free State
-  - text: I shall never return to the Congo. Not because of the danger, but because I cannot bear what I have seen.
-    speaker: Roger Casement
-    context: Private letter after completing his Congo investigation, 1904
+  - text: I also saw smoked hands
+    speaker: E.D. Morel, quoting the missionary Sjoblom
+    context: Red Rubber, 1906, Morel's summary and quotation of Sjoblom's statements
   emphasized:
   - Commodity-specific analysis of extraction mechanisms
   - Institutional persistence as the link between colonial and contemporary inequality
@@ -582,13 +561,7 @@ perspectives:
     year: '1949'
     type: book
     verified: false
-  notable_quotes:
-  - text: We shall not surrender. We shall win or we shall die.
-    speaker: Omar al-Mukhtar
-    context: Attributed statement during interrogation before his execution, September 16, 1931
-  - text: Gordon is dead. His head was brought to me on a shield.
-    speaker: Muhammad Ahmad (the Mahdi)
-    context: Attributed account of the fall of Khartoum, January 26, 1885; paraphrased from multiple contemporary sources
+  notable_quotes: []
   emphasized:
   - North Africa as part of the Scramble, not a separate story (the same process, same methods, same period)
   - Islamic organizational structures and theological justification for resistance
@@ -602,12 +575,11 @@ perspectives:
 media:
 - media_type: artwork
   title: Berlin Conference of 1884-1885
-  description: Painting by Adalbert von Rosler depicting the Berlin Conference, where fourteen European and American delegations established the rules for partitioning Africa. No African representatives
-    were present.
+  description: The Berlin Conference in session, as the illustrated weekly Die Gartenlaube drew it in 1884; the file page gives no artist. No African representatives were present.
   source_url: https://commons.wikimedia.org/wiki/File:Afrikakonferenz.jpg
-  attribution: Adalbert von Rosler, 1884, public domain
+  attribution: Die Gartenlaube, 1884, public domain (the file page gives no artist)
   license: public-domain
-  creator: Adalbert von Rosler
+  creator: Unknown (published in Die Gartenlaube)
   creation_date: '1884'
   supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/scramble-for-africa/wiki_0.jpg
 - media_type: map
@@ -618,17 +590,17 @@ media:
   attribution: Eric Gaba, CC BY-SA 3.0, via Wikimedia Commons
   license: cc-by-sa
   creator: Eric Gaba
-  creation_date: '2009'
+  creation_date: June 2007, corrected July 2011
   supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/scramble-for-africa/wiki_1.jpg
 - media_type: photograph
   title: Congolese victims of Leopold's rubber regime
-  description: A Congolese man looks at the severed hand and foot of his five-year-old daughter, punished by the militia of the Anglo-Belgian India Rubber Company. Photographs like this, collected by missionary
-    Alice Harris, fueled the international campaign against Leopold's Congo.
+  description: Mutilated Congolese children and adults, photographed before 1905 and printed in the second edition of Mark Twain's King Leopold's Soliloquy (Boston, 1905), a pamphlet of the reform campaign.
+    The file page does not name the people, the place or the photographer.
   source_url: https://commons.wikimedia.org/wiki/File:MutilatedChildrenFromCongo.jpg
-  attribution: Alice Harris, c. 1904, public domain
+  attribution: Photographer unknown, printed 1905, public domain
   license: public-domain
-  creator: Alice Harris
-  creation_date: c. 1904
+  creator: Unknown
+  creation_date: before 1905
   supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/scramble-for-africa/wiki_2.jpg
 connections:
 - target_slug: rwandan-genocide

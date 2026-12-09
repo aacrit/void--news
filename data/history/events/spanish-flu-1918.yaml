@@ -9,13 +9,13 @@ region: global
 country: Global
 category: disaster
 severity: catastrophic
-death_toll: 50-100 million (revised upward from a 1920s estimate of 21 million; Johnson and Mueller, 2002)
+death_toll: 17.4-100 million (estimates disagree; 21.6 million in Jordan's estimate of 1927; of the order of 50 million in Johnson and Mueller, 2002; 50 to 100 million in Taubenberger and Morens, 2006; about 17.4 million for 1918 and 1919 in Spreeuwenberg, Kroneman and Paget, 2018)
 affected_population: About one third of the global population, roughly 500 million people, infected across 1918-1919
 duration: 'Three waves: spring 1918, autumn 1918 (deadliest), and winter 1918-1919'
 hero_image_url: https://commons.wikimedia.org/wiki/File:Emergency_hospital_during_Influenza_epidemic,_Camp_Funston,_Kansas_-_NCP_1603.jpg
 hero_image_attribution: Otis Historical Archives, National Museum of Health and Medicine, 1918, public domain via Wikimedia Commons
-summary: 'In the first week of March 1918, a mess cook reported to the camp infirmary at Camp Funston, Kansas, with a fever. By noon
-  the surgeon had more than a hundred men on cots. Within three weeks, 1,100 soldiers at the camp were too sick to stand. It looked
+summary: 'In March 1918, by the account of later scholars, influenza broke out at Camp Funston, Kansas, and within three weeks
+  more than 1,100 men there had been taken into hospital. It looked
   like ordinary influenza. Most of the men recovered. Then they shipped out to France.
 
 
@@ -33,27 +33,26 @@ summary: 'In the first week of March 1918, a mess cook reported to the camp infi
 
   The war built the roads the virus traveled. Troopships and railways moved millions of young men between continents at the exact moment
   the disease turned lethal, and the flu followed them to every inhabited continent within months. It reached the Arctic and the South
-  Pacific. In Western Samoa it killed roughly a fifth of the population in two months; across the strait, quarantined American Samoa
+  Pacific. In Western Samoa it killed 7,542 people by the end of 1918, a fifth of the population on one official count and nearly a quarter on another; across the strait, quarantined American Samoa
   recorded not a single influenza death.
 
 
   By the time the third wave faded in the spring of 1919, the virus had infected about a third of the people then alive, some 500 million,
-  and killed somewhere between 50 and 100 million. The best-known contemporary figure, 21 million, has been revised upward by every
-  study since. Unlike almost every other respiratory disease, it killed the young and the healthy in the greatest numbers: the mortality
+  and killed, on estimates that disagree, between about 17.4 million and 50 to 100 million. The first worldwide estimate, 21.6 million
+  in 1927, has since been revised both up and down. Unlike almost every other respiratory disease, it killed the young and the healthy in the greatest numbers: the mortality
   curve for 1918 has a peak among adults aged 20 to 40 that no ordinary flu has ever shown. India buried the most, between 12 and 18
   million dead, the highest toll of any country. Then, for most of a century, the world largely forgot it had happened.
 
   '
-significance: 'The 1918 pandemic killed more people than the First World War it accompanied, and by most estimates more than either
-  world war, yet it left almost no monuments and little literature. It reset demography across the colonized world. India lost 12 to
-  18 million people; sub-Saharan Africa lost roughly 2 percent of its population in six months; Western Samoa lost about a fifth of
-  its people. Those losses, met by colonial administrations that offered little relief, hardened into anti-colonial politics, from the
+significance: 'The 1918 pandemic travelled with the First World War, yet it left almost no monuments and little literature. It reset demography across the colonized world. India lost 12 to
+  18 million people; sub-Saharan Africa lost roughly 2 percent of its population in six months; Western Samoa lost between a fifth and a quarter of
+  its people, on two official counts of its population. Those losses, met by colonial administrations that offered little relief, hardened into anti-colonial politics, from the
   Non-Cooperation movement in India to the Mau movement in Samoa. The contrast between St. Louis, which closed schools and gatherings
   within two days, and Philadelphia, which held a war-bond parade instead, became the founding evidence base for the closures and distancing
   orders imposed worldwide in 2020. In 2005 a team led by Jeffery Taubenberger reconstructed the virus from lung tissue frozen in the
   Alaskan permafrost since 1918, identified it as an avian-descended H1N1, and gave modern science its clearest warning of what a novel
-  influenza can do. The 21 million figure that circulated for decades is now regarded as less than half the likely total, and every
-  serious revision has moved the number up.
+  influenza can do. The 21.6 million estimate of 1927 has since been revised up, to the order of 50 million, and down, to about
+  17.4 million for 1918 and 1919; the estimates have not been reconciled.
 
   '
 key_figures:
@@ -97,30 +96,23 @@ key_figures:
   died: '2022'
   wikipedia: https://en.wikipedia.org/wiki/Johan_Hultin
 legacy_points:
-- Killed 50-100 million people in about 15 months, more than the roughly 20 million military and civilian dead of the First World War
+- Killed between about 17.4 million and 50 to 100 million people in about 15 months, on estimates that disagree
 - India lost 12-18 million, the highest toll of any country; colonial indifference fed the anti-colonial movement
-- Western Samoa lost about 22 percent of its people while quarantined American Samoa recorded zero influenza deaths
+- Western Samoa lost 7,542 people, 19.75 or 24.5 percent depending on which official population is used, while quarantined American Samoa recorded zero influenza deaths
 - St. Louis, which closed within two days, had roughly half Philadelphia's death rate, the founding evidence for non-pharmaceutical
   interventions
 - Jeffery Taubenberger's team reconstructed the complete virus in 2005 from Alaskan permafrost tissue, identifying it as an avian-descended
   H1N1
 primary_source_excerpts:
-- text: If the epidemic continues its mathematical rate of acceleration, civilization could easily disappear from the face of the earth.
+- text: In the morning the dead bodies are stacked about the morgue like cord wood.
   author: Victor C. Vaughan
-  work: US Army report after inspecting Camp Devens, quoted in John M. Barry, The Great Influenza
-  date: '1918'
-- text: These men start with what appears to be an ordinary attack of la grippe, and when brought to the hospital they very rapidly
-    develop the most vicious type of pneumonia. It is only a matter of a few hours then until death comes, and it is simply a struggle
-    for air until they suffocate. It is horrible.
+  work: A Doctor's Memories (1926), p. 384, recalling the division hospital at Camp Devens in 1918 (ledger extract src-vaughan-1926.p384)
+  date: '1926'
+- text: It is only a matter of a few hours then until death comes, and it is simply a struggle for air until they suffocate. It is
+    horrible.
   author: Roy Grist
-  work: Letter from a physician at Camp Devens, Massachusetts, published in the British Medical Journal (1979)
+  work: Letter from a physician at Camp Devens, Massachusetts, first printed in the British Medical Journal (1979), as Wever and van Bergen reproduce it (ledger extract src-wever-2014.para45)
   date: September 29, 1918
-- text: The hospitals were so choked that it was impossible to remove the dead quickly enough to make room for the dying, and the streets
-    and lanes of the cities were littered with the dead and the dying. The burning ghats and burial grounds were literally swamped with
-    corpses, whilst an even greater number awaited removal.
-  author: Sanitary Commissioner with the Government of India
-  work: Annual Report of the Sanitary Commissioner, describing the Indian mortality
-  date: '1918'
 - text: I had a little bird, / Its name was Enza. / I opened the window, / And in-flu-enza.
   author: Anonymous
   work: Children's skipping-rope rhyme recorded across American schoolyards during the pandemic
@@ -242,10 +234,9 @@ perspectives:
   - text: I had a little bird, / Its name was Enza. / I opened the window, / And in-flu-enza.
     speaker: Anonymous
     context: Children's skipping-rope rhyme sung during the pandemic, one of the few open acknowledgments of a disease the censors suppressed
-  - text: If the epidemic continues its mathematical rate of acceleration, civilization could easily disappear from the face of the
-      earth.
+  - text: In the morning the dead bodies are stacked about the morgue like cord wood.
     speaker: Victor C. Vaughan
-    context: The US Army epidemiologist's private warning, made as officials publicly assured citizens the flu was ordinary
+    context: A Doctor's Memories, 1926, recalling the division hospital at Camp Devens in 1918
   emphasized:
   - Government suppression of information as a driver of the pandemic's spread
   - The misnomer 'Spanish flu' as an artifact of wartime censorship, not geography
@@ -329,8 +320,7 @@ perspectives:
   narrative: 'India buried more of its people in the autumn of 1918 than any other country on earth, between 12 and 18 million dead,
     most of them in the months from September to December. The disease arrived at Bombay on returning troopships in the summer and moved
     inland along the colonial railways. The monsoon had failed, food prices had risen, and a population weakened by wartime grain requisitioning
-    met the virus at its most lethal. The Sanitary Commissioner''s own report described streets littered with the dead and burning ghats
-    swamped with corpses that could not be cremated fast enough. The poet Suryakant Tripathi ''Nirala'' lost his wife and much of his
+    met the virus at its most lethal. The poet Suryakant Tripathi ''Nirala'' lost his wife and much of his
     family within weeks and wrote of the Ganges swollen with bodies.
 
 
@@ -338,8 +328,8 @@ perspectives:
     rural India, where the vast majority died, had, in the Commissioner''s words, an absolute lack of any public health organization.
     British officials in the hill stations recorded the epidemic as a statistical event of little consequence to them, while Indians
     experienced universal devastation. Mridula Ramanna and David Arnold have documented how the gap between the two experiences, government
-    indifference set against mass death, became one more grievance in the case against colonial rule. Gandhi himself fell ill during
-    the epidemic. The Non-Cooperation movement that mobilized millions began the following year.
+    indifference set against mass death, became one more grievance in the case against colonial rule. Gandhi was ill in 1918; the historian David Arnold
+    sees no reason to doubt Gandhi''s own assertion that it was dysentery and exhaustion, not influenza, as some recent writers claim. The Non-Cooperation movement that mobilized millions began the following year.
 
 
     Africa was struck along the same colonial arteries. The virus entered West African ports such as Freetown, Cape Coast, and Lagos
@@ -352,7 +342,7 @@ perspectives:
 
 
     The Global South perspective insists that the pandemic''s true center of gravity was never in Europe or North America. The overwhelming
-    majority of the 50 to 100 million dead lived in Asia and Africa, where colonial governments had built extraction economies and railways
+    majority of the dead lived in Asia and Africa, where colonial governments had built extraction economies and railways
     but almost no public health. The virus was global, but the dying was concentrated among the colonized, the poor, and the malnourished.
     The people who lost the most are the people the standard Western memory of the pandemic forgets first.
 
@@ -362,7 +352,7 @@ perspectives:
   - British administrative indifference to the mass death fed directly into anti-colonial mobilization and the Non-Cooperation movement
   - Africa was struck along colonial shipping and rail routes; South Africa's 'Black October' killed about 300,000, hitting Black residents
     hardest
-  - The majority of the 50-100 million dead were in Asia and Africa, where colonial economies had built railways but almost no public
+  - The majority of the dead were in Asia and Africa, where colonial economies had built railways but almost no public
     health
   sources:
   - title: 'Death and the Modern Empire: The 1918-19 Influenza Epidemic in India'
@@ -385,12 +375,9 @@ perspectives:
     type: journal
     doi: 10.1177/001946468602300102
   notable_quotes:
-  - text: The burning ghats and burial grounds were literally swamped with corpses, whilst an even greater number awaited removal.
-    speaker: Sanitary Commissioner with the Government of India
-    context: Annual Report of the Sanitary Commissioner, 1918
-  - text: My family disappeared in the blink of an eye. The Ganges was swollen with dead bodies.
-    speaker: Suryakant Tripathi 'Nirala'
-    context: The Hindi poet's memoir, recalling losing his wife and relatives to the influenza
+  - text: Coming to the bank of the Ganges I saw it with my own eyes. In the Ganges it was as if there flowed nothing but corpses.
+    speaker: Suryakant Tripathi 'Nirala' (Void translation from the Hindi)
+    context: Kulli Bhat, the Hindi poet's memoir, recalling the influenza
   emphasized:
   - India and Africa as the true demographic center of the pandemic
   - Colonial medical neglect of rural and non-white populations
@@ -405,8 +392,8 @@ perspectives:
   narrative: 'The Samoan archipelago in 1918 was split between two colonial administrations, and the influenza revealed the difference
     between them with brutal clarity. Western Samoa, a former German colony governed by New Zealand since 1914, received the steamer
     SS Talune from Auckland on November 7, 1918. The ship carried infected passengers; New Zealand authorities in Auckland had not warned
-    the port, and the Samoan administrator allowed it to dock without quarantine. Within weeks, roughly a fifth of the population of
-    Western Samoa was dead, an estimated 8,500 people, most of them adults between 18 and 50, the generation that held families and
+    the port, and the Samoan administrator allowed it to dock without quarantine. By the end of December, 7,542 people in
+    Western Samoa were dead, a fifth of the population on the Apia administration''s table and nearly a quarter on the New Zealand commission''s figure, most of them adults between 18 and 50, the generation that held families and
     villages together. It remains the highest documented death rate of any territory in the pandemic.
 
 
@@ -419,8 +406,8 @@ perspectives:
 
     The catastrophe was not confined to Samoa. Across the Pacific and among Indigenous peoples worldwide, the flu killed at rates far
     above the global average, because isolation had left populations with little acquired immunity and because colonial health services
-    were thin or absent. Fiji, Tonga, Tahiti, and the Cook Islands suffered heavily. In New Zealand, Maori died at roughly seven to
-    eight times the rate of Pakeha settlers. Across the Americas and the Arctic, entire Indigenous villages were wiped out; at Brevig
+    were thin or absent. Fiji, Tonga, Tahiti, and the Cook Islands suffered heavily. In New Zealand, Maori died at 7.3 times the European
+    rate by one modern study; the New Zealand commission''s own figures give a lower ratio. Across the Americas and the Arctic, entire Indigenous villages were wiped out; at Brevig
     Mission in Alaska, 72 of about 80 residents died within a week, and it was their frozen remains that would later yield the reconstructed
     virus.
 
@@ -431,10 +418,10 @@ perspectives:
 
     '
   key_arguments:
-  - Western Samoa lost about 22 percent of its people after New Zealand let the infected SS Talune dock without quarantine
+  - Western Samoa lost 7,542 people, 19.75 or 24.5 percent of its population on two official counts, after New Zealand let the infected SS Talune dock without quarantine
   - Quarantined American Samoa recorded zero flu deaths; the two Samoas are the pandemic's clearest natural experiment
-  - Indigenous and isolated Pacific populations died at rates far above the global average, Maori at seven to eight times the Pakeha
-    rate
+  - Indigenous and isolated Pacific populations died at rates far above the global average, Maori at 7.3 times the European rate by
+    one modern study, lower on the New Zealand commission's figures
   - The Samoan deaths fed the Mau independence movement; New Zealand apologized only in 2002
   sources:
   - title: The Influenza Epidemic of 1918-19 in Western Samoa
@@ -447,7 +434,7 @@ perspectives:
     year: '1919'
     type: document
   - title: The Unusually Diverse Mortality Patterns in the Pacific Region During the 1918-21 Influenza Pandemic
-    author: Nick Wilson, Jennifer A. Summers, et al.
+    author: G. Dennis Shanks, Nick Wilson, Rebecca Kippen and John F. Brundage
     year: '2018'
     type: journal
     doi: 10.1016/S1473-3099(18)30178-6
@@ -472,14 +459,14 @@ perspectives:
   region_origin: global
   narrative: 'For most of the twentieth century the deadliest pandemic in human history was also its least commemorated. Alfred Crosby
     titled his 1976 study America''s Forgotten Pandemic and asked why an event that killed at least 675,000 Americans, more than every
-    US combat death of the century combined, had left almost no trace in the nation''s literature or memory. The contemporary estimate
-    of 21 million dead worldwide, published in the 1920s, was quietly accepted for decades. Only when scholars returned to the archives
-    did the true scale come into view, and each revision moved the figure upward.
+    US combat death of the century combined, had left almost no trace in the nation''s literature or memory. The first worldwide estimate,
+    21.6 million, published in 1927, was quietly accepted for decades. When scholars returned to the archives the figure moved, and
+    not in one direction.
 
 
     The decisive reassessment came in 2002, when Niall Johnson and Juergen Mueller compiled mortality data country by country and concluded
     that the global toll was on the order of 50 million and might have reached 100 million, with Asia and Africa bearing the largest
-    share. A 2018 study in the American Journal of Epidemiology refined the geography of the dying without lowering the total. The shift
+    share. A 2018 study by Spreeuwenberg, Kroneman and Paget lowered it, to about 17.4 million for 1918 and 1919. The shift
     was not merely arithmetic. It relocated the pandemic''s center of gravity from the West, where the records were kept, to the colonized
     world, where the people actually died, and it exposed how the archive itself had encoded who counted.
 
@@ -501,7 +488,7 @@ perspectives:
 
     '
   key_arguments:
-  - The contemporary 21 million estimate was less than half the likely toll; Johnson and Mueller (2002) revised it to 50-100 million
+  - Johnson and Mueller (2002) revised the 1927 estimate of 21.6 million up to the order of 50 million; Spreeuwenberg, Kroneman and Paget (2018) put it at about 17.4 million
   - Reassessment relocated the pandemic's center of gravity from the West to the colonized world where most deaths occurred
   - The W-shaped mortality curve killed healthy 20-to-40-year-olds, attributed to an immune overreaction or cytokine storm
   - Taubenberger's team reconstructed the virus in 2005 as an avian-descended H1N1; the geographic origin remains unsettled
@@ -527,9 +514,9 @@ perspectives:
     type: journal
     doi: 10.1093/aje/kwy191
   notable_quotes:
-  - text: Even this vast figure may be substantially lower than the real number, which could have been as high as 100 million.
+  - text: Further research has seen the consistent upward revision of the estimated global mortality of the pandemic, which a 1920s calculation put in the vicinity of 21.5 million.
     speaker: Niall Johnson and Juergen Mueller
-    context: Concluding their 2002 reassessment of the global death toll at 50 million or more
+    context: The abstract of their 2002 reassessment, sixteen years before the 2018 revision downward
   - text: I had a little bird, / Its name was Enza. / I opened the window, / And in-flu-enza.
     speaker: Anonymous
     context: The children's rhyme is one of the few pieces of the pandemic to survive in popular memory

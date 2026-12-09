@@ -670,8 +670,7 @@ media:
 connections:
 - target_slug: armenian-genocide
   connection_type: influenced
-  description: Hitler reportedly referenced the Armenian Genocide ("Who, after all, speaks today of the annihilation of the
-    Armenians?") as precedent for impunity. The Armenian case also informed Raphael Lemkin's development of the concept of
+  description: The Armenian case informed Raphael Lemkin's development of the concept of
     genocide.
 - target_slug: creation-of-israel-nakba
   connection_type: caused
@@ -683,7 +682,7 @@ connections:
     the UN on January 11, 1994 warning of Hutu extremist plans. New York ordered him to stand down
 - target_slug: cambodian-genocide
   connection_type: parallel
-  description: The Nazis kept index cards on 17 million people. Tuol Sleng photographed every one of its 14,000 prisoners before
-    killing them. Both archives were saved. The bureaucracies outlived the killers
+  description: The Nazis kept index cards on 17 million people. Tuol Sleng photographed its prisoners on arrival; the tribunal
+    counted no fewer than 12,273 detained there. Both archives were saved. The bureaucracies outlived the killers
 hero_image_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/the-holocaust/wiki_0.jpg
 hero_image_attribution: Wikimedia Commons, CC BY-SA 3.0

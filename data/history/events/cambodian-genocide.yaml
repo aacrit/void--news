@@ -1,6 +1,6 @@
 slug: cambodian-genocide
 title: The Cambodian Genocide
-subtitle: S-21 prison photographed every prisoner before execution. 14,000 faces, 7 survivors
+subtitle: S-21 photographed its prisoners on arrival. The tribunal counted no fewer than 12,273 detained there and found that only a very small number survived
 date_display: 1975-1979
 date_sort: 1975
 date_precision: year
@@ -13,7 +13,7 @@ death_toll: 1.5-2 million (approximately one quarter of Cambodia's population)
 affected_population: Entire Cambodian population of approximately 7.9 million subjected to forced evacuation, labor, starvation, and political purges
 duration: 3 years, 8 months, and 20 days (April 17, 1975 - January 7, 1979)
 hero_image_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/cambodian-genocide/wiki_1.jpg
-hero_image_attribution: Adam Carr, CC BY-SA 3.0, via Wikimedia Commons
+hero_image_attribution: Adam Carr, public domain (released by the photographer), via Wikimedia Commons
 summary: 'On the morning of April 17, 1975, Khmer Rouge soldiers in black uniforms entered Phnom Penh and ordered the city emptied. Within 48 hours, 2 million residents (hospital patients wheeled in their
   beds, monks in saffron robes, women in labor) were marched at gunpoint into the countryside. The soldiers told them the evacuation was temporary: three days, maybe a week, until the Americans stopped
   bombing. The Americans had already stopped bombing. The evacuation was permanent.
@@ -31,9 +31,9 @@ summary: 'On the morning of April 17, 1975, Khmer Rouge soldiers in black unifor
   during construction. The dam failed.
 
 
-  Tuol Sleng, a former high school in Phnom Penh redesignated Security Prison 21 (S-21), processed an estimated 14,000-17,000 prisoners between 1975 and 1979. Each arrival was photographed, a bureaucratic
+  Tuol Sleng, a former high school in Phnom Penh redesignated Security Prison 21 (S-21), detained no fewer than 12,273 prisoners between 1975 and 1979, by the count of the tribunal that later tried its commander. Each arrival was photographed, a bureaucratic
   ritual that produced an archive of faces staring into the camera moments before interrogation, forced confession, and execution. The prison''s commander, Kaing Guek Eav, known as "Duch", maintained
-  meticulous records: prisoner logs, confession transcripts, execution schedules. Of the thousands who entered S-21, between 7 and 12 survived. Among them was Vann Nath, a painter who was kept alive because
+  meticulous records: prisoner logs, confession transcripts, execution schedules. The tribunal found that only a very small number of those detained survived. Among them was Vann Nath, a painter who was kept alive because
   the regime needed someone to produce portraits of Pol Pot. After liberation, Vann Nath painted the tortures he witnessed (waterboarding, electrocution, the extraction of fingernails) in canvases that
   now hang in the Tuol Sleng Genocide Museum.
 
@@ -45,7 +45,7 @@ summary: 'On the morning of April 17, 1975, Khmer Rouge soldiers in black unifor
   '
 significance: 'The Extraordinary Chambers in the Courts of Cambodia (ECCC), established in 2003 after a decade of negotiations between the Cambodian government and the United Nations, was the first hybrid
   international-domestic tribunal for genocide. It convicted three people: Duch (2010, 35 years, later life), Nuon Chea (2018, life), and Khieu Samphan (2018, life). Pol Pot died in 1998 without facing
-  trial. The tribunal cost $337 million and took 16 years to complete, longer than the regime itself lasted. Cambodia''s population in 1979 was approximately 6 million, down from 7.9 million in 1975; the
+  trial. By the court''s own 2014 figures it had spent $204.6 million from 2006 to 2013. Cambodia''s population in 1979 was approximately 6 million, down from 7.9 million in 1975; the
   median age in Cambodia as of 2023 was 26, meaning more than half the population was born after the genocide. The destruction of Cambodia''s educated class (teachers, doctors, engineers, lawyers) produced
   effects measurable decades later: in 1979, the country had fewer than 50 doctors, fewer than 5,000 people with a secondary education, and no functioning judiciary, banking system, or postal service. Dith
   Pran, the Cambodian journalist whose story became the 1984 film "The Killing Fields," testified that he survived by eating bark, insects, and the flesh of dead animals. He spent four years under the regime
@@ -68,7 +68,7 @@ key_figures:
   died: 2011
   wikipedia: https://en.wikipedia.org/wiki/Vann_Nath
 - name: Kaing Guek Eav ('Duch')
-  role: Commander of S-21 prison, oversaw the interrogation and execution of 14,000-17,000 prisoners; convicted by ECCC in 2010
+  role: Commander of S-21 prison, which the tribunal found executed no fewer than 12,272 prisoners under him; convicted by ECCC in 2010
 - name: Nuon Chea
   role: '''Brother Number Two,'' chief ideologue of the Khmer Rouge; convicted of genocide by ECCC in 2018'
   wikidata: Q379225
@@ -82,8 +82,8 @@ key_figures:
   wikipedia: https://en.wikipedia.org/wiki/Loung_Ung
 legacy_points:
 - 1.5-2 million dead in 3 years, 8 months (approximately one quarter of Cambodia's population)
-- S-21 processed 14,000-17,000 prisoners; between 7 and 12 survived
-- ECCC convicted 3 people over 16 years at a cost of $337 million
+- No fewer than 12,273 detained at S-21 by the tribunal's count; only a very small number survived
+- ECCC convicted 3 people; by its own figures it spent $204.6 million from 2006 to 2013
 - In 1979, Cambodia had fewer than 50 doctors and fewer than 5,000 people with secondary education
 - The Khmer Rouge retained Cambodia's UN seat until 1991, 12 years after the genocide ended
 primary_source_excerpts:
@@ -91,9 +91,9 @@ primary_source_excerpts:
   author: Khmer Rouge slogan
   work: Documented by survivors and displayed at Tuol Sleng Genocide Museum
   date: 1975-1979
-- text: I am not a violent man. I was simply doing my duty... I recognize that crimes were committed at S-21 and I accept responsibility.
+- text: It is shocking and upsetting to see that picture of me, I who killed more than 12,300 people. I am accountable for all the crimes committed at S-21.
   author: Kaing Guek Eav (Duch)
-  work: Testimony at the Extraordinary Chambers in the Courts of Cambodia
+  work: Statement to the Extraordinary Chambers in the Courts of Cambodia, 17 June 2009, as the ECCC's compilation of his statements of apology prints it
   date: '2009'
 - text: My little sister was beaten to death with a hoe in front of my eyes for stealing a handful of rice. She was six years old.
   author: Loung Ung
@@ -207,7 +207,6 @@ perspectives:
     author: David P. Chandler
     year: '1992'
     type: book
-    doi: 10.2307/20045600
     archive_url: https://archive.org/details/brothernumberone0000chan_j6y0
   - title: 'Pol Pot: Anatomy of a Nightmare'
     author: Philip Short
@@ -325,7 +324,7 @@ perspectives:
 
 
     The Vietnamese perspective on the invasion centers on three factors: border provocations, refugee flows, and ideological betrayal. From 1977 onward, Khmer Rouge forces conducted cross-border raids into
-    Vietnamese territory, attacking villages in Tay Ninh, An Giang, and Kien Giang provinces. The April 1978 massacre at Ba Chuc in An Giang province killed 3,157 Vietnamese civilians in two days. Bodies
+    Vietnamese territory, attacking villages in Tay Ninh, An Giang, and Kien Giang provinces. The massacre at Ba Chuc in An Giang province killed 3,157 Vietnamese civilians. Bodies
     were found in wells, pagodas, and rice paddies. Vietnam maintains the Ba Chuc Massacre Memorial, which displays skulls and bones in a concrete ossuary similar to Cambodia''s own genocide memorials.
     The border raids, combined with the Eastern Zone purge, in which the Khmer Rouge killed ethnic Vietnamese living in Cambodia and purged pro-Vietnamese cadres, drove defectors into Vietnam and provided
     Hanoi with both casus belli and local allies.
@@ -357,7 +356,7 @@ perspectives:
     '
   key_arguments:
   - Vietnam invaded Cambodia to stop the genocide and protect its own border population from Khmer Rouge raids
-  - The Ba Chuc massacre (April 1978, 3,157 Vietnamese civilians killed) was the immediate trigger
+  - The Ba Chuc massacre (3,157 Vietnamese civilians killed) was the immediate trigger
   - The United States, China, and ASEAN condemned the invasion and kept the Khmer Rouge at the UN until 1991
   - Vietnam's action was R2P before R2P existed, and it was punished, not praised
   sources:
@@ -365,14 +364,12 @@ perspectives:
     author: Craig Etcheson
     year: '2005'
     type: book
-    doi: 10.5860/choice.43-2946
     archive_url: https://archive.org/details/afterkillingfiel0000etch
   - title: 'Brothers in Arms: Chinese Aid to the Khmer Rouge, 1975-1979'
     author: Andrew Mertha
     year: '2014'
     type: book
-    doi: 10.1355/cs36-2h
-    archive_url: https://archive.org/details/mertha-andrew-brothers-in-arms-chinese-aid-to-the-khmer-rouge-1975a-1979-2016-co
+    verified: false
   - title: Vietnam's Intervention in Cambodia in International Law
     author: Gary Klintworth
     year: '1989'
@@ -399,7 +396,7 @@ perspectives:
   viewpoint_type: academic
   region_origin: global
   narrative: 'The Extraordinary Chambers in the Courts of Cambodia (ECCC) opened its first trial in 2009, thirty years after the genocide ended. The tribunal was a hybrid: international and Cambodian judges
-    sitting together, applying both Cambodian and international law, funded primarily by foreign donors ($337 million over its lifetime) but housed in a Cambodian military compound on the outskirts of Phnom
+    sitting together, applying both Cambodian and international law, funded primarily by foreign donors ($204.6 million spent from 2006 to 2013, by its own 2014 figures) but housed in a Cambodian military compound on the outskirts of Phnom
     Penh. The delay was not accidental. Hun Sen, Cambodia''s prime minister from 1985 to 2023, was himself a former Khmer Rouge cadre who defected to Vietnam in 1977. His government resisted a tribunal
     for years, fearing that trials would destabilize the fragile peace achieved through the 1991 Paris Peace Accords and expose connections between current officials and the former regime.
 
@@ -407,12 +404,13 @@ perspectives:
     The tribunal convicted three people. Case 001: Kaing Guek Eav ("Duch"), commander of S-21, sentenced to 35 years in 2010, extended to life on appeal in 2012. Duch was the only defendant who acknowledged
     his crimes in detail, describing the prison''s operations with a bureaucrat''s precision: the intake procedures, the interrogation techniques (waterboarding, electrocution, suffocation), the execution
     schedule, the filing system for confessions. He testified that he received orders from the party center and believed that failure to carry them out would mean his own death. Case 002: Nuon Chea ("Brother
-    Number Two") and Khieu Samphan (head of state), both convicted of genocide and crimes against humanity in 2018 and sentenced to life. Nuon Chea died in 2019; Khieu Samphan''s appeal was rejected in
+    Number Two") and Khieu Samphan (head of state), both convicted of genocide against the Vietnamese and of crimes against humanity in 2018 and sentenced to life.
+    Nuon Chea was also convicted of genocide against the Cham; the court found Khieu Samphan not responsible for it. Nuon Chea died in 2019; Khieu Samphan''s appeal was rejected in
     2022.
 
 
     Cases 003 and 004, involving mid-level commanders, collapsed under political pressure. The Cambodian government openly opposed their prosecution. The international co-investigating judge, German jurist
-    Siegfried Blunk, resigned in 2011 citing government interference. His successor, Australian Mark Harmon, resigned in 2019 for the same reason. No further trials were held. The tribunal closed its substantive
+    Siegfried Blunk, resigned in 2011 citing government interference. No further trials were held. The tribunal closed its substantive
     operations in 2022.
 
 
@@ -444,7 +442,7 @@ perspectives:
 
     '
   key_arguments:
-  - The ECCC convicted 3 people in 16 years at a cost of $337 million, a benchmark for the limits of international justice
+  - The ECCC convicted 3 people and by its own figures spent $204.6 million from 2006 to 2013, a benchmark for the limits of international justice
   - 'Ethnic targeting was central: ethnic Vietnamese nearly eliminated, Chinese 50% killed, Cham 36% killed, monks 95% killed'
   - 'The regime documented its own crimes: S-21 photographs, confession archives, execution logs'
   - 'International complicity: the U.S. and China supported Khmer Rouge-aligned forces after the genocide'
@@ -458,13 +456,11 @@ perspectives:
     author: David Chandler
     year: '1999'
     type: book
-    doi: 10.5860/choice.37-5821
     archive_url: https://archive.org/details/voicesfroms2100davi
   - title: Why Did They Kill? Cambodia in the Shadow of Genocide
     author: Alexander Hinton
     year: '2005'
     type: book
-    doi: 10.2307/20034330
     openlibrary: OL26798096M
   - title: A History of Cambodia
     author: David Chandler
@@ -497,8 +493,8 @@ perspectives:
     diplomatic intervention, but through a military invasion by a neighboring communist state acting on its own strategic interests.
 
 
-    Vietnam''s motivations were not humanitarian abstractions. The Khmer Rouge had been attacking Vietnamese border provinces since 1975, killing thousands of Vietnamese civilians in cross-border raids. On
-    April 30, 1977, Khmer Rouge forces struck Ba Chuc village in An Giang Province; over the following two weeks, they killed 3,157 Vietnamese civilians. The Cambodian regime, paranoid about Vietnamese influence
+    Vietnam''s motivations were not humanitarian abstractions. The Khmer Rouge had been attacking Vietnamese border provinces since 1975, killing thousands of Vietnamese civilians in cross-border raids. Khmer
+    Rouge forces struck Ba Chuc village in An Giang Province and killed 3,157 Vietnamese civilians. The Cambodian regime, paranoid about Vietnamese influence
     and driven by a racialized Khmer nationalism that viewed ethnic Vietnamese as existential enemies, had purged the "Eastern Zone" of its own cadres suspected of Vietnamese sympathies. An estimated 100,000
     people were killed in the Eastern Zone purges of 1978 alone. Heng Samrin and Hun Sen, Khmer Rouge commanders in the Eastern Zone who survived the purge, crossed into Vietnam and formed the Kampuchean
     United Front for National Salvation, which provided the political framework for the Vietnamese invasion.
@@ -534,7 +530,6 @@ perspectives:
     author: Nayan Chanda
     year: '1986'
     type: book
-    openlibrary: OL2552862M
     verified: false
   - title: 'After the Killing Fields: Lessons from the Cambodian Genocide'
     author: Craig Etcheson
@@ -565,33 +560,15 @@ perspectives:
   - The humanitarian work of international NGOs in refugee camps along the Thai border
 media:
 - media_type: photograph
-  title: Tuol Sleng (S-21) prisoner photographs
-  description: The former Tuol Svay Prey High School, converted into Security Prison 21 by the Khmer Rouge. Each of the estimated 14,000-17,000 prisoners was photographed on arrival. The photographs, showing
-    men, women, and children, many visibly terrified, wearing numbered tags, are displayed on the walls of the Tuol Sleng Genocide Museum.
-  source_url: https://commons.wikimedia.org/wiki/File:Tuol_Sleng_Genocide_Museum.jpg
-  attribution: Adam Carr, CC BY-SA 3.0, via Wikimedia Commons
-  license: cc-by-sa
-  creator: Adam Carr
-  creation_date: '2005'
-- media_type: photograph
   title: Skulls at the Choeung Ek Killing Field memorial
   description: The memorial stupa at Choeung Ek, 15 kilometers south of Phnom Penh, contains approximately 8,000 skulls arranged behind glass panels. Choeung Ek was the primary execution site for S-21 prisoners;
     129 mass graves have been excavated, containing an estimated 20,000 bodies.
   source_url: https://commons.wikimedia.org/wiki/File:Choeungek2.JPG
-  attribution: Bong Vat, CC BY-SA 3.0, via Wikimedia Commons
-  license: cc-by-sa
-  creator: Bong Vat
-  creation_date: '2007'
-  supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/cambodian-genocide/wiki_1.jpg
-- media_type: artwork
-  title: Vann Nath painting of waterboarding at S-21
-  description: One of approximately 40 paintings by Vann Nath, one of the 7 known survivors of S-21, depicting torture methods used at the prison. Vann Nath was kept alive because the regime needed a painter
-    to produce portraits of Pol Pot. His paintings, created after liberation, hang in the Tuol Sleng Genocide Museum.
-  source_url: https://commons.wikimedia.org/wiki/File:Vann_Nath_Painting.jpg
-  attribution: Vann Nath, via Wikimedia Commons
+  attribution: Adam Carr, public domain (released by the photographer), via Wikimedia Commons
   license: public-domain
-  creator: Vann Nath
-  creation_date: c. 1980
+  creator: Adam Carr
+  creation_date: February 2005
+  supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/cambodian-genocide/wiki_1.jpg
 connections:
 - target_slug: rwandan-genocide
   connection_type: parallel

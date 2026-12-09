@@ -18,6 +18,81 @@ lives in this file.
 
 ---
 
+## History: the errors the thesis ledgers refuted, off the served page (2026-12-09, WS8)
+
+Five event YAMLs carried claims their own evidence ledgers had refuted on
+2026-09-25, and every one reached `frontend/public/data/history.json`: the
+quote-ledger exporter withdraws unverified quotations only for events WITHOUT a
+published thesis, and these five have one, so nothing filtered them. Each fix
+uses only what the ledger or the thesis holds; where the record carries no
+claim it was cut, and where two held sources disagree the disagreement is
+printed.
+
+- **cambodian-genocide.** "14,000 faces, 7 survivors", "14,000-17,000" and
+  "between 7 and 12 survived" (subtitle, summary, Duch's role, legacy, the
+  landing hook in `frontend/app/history/hooks.ts`, and the-holocaust's
+  connection) became the tribunal's floor of 12,273 detained and 12,272
+  executed, and its "only a very small number" survived (Case 001 TJ paras
+  141, 597, 598). Khieu Samphan is no longer "convicted of genocide" for the
+  Cham (002/02 summary para 62). The two Ba Chuc dates and the two durations
+  are cut. "$337 million over 16 years" became the ECCC's own $204.6 million
+  for 2006 to 2013. Mark Harmon's resignation is cut (2015 is search-only). The
+  Duch line not in the court's compilation is replaced by one that is. Review
+  DOIs, a wrong Open Library id and a libgen archive link are gone; two media
+  rows naming files Commons does not host are gone; the Choeung Ek credit is
+  Adam Carr, public domain, February 2005.
+- **scramble-for-africa.** Leopold's "cake" letter (unheld, and 1877 not
+  1876), the Rhodes, Yaa Asantewaa (twice, once inside a narrative), Casement,
+  Omar al-Mukhtar and Mahdi quotations are cut; Morel's "smoked hands" line is
+  replaced by the held Sjoblom passage; "104 days" became the Act's date;
+  Adwa's "6,000 Italian" dead became the held 11,000 casualties and 43%; the
+  Kipling dash is a verse slash; the Rosler and Alice Harris attributions are
+  gone, the photograph captioned as the file page describes it.
+- **spanish-flu-1918.** Samoa is 7,542 dead, a fifth or a quarter on the two
+  official populations; the world toll is the held range, 17.4 to 100 million
+  with every producer named, revised both up and down, not "upward by every
+  study"; the Funston cook is cut; the Vaughan and Sanitary Commissioner
+  quotations are replaced by held lines or cut; Grist, Nirala and Johnson and
+  Mueller now read as their extracts; Gandhi's illness carries Arnold's
+  reading; the Pacific survey names Shanks, Wilson, Kippen and Brundage; the
+  Maori ratio prints both producers.
+- **armenian-genocide.** "235 arrests" is cut; the death toll leads with the
+  450,000 floor and names each producer; the Hitler line is cut, with the
+  connection that existed only to carry it and the-holocaust's copy of it;
+  Biden, Mardiganian, Morgenthau (twice) and Scheubner-Richter read as their
+  held texts; "for the first time in official U.S. presidential
+  communication" is cut (the same paragraph says Reagan used the word in
+  1981).
+- **haitian-revolution.** "I have avenged America" is placed in the April 1804
+  proclamation (Madiou III p. 142) and labelled Void's translation; the
+  Boukman prayer is cut; "until 1947" and "122 years" became Blancpain's
+  1825-1883 with the later loans kept apart; "April 7, 1803" became April
+  1803 with the disagreement on the day; four review DOIs and a community
+  upload are gone.
+- **70 doubled apostrophes.** 49 remained (apartheid had been fixed), in
+  bandung-conference, mongol-empire, silk-road and the-crusades. Fixed by a
+  scanner-span edit: PyYAML's tokens give each scalar's style and exact
+  source span, so `''` became `'` only inside plain and double-quoted
+  scalars whose parsed value carried it, and every file was re-parsed and
+  compared value by value with the only permitted difference `''` to `'`.
+- Two more CHOICE review DOIs (fall-of-berlin-wall, holodomor) and five media
+  rows on thesis events naming files Commons refused (armenian, haitian,
+  partition) were removed so the new checks hold.
+
+**Checks** (`tests/test_history_data.py`, already run by `auto-merge-claude.yml`):
+no parsed YAML value and no served value carries `''`; no published-thesis
+event names, and no served row carries, a Commons file `commons_media.json`
+records as refused; no source carries a `10.5860/choice` DOI; and 24 pinned
+refuted claims (`REFUTED`) may not reappear in the served row, the YAML or the
+landing hook of their event. Each was shown to fail on a planted defect in
+the real files and on a synthetic one in the test itself.
+
+**Audio** was not touched. `H18_KNOWN` gains 235 and 1939 (armenian) and 1947
+(haitian), which the rendered episodes still say; the lines that speak a
+corrected claim are listed in `docs/OPEN-ITEMS.md`.
+
+---
+
 ## E-13 reads a number glued to its unit (2026-12-07, CEO decision kdd-ws3-glued-units)
 
 `grounding.numbers_in('a 30km stretch')` returned nothing, so a card writing "30km" or "$40bn" was never checked and a source writing only "30km" could not confirm a card's "30". The closing word boundary refused any digit run followed by a letter. `grounding._NUM_RE` now also reads a number followed by a unit from an allowlist (money and magnitude: bn, m, mn, k, tn, pc, bps; length, mass, speed: km, m, cm, mm, ft, mi, mph, kg, lb; power and data: kW, MW, GW, kWh, GB, TB), read first so "$3.5m" is 3.5 and not the lone digit 3. Ordinals ("30th"), decades ("1990s", read as nothing before and still), times ("10am") and identifiers with a letter on both sides ("GFD-22T37", "A320") stay unread. It also corrects three old misreads in the archive of a separated or decimal figure glued to a unit: "38,000ft" was read as 38 and "124.5mm" as 124; they are 38000 and 124.5 now. `standard._numbers` is still `grounding.numbers_in`, one implementation. Records now carry `units: true`; against a record without it, a card's glued-only figure is not asked (E-13, E-17, the Stage 2 cut) and `rigor` does not count such a sentence as checked, because that record never indexed a source's "30km" and would accuse a correct card. `/standards` says a joined number is read from the edition of 8 December 2026 and was not checked before it. Measured over the committed archive and feed (3,530 cards): 43 cards (54 titles, summaries or points) newly carry a number, none of them in the 2026-12-06 edition; none of the 2,992 committed records carries the flag, so E-13 findings over the archive are 798 before and after and the committed `rigor.json` recomputes unchanged. Gates: `tests/test_grounding.py` (glued read, ordinal, decade and identifier not read, a card's "30km" confirmed by a source's "30 km" and the reverse, a fabricated "45km" fails, an older record does not accuse), `tests/test_rigor.py` (an older record does not count a glued-only sentence as checked).

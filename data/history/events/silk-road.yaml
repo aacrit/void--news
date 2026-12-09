@@ -101,7 +101,7 @@ legacy_points:
 - Transmitted paper, gunpowder, the compass, and printing (four technologies that remade civilization)
 - Buddhism traveled from India to China, Korea, and Japan along Silk Road routes, reshaping East Asian culture
 - 'The Black Death (1346-1353) traveled Silk Road networks: 75-200 million dead across three continents'
-- Sogdian merchants operated the world''s first multinational trade network, leaving inscriptions in at least seven languages
+- Sogdian merchants operated the world's first multinational trade network, leaving inscriptions in at least seven languages
 - China's Belt and Road Initiative (2013-present) explicitly invokes Silk Road geography and symbolism
 primary_source_excerpts:
 - text: By the lowest reckoning, India, China, and the Arabian peninsula take from our empire 100 million sesterces every
@@ -116,7 +116,7 @@ primary_source_excerpts:
   date: ~90 BCE
 - text: I have not told half of what I saw.
   author: Marco Polo
-  work: Attributed deathbed remark, recorded by Jacopo d''Acqui
+  work: Attributed deathbed remark, recorded by Jacopo d'Acqui
   date: '1324'
 coordinates:
   lat: 39.4737
@@ -169,11 +169,11 @@ perspectives:
 
     '
   key_arguments:
-  - Zhang Qian''s mission opened Chinese awareness of the wider world, but the tribute system framed all exchange as subordinate
+  - Zhang Qian's mission opened Chinese awareness of the wider world, but the tribute system framed all exchange as subordinate
     to Chinese civilization
-  - Tang Chang''an was the most cosmopolitan city in the world, absorbing foreign goods, religions, and peoples
+  - Tang Chang'an was the most cosmopolitan city in the world, absorbing foreign goods, religions, and peoples
   - The An Lushan Rebellion (755-763) triggered xenophobic reaction that ended Tang cosmopolitanism
-  - Ming termination of Zheng He''s voyages (1433) and the Haijin ban closed China to the maritime age
+  - Ming termination of Zheng He's voyages (1433) and the Haijin ban closed China to the maritime age
   sources:
   - title: Records of the Grand Historian (Shiji)
     author: Sima Qian
@@ -198,12 +198,12 @@ perspectives:
     context: Poem celebrating Tang dynasty cosmopolitanism, c. 750 CE
   emphasized:
   - Chinese military power as precondition for Silk Road security
-  - Tang cosmopolitanism as proof of China''s historical centrality and openness
+  - Tang cosmopolitanism as proof of China's historical centrality and openness
   - Tribute system as the natural ordering of international relations
-  - Zheng He''s voyages as evidence of Chinese maritime capability that preceded European exploration
+  - Zheng He's voyages as evidence of Chinese maritime capability that preceded European exploration
   omitted:
   - Sogdian, Turkic, and Persian merchants who actually operated the trade networks
-  - Central Asian oasis states'' autonomous role in facilitating exchange
+  - Central Asian oasis states' autonomous role in facilitating exchange
   - Chinese goods reaching Bactria before Zhang Qian arrived; trade preceded imperial awareness
   - Environmental costs of Silk Road agriculture, including deforestation and desertification of the Tarim Basin
 - viewpoint: Central Asian / Sogdian
@@ -248,7 +248,7 @@ perspectives:
 
     '
   key_arguments:
-  - Sogdians operated the Silk Road''s commercial infrastructure for a millennium, but empires on either end claimed credit
+  - Sogdians operated the Silk Road's commercial infrastructure for a millennium, but empires on either end claimed credit
   - Network of city-states, not an empire; their power was in mobility and multilingualism, not territory
   - Religious flexibility was a commercial strategy, not theological indifference
   - Arab conquest destroyed Sogdian autonomy, and their language and identity were absorbed within two centuries
@@ -324,9 +324,9 @@ perspectives:
 
     '
   key_arguments:
-  - Buddhism was the Silk Road''s most consequential cultural export, reshaping East Asian civilization
-  - Xuanzang''s journey (629-645) produced the most detailed account of Central and South Asia in the pre-modern world
-  - Dunhuang Caves preserved 50,000 manuscripts in ten languages, the Silk Road''s archive
+  - Buddhism was the Silk Road's most consequential cultural export, reshaping East Asian civilization
+  - Xuanzang's journey (629-645) produced the most detailed account of Central and South Asia in the pre-modern world
+  - Dunhuang Caves preserved 50,000 manuscripts in ten languages, the Silk Road's archive
   - Gandharan Greco-Buddhist art created the visual template for all East Asian Buddha imagery
   sources:
   - title: Great Tang Records on the Western Regions
@@ -351,13 +351,13 @@ perspectives:
     context: Great Tang Records on the Western Regions
   emphasized:
   - Buddhism as a religion that spread through voluntary adoption along trade routes, not conquest
-  - Nalanda as the ancient world''s greatest university, destroyed by Bakhtiyar Khilji in 1193
-  - Dunhuang Library Cave as the Silk Road''s time capsule
+  - Nalanda as the ancient world's greatest university, destroyed by Bakhtiyar Khilji in 1193
+  - Dunhuang Library Cave as the Silk Road's time capsule
   - Gandhara as the birthplace of figurative Buddhist art
   omitted:
   - Commercial motivations of Buddhist monasteries, which functioned as banks and hostels along trade routes
   - Violent suppression of Buddhism in China under Emperor Wuzong (845 CE)
-  - Buddhist institutions'' role in legitimizing political authority along the routes
+  - Buddhist institutions' role in legitimizing political authority along the routes
   - Decline of Buddhism in India itself, its country of origin
 - viewpoint: Islamic Golden Age
   viewpoint_type: academic
@@ -405,7 +405,7 @@ perspectives:
     '
   key_arguments:
   - The Battle of Talas (751) transferred papermaking technology from China to the Islamic world, then to Europe
-  - Baghdad''s House of Wisdom was the knowledge hub where Greek, Persian, Indian, and Chinese learning converged
+  - Baghdad's House of Wisdom was the knowledge hub where Greek, Persian, Indian, and Chinese learning converged
   - Islamic scholars did not merely transmit ancient knowledge; they transformed it through original empirical work
   - The Geniza documents reveal commercial networks that operated across religious boundaries on trust and reputation
   sources:
@@ -431,7 +431,7 @@ perspectives:
     speaker: Ibn Khurdadhbih
     context: Book of Roads and Kingdoms, c. 870 CE, the first systematic geography of trade routes
   emphasized:
-  - Baghdad as the Silk Road''s intellectual hub, not merely a trade waypoint
+  - Baghdad as the Silk Road's intellectual hub, not merely a trade waypoint
   - Original Islamic scientific contributions (algebra, optics, medicine) built on Silk Road knowledge transfer
   - Paper technology transfer as the most consequential outcome of the Battle of Talas
   - Interfaith commercial networks that operated on trust across religious boundaries
@@ -482,7 +482,7 @@ perspectives:
   key_arguments:
   - The Black Death traveled Silk Road trade networks from Central Asia to Europe, killing 75-200 million people
   - Major pandemic outbreaks correlate with periods of intensified Silk Road commerce
-  - Disease exchange was the Silk Road''s most consequential and least celebrated function
+  - Disease exchange was the Silk Road's most consequential and least celebrated function
   - Biological exchanges (crops, animals, pathogens) reshaped ecosystems across Eurasia
   sources:
   - title: Plagues and Peoples
@@ -535,7 +535,7 @@ media:
   supabase_url: https://xryzskhgfuafyotrcdvj.supabase.co/storage/v1/object/public/history-media/silk-road/wiki_1.jpg
 - media_type: map
   title: Silk Road routes across Eurasia
-  description: Map showing the principal overland and maritime routes connecting Chang''an to Rome, including the northern
+  description: Map showing the principal overland and maritime routes connecting Chang'an to Rome, including the northern
     and southern routes around the Taklamakan Desert, the maritime route through the Indian Ocean, and the major trading cities
     along the way.
   source_url: https://commons.wikimedia.org/wiki/File:Silk_route.jpg
@@ -557,7 +557,7 @@ media:
 connections:
 - target_slug: mongol-conquest-baghdad
   connection_type: influenced
-  description: Hulagu''s sack of Baghdad (1258) destroyed the Islamic world''s greatest knowledge hub but Mongol trade policies
+  description: Hulagu's sack of Baghdad (1258) destroyed the Islamic world's greatest knowledge hub but Mongol trade policies
     subsequently revived Silk Road commerce
 - target_slug: black-death
   connection_type: caused

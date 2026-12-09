@@ -693,6 +693,10 @@ H18_KNOWN: dict[str, dict[str, str]] = {
     'angkor-khmer-empire': {
         '80': "a span the writer computed; the record states no such span: 'eighty'",
     },
+    'armenian-genocide': {
+        '235': "refuted from the record 2026-12-09 (no held source counts the arrests); the rendered audio still says it: 'two hundred and thirty five'",
+        '1939': "the Hitler line was cut from the record 2026-12-09 (no held source); the rendered audio still introduces it: 'nineteen thirty nine'",
+    },
     'ashoka-maurya-empire': {
         '2000': "not in the record: 'two thousand'",
     },
@@ -744,6 +748,9 @@ H18_KNOWN: dict[str, dict[str, str]] = {
     'gutenberg-printing-press': {
         '19': "a span the writer computed; the record states no such span: 'nineteen'",
         '4500': "not in the record: 'four and a half thousand'",
+    },
+    'haitian-revolution': {
+        '1947': "the indemnity's 1947 end date was cut from the record 2026-12-09 (Blancpain dates it 1825-1883); the audio names it as the record's: 'nineteen forty seven'",
     },
     'industrial-revolution': {
         '1763': "not in the record: 'seventeen sixty three'",
