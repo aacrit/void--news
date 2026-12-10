@@ -1,41 +1,15 @@
 {
-  "builtAt": "2026-12-09T15:12:52.956472Z",
+  "builtAt": "2026-12-10T16:33:33.636712Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "4600594a-3534-4b75-bed1-213a867ac87f",
-      "title": "Israeli Knesset Overturns Judicial Law Ahead of Confidence Vote",
+      "id": "bd7bcba5-562c-405c-8d22-3039b53606f8",
+      "title": "India and Canada Prepare Intelligence Accord During Prime Minister Modi Foreign Tour",
       "sentences": [
         {
-          "text": "Israel's Knesset voted 65-44 on Wednesday to repeal a 2025 law that altered the Judicial Selection Committee, dismantling a central component of Prime Minister Benjamin Netanyahu's judicial overhaul.",
+          "text": "Simultaneously, United States Secretary of State Marco Rubio stated on December 10 that India and the United States are close to a trade agreement but unlikely to announce it at the upcoming G20 leaders summit in Miami on December 14 and 15, noting that remaining impediments require several more weeks of attention.",
           "rule": "E-13",
-          "message": "summary puts 2025 beside \"israel knesset\", but no source sentence carrying 2025 names it and one names another \"israel ...\": \"Israel's Knesset voted 65-44 on Wednesday to repeal a 2025 law that altered the Judicial S\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "6ea6d19f-2ad7-4627-b5ca-f7f8da4252c9",
-      "title": "British-Iranian Man Charged With Spying on Foreign Office Staff",
-      "sentences": [
-        {
-          "text": "British authorities charged 45-year-old Siavash Rastinifard with engaging in conduct likely to assist a foreign intelligence service under the National Security Act 2023.",
-          "rule": "E-13",
-          "message": "summary puts 45 beside \"national security act\", but no source sentence carrying 45 names it and one names another \"national ...\": \"British authorities charged 45-year-old Siavash Rastinifard with engaging in conduct likel\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "b9667345-0324-4bd1-9b54-44e902d28ac8",
-      "title": "Representative Ocasio-Cortez Enters 2028 Senate Race to Succeed Schumer",
-      "sentences": [
-        {
-          "text": "Polling aggregation compiled by Liberty Nation's Public Square placed Ocasio-Cortez in fourth position for the 2028 Democratic presidential nomination with 11.6 percent of national primary support, trailing former vice president Kamala Harris at 21.6 percent, California Governor Gavin Newsom at 13.4 percent, and Georgia Senator Jon Ossoff at 12.3 percent.",
-          "rule": "E-13",
-          "message": "summary puts 11.6 beside \"california governor gavin newsom\", but no source sentence carrying 11.6 names it and one names another \"california ...\": \"Polling aggregation compiled by Liberty Nation's Public Square placed Ocasio-Cortez in fou\""
+          "message": "summary puts 10 beside \"united states secretary of state marco rubio\", but no source sentence carrying 10 names it and one names another \"united ...\": \"Simultaneously, United States Secretary of State Marco Rubio stated on December 10 that In\""
         }
       ],
       "points": [],

@@ -1,52 +1,53 @@
 {
- "builtAt": "2026-12-09T15:12:52.956472Z",
- "briefCreatedAt": "2026-12-09T15:12:40.284502+00:00",
+ "builtAt": "2026-12-10T16:33:33.636712Z",
+ "briefCreatedAt": "2026-12-10T16:32:51.201798+00:00",
  "products": {
   "card_headline": {
    "sentences": 30,
-   "anchored": 1,
-   "checked": 1,
+   "anchored": 5,
+   "checked": 5,
+   "byAnchor": {
+    "number": 5
+   },
    "anchorTypes": [
     "number",
     "quote"
    ],
-   "byAnchor": {
-    "number": 1
-   },
-   "coverage": 3.3
+   "coverage": 16.7
   },
   "card_summary": {
-   "sentences": 172,
-   "anchored": 50,
-   "checked": 50,
+   "sentences": 201,
+   "anchored": 67,
+   "checked": 45,
    "byAnchor": {
-    "number": 50
+    "number": 66,
+    "quote": 1
    },
    "anchorTypes": [
     "number",
     "quote"
    ],
-   "coverage": 29.1
+   "coverage": 22.4
   },
   "points": {
    "sentences": 174,
-   "anchored": 41,
-   "checked": 41,
+   "anchored": 52,
+   "checked": 34,
+   "byAnchor": {
+    "number": 52
+   },
    "anchorTypes": [
     "number",
     "quote"
    ],
-   "byAnchor": {
-    "number": 41
-   },
-   "coverage": 23.6,
-   "machinePointsExcluded": 0
+   "coverage": 19.5,
+   "machinePointsExcluded": 9
   },
   "tldr": {
-   "sentences": 19,
-   "anchored": 15,
-   "checked": 15,
-   "coverage": 78.9,
+   "sentences": 28,
+   "anchored": 23,
+   "checked": 23,
+   "coverage": 82.1,
    "anchorTypes": [
     "number",
     "name",
@@ -54,18 +55,18 @@
     "quote"
    ],
    "byAnchor": {
-    "date": 3,
-    "name": 15,
-    "number": 5
+    "date": 7,
+    "name": 18,
+    "number": 15
    },
    "groundingRan": true,
    "shipped": true
   },
   "opinion": {
-   "sentences": 16,
-   "anchored": 5,
-   "checked": 5,
-   "coverage": 31.2,
+   "sentences": 17,
+   "anchored": 6,
+   "checked": 6,
+   "coverage": 35.3,
    "anchorTypes": [
     "number",
     "name",
@@ -73,18 +74,17 @@
     "quote"
    ],
    "byAnchor": {
-    "date": 1,
-    "name": 4,
-    "number": 2
+    "name": 5,
+    "number": 4
    },
    "groundingRan": true,
    "shipped": true
   },
   "onair": {
-   "sentences": 52,
-   "anchored": 35,
-   "checked": 35,
-   "coverage": 67.3,
+   "sentences": 64,
+   "anchored": 37,
+   "checked": 37,
+   "coverage": 57.8,
    "anchorTypes": [
     "number",
     "name",
@@ -92,9 +92,9 @@
     "quote"
    ],
    "byAnchor": {
-    "date": 9,
-    "name": 29,
-    "number": 9
+    "date": 4,
+    "name": 31,
+    "number": 15
    },
    "groundingRan": true,
    "shipped": true
@@ -103,15 +103,19 @@
  "evidence": {
   "shipped": 30,
   "freshKnown": true,
-  "fresh": 30,
+  "fresh": 15,
   "states": {
-   "confirmable": 30
+   "confirmable": 18,
+   "stub rows, card not fresh": 12
   }
  },
  "audit": {
   "shipped": {
    "advisory": {
-    "E-13 misattached": 1
+    "E-13 misattached": 3
+   },
+   "cannot confirm": {
+    "E-13 misattached": 2
    }
   },
   "bench": {
@@ -122,9 +126,9 @@
  },
  "run": {
   "brief": {
-   "cut_sentences": 1,
+   "cut_sentences": 2,
    "cuts_by_reason": {
-    "name": 1
+    "number": 2
    },
    "edition": "world",
    "grounding_ran": {
@@ -134,27 +138,28 @@
    }
   },
   "onair": {
-   "cut_sentences": 1,
+   "cut_sentences": 5,
    "cuts_by_reason": {
-    "number": 1
+    "name": 1,
+    "number": 4
    },
    "grounding_ran": true
   },
-  "startedAt": "2026-12-09T14:37:29Z",
+  "startedAt": "2026-12-10T15:54:10Z",
   "stage2": {
    "candidates": 45,
-   "critique_read": 45,
+   "critique_read": 43,
    "critique_unread": 0,
-   "cut_sentences": 10,
+   "cut_sentences": 18,
    "cuts_by_reason": {
-    "number": 9,
-    "other story": 2
+    "number": 18,
+    "other story": 4
    },
-   "dropped": 0,
-   "kept_failing": 0,
-   "regenerated": 4,
+   "dropped": 1,
+   "kept_failing": 2,
+   "regenerated": 10,
    "reviewed": true,
-   "fresh": 45
+   "fresh": 30
   }
  },
  "corrections": {
@@ -176,5 +181,5 @@
   "F-5": "pass"
  },
  "floorDetail": {},
- "computedAt": "2026-12-09T15:13:05Z"
+ "computedAt": "2026-12-10T16:33:52Z"
 }

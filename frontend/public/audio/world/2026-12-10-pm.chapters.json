@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Thursday 10 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 43.909
+  },
+  {
+   "startTime": 43.909,
+   "title": "US Consumer Inflation Remains Unchanged",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "d937cf0b-6d77-439c-958b-a287aeaeae16",
+   "endTime": 134.089
+  },
+  {
+   "startTime": 134.089,
+   "title": "FBI Director Visits Moscow",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "33ac9424-e0ac-4d3d-bf3c-29746f435f3e",
+   "endTime": 214.259
+  },
+  {
+   "startTime": 214.259,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 383.729
+  },
+  {
+   "startTime": 383.729,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "New York Senate Race Tests The Limits Of Progressive Politics",
+   "endTime": 531.078
+  },
+  {
+   "startTime": 531.078,
+   "endTime": 545.279,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Weekly",
+   "promo": "weekly-02-question"
+  }
+ ]
+}

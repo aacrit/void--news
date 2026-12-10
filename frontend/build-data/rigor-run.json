@@ -1,8 +1,8 @@
 {
  "brief": {
-  "cut_sentences": 1,
+  "cut_sentences": 2,
   "cuts_by_reason": {
-   "name": 1
+   "number": 2
   },
   "edition": "world",
   "grounding_ran": {
@@ -12,72 +12,58 @@
   }
  },
  "onair": {
-  "cut_sentences": 1,
+  "cut_sentences": 5,
   "cuts_by_reason": {
-   "number": 1
+   "name": 1,
+   "number": 4
   },
   "grounding_ran": true
  },
  "stage2": {
   "candidates": 45,
-  "critique_read": 45,
+  "critique_read": 43,
   "critique_unread": 0,
-  "cut_sentences": 10,
+  "cut_sentences": 18,
   "cuts_by_reason": {
-   "number": 9,
-   "other story": 2
+   "number": 18,
+   "other story": 4
   },
-  "dropped": 0,
+  "dropped": 1,
   "fresh_ids": [
-   "063de8b6-10a4-4daa-8e25-ab7c4c03f99e",
-   "100808f9-850e-4a21-8e83-8ffa47a0c540",
-   "113f9392-d2fd-4f84-9fc1-f8b8178f302d",
-   "15a72588-7674-403b-9e61-5aa48bea284c",
-   "22703c2b-5f43-4cdb-8470-749a98da7552",
-   "27a68991-b6af-43e5-83b1-ae3b70cadee4",
-   "2914f6f1-ae11-4189-9888-e67c5e52cbdd",
-   "2d6aaa93-4375-4081-ad86-4c9fe6a0afef",
-   "363bb6ea-bf61-4178-86e2-45ded3a1b4bc",
-   "3c96be6f-28c2-4ac4-97f3-5b17db09feef",
-   "4068b487-2731-4dd1-a448-26c24519ca9e",
-   "41cb9207-8af3-445d-88be-1a182ea42428",
-   "4600594a-3534-4b75-bed1-213a867ac87f",
-   "52eaaeec-06d5-4ad0-bb0c-11b150bb4b48",
-   "5af00bf4-7b94-4bbb-97c9-8ead327239a7",
-   "5baea510-91a2-4118-ad73-2e9f884d062a",
-   "5ec8bc26-0051-4771-8945-f75c812251cc",
-   "6373470d-4091-4d6d-811d-c26f80221560",
-   "643c73a7-0fda-46d0-9678-7073bdec2c03",
-   "663372dc-7364-47cb-986d-e3cc130a9a6a",
-   "6ea6d19f-2ad7-4627-b5ca-f7f8da4252c9",
-   "848c2239-a985-4254-9740-0696b421034f",
-   "8f79ff03-df2b-4092-8e34-c490483b4e10",
-   "95514a95-c4f3-4926-bc7a-177cd0477e26",
-   "9a866b3a-e455-47d6-8d59-542f46f87a0e",
-   "a8c1b984-82b5-47b7-8b78-9714c455f238",
-   "ae154cc8-96fc-41de-86ef-0602de206b9d",
-   "b65dd785-761c-4b83-bac5-176bdc815a47",
-   "b9667345-0324-4bd1-9b54-44e902d28ac8",
-   "be22f750-9c26-45cd-b516-d4ff9b6b9047",
-   "c7f63e61-1fb2-43b2-8ad0-a5caacf37077",
-   "d7bc3a25-a255-4f90-b1da-cc6670f99354",
-   "da122d0e-355b-4dfb-9166-06417d5a58b5",
-   "dc4504b5-539e-4214-bad5-9a0f2ec9093b",
-   "de80b5f7-14cd-4910-a55c-cef200cac18e",
-   "e0df49d5-00e9-4f3f-b60b-e549fe235a1b",
-   "e6164cc8-15e9-4535-9493-7072cee5bf51",
-   "e7c233ab-c1b1-4faa-b70b-7c60b9e34f98",
-   "e93d0045-6303-4dd7-a673-4c4608c97f84",
-   "eb4a4a8b-f1be-4a28-94d9-1a745d9eb933",
-   "f12056a2-97ea-456d-ab85-e7c1187234af",
-   "f333d306-badf-4ecd-a108-cdf2d72b2144",
-   "f392ea4e-40db-4f4b-a61e-f9597bd28240",
-   "f5c042c5-dd7b-4321-9220-80bc80846241",
-   "fbe8008f-8f8f-49e7-97fc-b90cc5f3a350"
+   "10e5c4eb-ee90-49f4-b28b-5a6cb15dc38c",
+   "18d60ede-33d9-4cf1-a993-3a821edf3a01",
+   "1e1a0fa4-e5da-46be-b0fd-a3d3e3d183ac",
+   "2708cd9f-7757-405f-aa77-19acec499e1d",
+   "33ac9424-e0ac-4d3d-bf3c-29746f435f3e",
+   "33f48085-b313-4497-9ff4-625291c29be6",
+   "3d24cb89-ae71-482d-b10a-076151a4d0eb",
+   "3fd9600d-2fc4-47de-ba23-c5a26589f4c5",
+   "4641ed77-d1dc-4eaf-872f-a11414bca319",
+   "4f09b38f-16ec-406f-a1bd-62afa6416d5f",
+   "53eb1a11-9578-471d-8c71-bfe888dd16e9",
+   "57fdea1a-f1a5-422c-bac5-cf157b04063b",
+   "6c3093e6-5b0e-48a5-97f6-c9176427e962",
+   "7f19248c-4c15-482a-8040-f5214e78ba57",
+   "8660783d-122e-4db6-880d-77bdc07fec13",
+   "8d8cbf5e-feab-4aca-b9e6-92890e1bf69b",
+   "9861d224-70ca-4b6e-a501-1b936a440071",
+   "a1e29f22-a8c6-4f38-bcea-297c73740a9f",
+   "b8ba63d7-8a97-434e-80e2-530d831ad927",
+   "bd7bcba5-562c-405c-8d22-3039b53606f8",
+   "bf80938c-7c90-4800-8005-daa617cfa06b",
+   "c1a0bb7d-b0f5-4381-93d8-2f0b4d9d44bb",
+   "c9595910-0409-4554-b720-89cfd30db63c",
+   "d937cf0b-6d77-439c-958b-a287aeaeae16",
+   "da7c937a-ff09-4d09-9749-d3bfe46e1a81",
+   "dc207a6c-38db-4f41-953a-14a4163080c4",
+   "e00dff0a-b52d-4c71-922e-e06a5156fe78",
+   "eee07f81-17c9-45c6-a760-2c3e89fcc029",
+   "f605a712-ea1e-4113-ba1d-6de5031b52af",
+   "f9ab184d-b22a-4e6f-9e4d-94a54a0e8e3b"
   ],
-  "kept_failing": 0,
-  "regenerated": 4,
+  "kept_failing": 2,
+  "regenerated": 10,
   "reviewed": true
  },
- "startedAt": "2026-12-09T14:37:29Z"
+ "startedAt": "2026-12-10T15:54:10Z"
 }

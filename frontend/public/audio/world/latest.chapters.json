@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Wednesday 09 December 2026",
+ "title": "On Air \u00b7 Thursday 10 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 36.169
+   "endTime": 43.909
   },
   {
-   "startTime": 36.169,
-   "title": "North Korea Fires Multiple Short-Range Ballistic",
+   "startTime": 43.909,
+   "title": "US Consumer Inflation Remains Unchanged",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "848c2239-a985-4254-9740-0696b421034f",
-   "endTime": 131.069
+   "cluster_id": "d937cf0b-6d77-439c-958b-a287aeaeae16",
+   "endTime": 134.089
   },
   {
-   "startTime": 131.069,
-   "title": "Trump Threatens Global Troop Withdrawals and",
+   "startTime": 134.089,
+   "title": "FBI Director Visits Moscow",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "5af00bf4-7b94-4bbb-97c9-8ead327239a7",
-   "endTime": 211.137
+   "cluster_id": "33ac9424-e0ac-4d3d-bf3c-29746f435f3e",
+   "endTime": 214.259
   },
   {
-   "startTime": 211.137,
+   "startTime": 214.259,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 368.607
+   "endTime": 383.729
   },
   {
-   "startTime": 368.607,
+   "startTime": 383.729,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Missiles Reach Five Hundred Miles Across The Sea",
-   "endTime": 500.397
+   "subtitle": "New York Senate Race Tests The Limits Of Progressive Politics",
+   "endTime": 531.078
   },
   {
-   "startTime": 500.397,
-   "endTime": 514.597,
+   "startTime": 531.078,
+   "endTime": 545.279,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "Void News",
-   "promo": "site-01-twenty"
+   "subtitle": "Weekly",
+   "promo": "weekly-02-question"
   }
  ]
 }
