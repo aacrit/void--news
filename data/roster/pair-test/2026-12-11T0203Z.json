@@ -1,0 +1,205 @@
+{
+ "collected_at": "2026-12-11T02:03:45Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 28,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16359589/James-Bond-star-Robert-Pattinson-displays-thinning-hair-partying-007-director-Dune-Three-bash.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "James Bond star Robert Pattinson displays thinning hair after partying with 007 director at Dune: Part Three bash",
+      "published": "Thu, 10 Dec 2026 13:35:49 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/robert-pattinson-james-bond-secret-37965961",
+      "title": "Robert Pattinson had to keep James Bond role secret for just 20 minutes before big reveal",
+      "published": "Thu, 10 Dec 2026 22:15:51 +0000"
+     }
+    },
+    {
+     "score": 28,
+     "right": {
+      "url": "https://www.dailymail.com/crime-desk/article-16361481/Thomas-Markle-pleads-not-guilty-child-porn.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Thomas Markle pleads not guilty to child porn charges after abhorrent images found inside Los Angeles storage unit",
+      "published": "Fri, 11 Dec 2026 01:18:10 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/us-news/thomas-markle-meghan-offences-plea-37966431",
+      "title": "Meghan's dad Thomas Markle pleads not guilty to possessing child sexual abuse material",
+      "published": "Thu, 10 Dec 2026 23:03:52 +0000"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailymail.com/sport/boxing/article-16360885/Anthony-Joshua-vows-donate-chunk-earnings-Tyson-Fury-fight-homelessness-project-agreeing-10m-pay-cut-ensure-bout-took-place-home-soil.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Prince William thanks Anthony Joshua in personal message as boxing star donates a 'chunk' of earnings from Tyson Fury mega-fight to the royal's campaign to tackle homelessness",
+      "published": "Thu, 10 Dec 2026 23:22:06 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/anthony-joshua-prince-william-homelessness-37964923",
+      "title": "Anthony Joshua backs Prince William’s mission to prevent family homelessness",
+      "published": "Thu, 10 Dec 2026 22:03:25 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16361471/Celebrations-streets-Tel-Aviv-Eisenkot-Israeli-PM-Netanyahu.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Celebrations in the streets of Tel Aviv as Eisenkot takes power as Israeli PM after ousting Netanyahu",
+      "published": "Fri, 11 Dec 2026 01:47:54 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/world-news/israel-new-prime-minister-eisenkot-37951554",
+      "title": "Gadi Eisenkot: Everything to know about Israel's new Prime Minister who lost son in Gaza war",
+      "published": "Thu, 10 Dec 2026 20:26:47 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16360367/Ruth-Langsford-shares-moving-tribute-eamonn-holmes.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Ruth Langsford shares moving tribute to estranged husband Eamonn Holmes about 'life taking them in different directions' following his death aged 67",
+      "published": "Thu, 10 Dec 2026 20:27:31 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/eamonn-holmes-dead-health-battles-37965049",
+      "title": "Eamonn Holmes dies at 67 as Ruth Langsford leads tributes and funeral wishes emerge",
+      "published": "Thu, 10 Dec 2026 22:38:34 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16360839/JoJo-Siwa-rejects-split-Chris-Hughes-timeline-marriage-babies.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "JoJo Siwa rejects claims she split from Chris Hughes over timeline on marriage and babies",
+      "published": "Thu, 10 Dec 2026 21:13:34 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/jojo-siwa-chris-hughes-split-37966134",
+      "title": "Jojo Siwa reveals real reason for Chris Hughes split in pointed statement",
+      "published": "Thu, 10 Dec 2026 20:14:56 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 162,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 25,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917786",
+      "title": "WATCH: Gadi Eisenkot becomes prime minister as Knesset approves Israel's 38th government",
+      "published": "Thu, 10 Dec 2026 15:10:39 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/middle-east-news/palestinians/2026-12-10/ty-article-magazine/.premium/in-the-west-bank-all-eyes-were-on-the-knesset/000001a2-6172-d148-a9b7-e3fa4cb60000",
+      "title": "In the West Bank, all eyes were on the Knesset",
+      "published": "Thu, 10 Dec 2026 23:57:11 +0200"
+     }
+    },
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917792",
+      "title": "Nir Barkat calls on Netanyahu to resign as Likud leader to enable unity gov't with Eisenkot",
+      "published": "Thu, 10 Dec 2026 14:32:32 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-10/ty-article/.premium/likud-minister-nir-barkat-calls-on-netanyahu-to-resign-as-party-leader/000001a2-605e-ddd5-afe6-7bde0e5c0000",
+      "title": "Likud's Nir Barkat calls on Netanyahu to resign as party leader: 'We've failed'",
+      "published": "Thu, 10 Dec 2026 17:39:13 +0200"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917832",
+      "title": "Netanyahu: PM Eisenkot wants to establish a dictatorship, Arab MKs have 'guns pointed at his head'",
+      "published": "Thu, 10 Dec 2026 21:58:09 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-09/ty-article/.premium/netanyahu-skips-anti-eisenkot-rally-but-sends-fiery-message-to-1-000-protesters/000001a2-5c72-dae2-a9af-7c7a45180000",
+      "title": "Anti-Eisenkot government rally draws 1,000 as Netanyahu fires up crowd from prerecorded video",
+      "published": "Wed, 09 Dec 2026 23:22:43 +0200"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/influencers-26/50jews-26/article-908123",
+      "title": "No. 2: Benjamin Netanyahu: Shaping Israel’s politics and global image for a generation",
+      "published": "Thu, 10 Sep 2026 15:30:37 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-crime/2026-12-08/ty-article-magazine/.premium/how-the-next-government-can-repair-israels-battered-supreme-court/000001a2-573b-d148-a9b7-d7bb466a0000",
+      "title": "The steps needed to repair Israel's battered Supreme Court",
+      "published": "Tue, 08 Dec 2026 23:52:26 +0200"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917701",
+      "title": "From Netanyahu to Eisenkot: How Israel's new gov't will be sworn in and what comes next - explainer",
+      "published": "Thu, 10 Dec 2026 05:15:10 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-10/ty-article/.premium/gadi-eisenkot-becomes-israels-15th-prime-minister-after-knesset-ousts-netanyahu/000001a2-614f-dc15-a3fb-fdefb0140000",
+      "title": "Gadi Eisenkot becomes Israel's 15th prime minister after Knesset ousts Netanyahu",
+      "published": "Thu, 10 Dec 2026 22:17:05 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 131,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 311,
+    "left": 10
+   }
+  }
+ }
+}
