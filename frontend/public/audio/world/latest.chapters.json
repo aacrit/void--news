@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Thursday 10 December 2026",
+ "title": "On Air \u00b7 Friday 11 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 43.909
+   "endTime": 42.609
   },
   {
-   "startTime": 43.909,
-   "title": "US Consumer Inflation Remains Unchanged",
+   "startTime": 42.609,
+   "title": "Appeals Court Blocks Pentagon Punishment of",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "d937cf0b-6d77-439c-958b-a287aeaeae16",
-   "endTime": 134.089
+   "cluster_id": "d2108a25-d7e0-4d64-96d8-f63264c54769",
+   "endTime": 158.229
   },
   {
-   "startTime": 134.089,
-   "title": "FBI Director Visits Moscow",
+   "startTime": 158.229,
+   "title": "Nationwide Vigils Honor Slain Subway Chef",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "33ac9424-e0ac-4d3d-bf3c-29746f435f3e",
-   "endTime": 214.259
+   "cluster_id": "7267c63f-317a-4739-aa06-5c441f2ca952",
+   "endTime": 278.299
   },
   {
-   "startTime": 214.259,
+   "startTime": 278.299,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 383.729
+   "endTime": 430.099
   },
   {
-   "startTime": 383.729,
+   "startTime": 430.099,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "New York Senate Race Tests The Limits Of Progressive Politics",
-   "endTime": 531.078
+   "subtitle": "Transit Safety Demands Infrastructure Not Just Grief",
+   "endTime": 653.878
   },
   {
-   "startTime": 531.078,
-   "endTime": 545.279,
+   "startTime": 653.878,
+   "endTime": 668.079,
    "title": "Also from Void",
    "kind": "promo",
    "subtitle": "Weekly",
-   "promo": "weekly-02-question"
+   "promo": "weekly-03-shape"
   }
  ]
 }
