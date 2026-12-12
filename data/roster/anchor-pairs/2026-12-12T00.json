@@ -1,0 +1,56 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 19,
+  "a": {
+   "title": "Israel's Eisenkot vows to boost military, meets Netanyahu on first day in office",
+   "summary": "Israel's new Prime ​Minister Gadi Eisenkot vowed to boost the size of the military and expand reservist ranks on his first full day in office on Friday. Eisenkot also met his predecessor Benjamin Netanyahu, now head of the opposition.",
+   "link": "https://www.france24.com/en/middle-east/20261211-israel-s-new-pm-eisenkot-vows-to-boost-military-meets-netanyahu-on-first-day-in-office",
+   "published": "Fri, 11 Dec 2026 18:02:58 GMT"
+  },
+  "b": {
+   "title": "Eisenkot promete abrir una nueva etapa en Israel, pero enfrenta un Gobierno frágil y profundas divisiones",
+   "summary": "El nuevo primer ministro israelí, Gadi Eisenkot, prometió abrir una nueva etapa política tras desplazar a Benjamín Netanyahu, con llamados a la unidad nacional y el compromiso de investigar los fallos de seguridad del 7 de octubre de 2023. Sin embargo, su Gobierno en minoría enfrenta profundas divisiones internas y escaso margen parlamentario, mientras persisten las diferencias con sus aliados int",
+   "link": "https://www.france24.com/es/medio-oriente/20261211-eisenkot-promete-abrir-una-nueva-etapa-en-israel-pero-enfrenta-un-gobierno-fr%C3%A1gil-y-profundas-divisiones",
+   "published": "Fri, 11 Dec 2026 15:10:24 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 19,
+  "a": {
+   "title": "Israel's Eisenkot vows to boost military, meets Netanyahu on first day in office",
+   "summary": "Israel's new Prime ​Minister Gadi Eisenkot vowed to boost the size of the military and expand reservist ranks on his first full day in office on Friday. Eisenkot also met his predecessor Benjamin Netanyahu, now head of the opposition.",
+   "link": "https://www.france24.com/en/middle-east/20261211-israel-s-new-pm-eisenkot-vows-to-boost-military-meets-netanyahu-on-first-day-in-office",
+   "published": "Fri, 11 Dec 2026 18:02:58 GMT"
+  },
+  "b": {
+   "title": "Israël : quels changements avec Gadi Eisenkot ?",
+   "summary": "Gadi Eisenkot est le nouveau Premier ministre d'Israël. Pour succéder à Benjamin Netanyahu, il est parvenu à réunir une coalition très large, allant de la gauche et des partis arabes jusqu'aux ultranationalistes et aux religieux. Parviendra-t-il à maintenir un attelage aussi hétéroclite ? Le plus dur commence pour lui. Pour en parler, notre invitée : Tamar Sebok, correspondante en France du journa",
+   "link": "https://www.france24.com/fr/%C3%A9missions/le-monde-dans-tous-ses-%C3%A9tats/20261211-isra%C3%ABl-quels-changements-avec-gadi-eisenkot",
+   "published": "Fri, 11 Dec 2026 17:31:51 GMT"
+  }
+ }
+]
