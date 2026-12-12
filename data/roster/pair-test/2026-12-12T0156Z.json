@@ -1,0 +1,153 @@
+{
+ "collected_at": "2026-12-12T01:56:40Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 33,
+     "right": {
+      "url": "https://www.dailymail.com/sport/boxing/article-16362915/Rory-McIlroy-Oleksandr-Usyk-Gordon-Ramsey-Anthony-Joshua-showdown-Tyson-Fury-Paris-leads-Gypsy-Kings-support-team-family.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Paris Fury leads the Gypsy King's support team with Molly-Mae Hague as Rory McIlroy, Oleksandr Usyk and Gordon Ramsay turn out to watch Anthony Joshua's showdown with Tyson Fury",
+      "published": "Sat, 12 Dec 2026 01:00:22 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/boxing/oleksandr-usyk-tyson-fury-joshua-37970171",
+      "title": "Oleksandr Usyk calls out Tyson Fury for trilogy fight IF he beats Anthony Joshua",
+      "published": "Fri, 11 Dec 2026 20:21:12 +0000"
+     }
+    },
+    {
+     "score": 27,
+     "right": {
+      "url": "https://www.dailymail.com/sport/boxing/article-16363491/anthony-joshua-tyson-fury-cardiff.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Drama in Cardiff as drunken fan climbs onto roof next to Principality Stadium - just hours ahead of Anthony Joshua and Tyson Fury's blockbuster heavyweight clash",
+      "published": "Fri, 11 Dec 2026 23:32:05 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/tyson-fury-family-women-paris-37970107",
+      "title": "Who are the Fury women as Paris and Venezuela take in Tyson's fight with Anthony Joshua",
+      "published": "Fri, 11 Dec 2026 20:35:45 +0000"
+     }
+    },
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16363893/Andy-Burnham-scrutiny-Manchester-City.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Slippery Andy Burnham faces fresh scrutiny as No 10 FINALLY admits Prime Minister attended 54 events connected to Manchester City",
+      "published": "Sat, 12 Dec 2026 00:07:11 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/news/breaking-man-city-andy-burnham-37970167",
+      "title": "Andy Burnham releases Man City records detailing every meeting with scandal-hit club chiefs",
+      "published": "Fri, 11 Dec 2026 20:19:45 +0000"
+     }
+    },
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/sport/boxing/article-16362911/Tyson-Fury-vs-Anthony-Joshua-LIVE-British-boxings-biggest-fight-finally-arrives-10-YEAR-wait-two-nations-greatest-fighters-battle-Cardiff.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Tyson Fury vs Anthony Joshua: Gypsy King makes AJ wait with lengthy ringwalk as two of the nation's greatest ever fighters get ready for battle in Cardiff... after a 10-YEAR wait",
+      "published": "Sat, 12 Dec 2026 01:55:43 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/boxing/tyson-fury-anthony-joshua-live-37964758",
+      "title": "Tyson Fury vs Anthony Joshua LIVE: Battle of Britain underway after spine-tingling ring walks",
+      "published": "Sat, 12 Dec 2026 01:55:58 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 153,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917870",
+      "title": "Who is Israel’s 15th prime minister, Gadi Eisenkot? - explainer",
+      "published": "Fri, 11 Dec 2026 14:51:16 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-10/ty-article/.premium/gadi-eisenkot-becomes-israels-15th-prime-minister-after-knesset-ousts-netanyahu/000001a2-614f-dc15-a3fb-fdefb0140000",
+      "title": "Gadi Eisenkot becomes Israel's 15th prime minister after Knesset ousts Netanyahu",
+      "published": "Thu, 10 Dec 2026 22:17:05 +0200"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/international/article-917900",
+      "title": "Europe’s leaders cautiously hail ‘new chapter’ of Israel relations under Eisenkot",
+      "published": "Fri, 11 Dec 2026 23:15:46 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-security/2026-12-10/ty-article/.premium/eisenkot-unveils-the-ministers-he-slates-for-israels-next-security-cabinet/000001a2-5f9e-dcd2-a3ee-ffbe59360000",
+      "title": "Eisenkot unveils the ministers slated for Israel's next security cabinet",
+      "published": "Thu, 10 Dec 2026 14:08:26 +0200"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917889",
+      "title": "What has Eisenkot promised in his coalition deals to form his government? - explainer",
+      "published": "Fri, 11 Dec 2026 18:52:20 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/middle-east-news/palestinians/2026-12-10/ty-article-magazine/.premium/in-the-west-bank-all-eyes-were-on-the-knesset/000001a2-6172-d148-a9b7-e3fa4cb60000",
+      "title": "In the West Bank, all eyes were on the Knesset",
+      "published": "Thu, 10 Dec 2026 23:57:11 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 310,
+    "left": 10
+   }
+  }
+ }
+}
