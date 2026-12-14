@@ -21,6 +21,8 @@ because it sends the next session chasing a fixed bug.
 
 Issue #38 (and #31's October 4 before it) was written from the state DB's clusters for a day whose edition the F-1 gate held, so a brief, the rail's headline and three Opinion sentences came from an unpublished edition. Corrected by hand both times. Two fixes, both outside the freeze's frozen list (gates and fixes): the generator should read only `printed_stories` (what `archive.json` carries), and `weekly-digest.yml` pushes straight to main without W-T22, so the gate fires only on the NEXT branch's build-check (the `.github` half needs a hand merge).
 
+`render-history-audio.yml` has the same shape: it changes `history-audio.json` on main without re-running `export_thesis`, so T-14 goes red on the next branch (2026-12-09 to 12-14).
+
 ---
 
 ## Weekly audio: paused through the freeze (CEO 2026-12-07)

@@ -54,6 +54,13 @@ the shared story (one word of its own), so W-04 called the FIXTURE
 one-sided. The fixture now takes each column's sentences richest in its own
 words; W-04 is unchanged and its planted failures still fire.
 
+Third red behind those two: T-14 (`tests/test_history_thesis.py`). On
+2026-12-09 `render-history-audio.yml` republished the corrected Armenian,
+Cambodian and Haitian episodes (`a144116`) straight to main, un-withdrawing
+them in `history-audio.json`, without re-running `export_thesis`. The three
+served theses kept `startTime: null` on every episode mark. Re-exported; only
+the start times changed. No branch had reached T-14 since, so nothing saw it.
+
 ---
 
 ## History audio: the three scripts that still spoke WS8's refuted claims (2026-12-09, WS10)
