@@ -1,0 +1,153 @@
+{
+ "collected_at": "2026-12-13T00:37:29Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 27,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16364789/Benefits-claimants-half-price-Amazon-Prime-Universal-Credit.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Benefits claimants offered half-price Amazon Prime membership as firm becomes latest to offer discounts to people on Universal Credit",
+      "published": "Sat, 12 Dec 2026 19:49:34 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/prime-membership-universal-credit-amazon-37972444",
+      "title": "Amazon offers half price Prime membership to those on Universal Credit",
+      "published": "Sat, 12 Dec 2026 22:44:22 +0000"
+     }
+    },
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16365051/Lacey-Turner-forced-QUIT-Strictly-week-grand-final-injury-rehearsals-live-semi-scheduling-chaos.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Strictly favourite Lacey Turner is forced to QUIT just a week before the grand final after injuring her foot during rehearsals - as live semi-final show is hit with scheduling chaos",
+      "published": "Sat, 12 Dec 2026 20:58:18 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/strictly-come-dancing-lacey-turner-37972161",
+      "title": "Lacey Turner pulls out of Strictly Come Dancing after suffering injury hours before semi-final",
+      "published": "Sat, 12 Dec 2026 18:58:27 +0000"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16364919/Die-Hard-actor-Al-Leong-dead-74.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Die Hard actor Al Leong dead at 74: Star of Christmas classic became known as 'the most killed man in Hollywood'",
+      "published": "Sat, 12 Dec 2026 19:56:19 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/al-leong-dead-die-hard-37972136",
+      "title": "Die Hard star nicknamed 'most killed man in Hollywood' dies at 74",
+      "published": "Sat, 12 Dec 2026 22:45:10 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16365401/Strictlys-Delta-Goodrem-scores-40-series-fans-say-singer-deserves-Glitterball-favourite-Lacey-Turner-withdraw-ahead-final.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Strictly's Delta Goodrem scores first 40 of the series as fans say singer deserves the Glitterball after favourite Lacey Turner has to withdraw ahead of final",
+      "published": "Sat, 12 Dec 2026 23:39:41 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/strictly-come-dancing-semi-final-37971892",
+      "title": "Strictly semi-final LIVE: Delta Goodrem gets first 40 of the series after fabulous Charleston",
+      "published": "Sat, 12 Dec 2026 22:21:35 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917939",
+      "title": "Ex-MK hints Likud lawmakers could join Eisenkot government after Barkat urges Netanyahu to quit",
+      "published": "Sat, 12 Dec 2026 16:04:36 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-10/ty-article/.premium/gadi-eisenkot-becomes-israels-15th-prime-minister-after-knesset-ousts-netanyahu/000001a2-614f-dc15-a3fb-fdefb0140000",
+      "title": "Gadi Eisenkot becomes Israel's 15th prime minister after Knesset ousts Netanyahu",
+      "published": "Thu, 10 Dec 2026 22:17:05 +0200"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/opinion/article-917741",
+      "title": "What political leaders are willing to sacrifice to win – in Israel and the US - opinion",
+      "published": "Sat, 12 Dec 2026 21:34:39 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/middle-east-news/palestinians/2026-12-10/ty-article-magazine/.premium/in-the-west-bank-all-eyes-were-on-the-knesset/000001a2-6172-d148-a9b7-e3fa4cb60000",
+      "title": "In the West Bank, all eyes were on the Knesset",
+      "published": "Thu, 10 Dec 2026 23:57:11 +0200"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/article-917943",
+      "title": "Eisenkot holds first meetings with Shin Bet, Mossad chiefs amid uncertainty over their positions",
+      "published": "Sat, 12 Dec 2026 16:34:14 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-11/ty-article/.premium/eisenkot-meets-with-shin-bet-mossad-chiefs-sources-neither-was-asked-to-quit/000001a2-6674-d770-afb7-e67fa1e90000",
+      "title": "Eisenkot meets with Shin Bet's Zini and Mossad's Gofman; Sources say neither was asked to resign",
+      "published": "Fri, 11 Dec 2026 21:02:34 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 308,
+    "left": 10
+   }
+  }
+ }
+}

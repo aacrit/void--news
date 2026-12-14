@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Friday 11 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 42.609
+  },
+  {
+   "startTime": 42.609,
+   "title": "Appeals Court Blocks Pentagon Punishment of",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "d2108a25-d7e0-4d64-96d8-f63264c54769",
+   "endTime": 158.229
+  },
+  {
+   "startTime": 158.229,
+   "title": "Nationwide Vigils Honor Slain Subway Chef",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "7267c63f-317a-4739-aa06-5c441f2ca952",
+   "endTime": 278.299
+  },
+  {
+   "startTime": 278.299,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 430.099
+  },
+  {
+   "startTime": 430.099,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Transit Safety Demands Infrastructure Not Just Grief",
+   "endTime": 653.878
+  },
+  {
+   "startTime": 653.878,
+   "endTime": 668.079,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Weekly",
+   "promo": "weekly-03-shape"
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{
+  "builtAt": "2026-12-12T15:59:35.919724Z",
+  "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
+  "cards": [
+    {
+      "id": "6f267d05-33ba-47a7-8663-da3fc4220ad9",
+      "title": "Appeals Court Bars Pentagon From Disciplining Senator Mark Kelly Over Video",
+      "sentences": [
+        {
+          "text": "A divided panel of the U.S. Court of Appeals for the District of Columbia Circuit ruled 2-1 on December 11 to uphold a preliminary injunction barring Defense Secretary Pete Hegseth from disciplining Democratic Senator Mark Kelly.",
+          "rule": "E-13",
+          "message": "summary puts 11 beside \"democratic senator mark kelly\", but no source sentence carrying 11 names it and one names another \"democratic ...\": \"A divided panel of the U.S. Court of Appeals for the District of Columbia Circuit ruled 2-\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "91fa5da3-6d30-49d1-95a8-dbdf5f99300b",
+      "title": "Israeli Strikes Kill 15 in Gaza During Eisenkot's First Days as Premier",
+      "sentences": [
+        {
+          "text": "Israeli air strikes killed at least 15 Palestinians across the Gaza Strip on December 11 and 12, coinciding with the first two full days of Gadi Eisenkot's tenure as Israeli prime minister.",
+          "rule": "E-13",
+          "message": "summary puts 15 beside \"gaza strip\", but no source sentence carrying 15 names it and one names another \"gaza ...\": \"Israeli air strikes killed at least 15 Palestinians across the Gaza Strip on December 11 a\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "a676cf7b-4dc7-475f-b8d2-4c0d257bf3a9",
+      "title": "Anthony Joshua Defeats Tyson Fury by Majority Decision in Cardiff Bout",
+      "sentences": [
+        {
+          "text": "The fight ended a decade of public anticipation between the two British heavyweights, who both stood to earn an estimated £75 million from the Netflix-streamed event.",
+          "rule": "E-13",
+          "message": "summary states 75, which appears in none of the source articles: source it or cut it"
+        }
+      ],
+      "points": [
+        {
+          "text": "The Mirror reported financial details indicating each fighter would earn approximately £75 million, while Nigerian sources emphasized official state congratulations from President Bola Tinubu.",
+          "rule": "E-13",
+          "message": "summary states 75, which appears in none of the source articles: source it or cut it"
+        }
+      ],
+      "left": []
+    },
+    {
+      "id": "579d203d-722d-4e1a-83fa-261dce16cc82",
+      "title": "Airlines Report Data Breaches Affecting Hundreds of Thousands of Passengers",
+      "sentences": [
+        {
+          "text": "In a separate incident, Hungary-based Wizz Air reports that an unauthorized third party accessed customer email addresses and password hashes, while payment details remained unaffected.",
+          "rule": "E-16",
+          "message": "sentence opens on \"In a separate incident\", announcing another story: \"In a separate incident, Hungary-based Wizz Air reports that an unauthorized third party ac\""
+        }
+      ],
+      "points": [],
+      "left": []
+    }
+  ]
+}

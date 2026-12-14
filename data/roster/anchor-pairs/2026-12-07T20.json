@@ -1,0 +1,38 @@
+[
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 19,
+  "a": {
+   "title": "Controversial new Notre-Dame windows unveiled in Paris",
+   "summary": "French President Emmanuel Macron was on hand to inaugurate new stained-glass windows at Notre-Dame cathedral in Paris on Monday. But the latest addition to the landmark is causing some controversy. Modern stained glass windows by artist Claire Tabouret are replacing some of the 19th century glass, despite the fact the old windows were not damaged by the 2019 fire. Opinion in France is divided on t",
+   "link": "https://www.france24.com/en/video/20261207-controversial-new-notre-dame-windows-unveiled-in-paris",
+   "published": "Mon, 07 Dec 2026 15:59:11 GMT"
+  },
+  "b": {
+   "title": "Notre-Dame: Macron asiste a la inauguración de seis vidrieras que están causando controversia",
+   "summary": "El presidente francés, Emmanuel Macron, visita la catedral de Notre-Dame de Paris para la inauguración de seis nuevas vidrieras diseñadas como un símbolo del \"renacimiento\" del emblemático templo tras el devastador incendio de 2019. Demasiado contemporáneas para algunos gustos, dividen a \"Antiguos\" y \"Modernos\", mientras que otros denuncian un \"acto caprichoso\" impuesto por el presidente.",
+   "link": "https://www.france24.com/es/cultura/20261207-notre-dame-macron-asiste-a-la-inauguraci%C3%B3n-de-seis-vidrieras-que-est%C3%A1n-causando-controversia",
+   "published": "Mon, 07 Dec 2026 18:56:51 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 19,
+  "a": {
+   "title": "Controversial new Notre-Dame windows unveiled in Paris",
+   "summary": "French President Emmanuel Macron was on hand to inaugurate new stained-glass windows at Notre-Dame cathedral in Paris on Monday. But the latest addition to the landmark is causing some controversy. Modern stained glass windows by artist Claire Tabouret are replacing some of the 19th century glass, despite the fact the old windows were not damaged by the 2019 fire. Opinion in France is divided on t",
+   "link": "https://www.france24.com/en/video/20261207-controversial-new-notre-dame-windows-unveiled-in-paris",
+   "published": "Mon, 07 Dec 2026 15:59:11 GMT"
+  },
+  "b": {
+   "title": "Notre-Dame : six vitraux controversés dévoilés en présence de Macron",
+   "summary": "Deux ans jour pour jour après la réouverture de Notre-Dame, Emmanuel Macron et l'archevêque de Paris ont dévoilé ce lundi six nouveaux vitraux contemporains. Leur installation continue toutefois de susciter la controverse : une pétition opposée au projet a recueilli environ 350 000 signatures et deux procédures judiciaires sont toujours en cours. Reportage France 2.",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261207-notre-dame-six-vitraux-controvers%C3%A9s-d%C3%A9voil%C3%A9s-en-pr%C3%A9sence-de-macron",
+   "published": "Mon, 07 Dec 2026 16:16:19 GMT"
+  }
+ }
+]

@@ -1,0 +1,166 @@
+{
+ "collected_at": "2026-12-09T23:44:05Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 31,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16357977/Robert-Pattinson-director-Villeneuve-Dune-3-premiere-Bond.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Robert Pattinson reveals he knew about his Bond role for just 20 minutes before spotting his face on a billboard as he joins 007 director Denis Villeneuve at the Dune 3 premiere",
+      "published": "Wed, 09 Dec 2026 22:35:36 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/gallery/dune-3-premiere-zendaya-timothee-37961840",
+      "title": "Zendaya stuns in holographic outfit at Dune 3 premiere as Timothée Chamalet debuts new hairstyle",
+      "published": "Wed, 9 Dec 2026 21:06:50 +0000"
+     }
+    },
+    {
+     "score": 29,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16356193/war-russia-2028-estonia-warns-british-troops-dig-trenches.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "War with Russia 'could come by 2028' if NATO does not strengthen its defences, Estonia warns - as British troops arrive to dig miles of trenches",
+      "published": "Wed, 09 Dec 2026 17:06:44 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/world-news/russia-war-nato-british-troops-37961455",
+      "title": "Estonia warns Russia could attack by 2028 as British troops dig miles of trenches",
+      "published": "Wed, 9 Dec 2026 20:02:45 +0000"
+     }
+    },
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16356771/Arsenal-vs-Real-Madrid-Champions-League-Liverpool-vs-Porto-LIVE.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Arsenal vs Real Madrid - Champions League: Reaction as Jose Mourinho's men win SIX-GOAL thriller and Liverpool are stunned by Porto",
+      "published": "Wed, 09 Dec 2026 23:30:37 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/news/arsenal-real-madrid-champions-league-37962069",
+      "title": "'Behind you is a snake' - Real Madrid dressing room footage causes stir at Arsenal",
+      "published": "Wed, 9 Dec 2026 22:58:19 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16357781/British-people-Russia-Zelensky-UK-government.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "We don't hate British people, Russia insists after Zelensky's warning - but says 'UK government must change course'",
+      "published": "Wed, 09 Dec 2026 23:19:39 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/world-news/russia-uk-warning-zelensky-putin-37962092",
+      "title": "Russia issues four-word warning to UK after Zelensky claims Putin considers Britain an 'enemy'",
+      "published": "Wed, 9 Dec 2026 23:25:46 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16358233/Paedophile-politician-Jeffrey-Donaldson-rushed-hospital-attacked-prison.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Paedophile politician Jeffrey Donaldson is rushed to hospital after being attacked in prison",
+      "published": "Wed, 09 Dec 2026 22:37:35 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/paedophile-ex-dup-leader-jeffrey-37961940",
+      "title": "Paedophile ex-DUP leader Jeffrey Donaldson 'assaulted in prison and rushed to hospital'",
+      "published": "Wed, 9 Dec 2026 21:06:15 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 129,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917670",
+      "title": "Yashar MK Elyasaf Peretz announces he will vote against Eisenkot-led government",
+      "published": "Wed, 09 Dec 2026 18:14:19 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-08/ty-article/.premium/yashar-mk-chili-tropper-breaks-with-eisenkot-resigns-from-knesset/000001a2-56ed-d619-adb3-7fff44060000",
+      "title": "Yashar MK Chili Tropper breaks with Eisenkot, resigns from Knesset",
+      "published": "Tue, 08 Dec 2026 20:53:13 +0200"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.jpost.com/diaspora/article-917682",
+      "title": "Shalom Hartman Institute to ordain its first North American rabbis amid rabbinic shortage",
+      "published": "Wed, 09 Dec 2026 21:51:29 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/jewish/2026-12-10/ty-article-magazine/.premium/a-new-path-to-the-american-rabbinate-without-quitting-your-day-job/000001a2-5d0a-dae2-a9af-7d6a2ce30000",
+      "title": "A new path to the American rabbinate, without quitting your day job",
+      "published": "Thu, 10 Dec 2026 01:28:14 +0200"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/influencers-26/50jews-26/article-908123",
+      "title": "No. 2: Benjamin Netanyahu: Shaping Israel’s politics and global image for a generation",
+      "published": "Thu, 10 Sep 2026 15:30:37 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-crime/2026-12-08/ty-article-magazine/.premium/how-the-next-government-can-repair-israels-battered-supreme-court/000001a2-573b-d148-a9b7-d7bb466a0000",
+      "title": "The steps needed to repair Israel's battered Supreme Court",
+      "published": "Tue, 08 Dec 2026 23:52:26 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 315,
+    "left": 10
+   }
+  }
+ }
+}

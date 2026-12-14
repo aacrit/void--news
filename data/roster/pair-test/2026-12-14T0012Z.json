@@ -1,0 +1,167 @@
+{
+ "collected_at": "2026-12-14T00:12:15Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 32,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16366063/The-feud-engulfing-Monthy-Pythons-stars-Michael-Palin-says-not-sure-truce-possible-John-Cleese-said-Eric-Idle-loathe-other.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "The feud engulfing Monty Python: Michael Palin says he is 'not sure truce is possible' between co-stars after John Cleese said he and Eric Idle 'loathe each other'",
+      "published": "Sun, 13 Dec 2026 17:12:55 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/michael-palin-monty-python-feud-37974021",
+      "title": "Michael Palin 'not sure truce is possible' as he addresses Monty Python 'feud'",
+      "published": "Sun, 13 Dec 2026 20:52:15 +0000"
+     }
+    },
+    {
+     "score": 27,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16366483/Strictly-Come-Dancings-finalists-revealed-Dani-Dyer-Nikita-Kuzmin-Lacey-Turner-withdraw-broken-rib.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Strictly Come Dancing's finalists are revealed as Dani Dyer and Nikita Kuzmin are the last couple to be eliminated - after Lacey Turner was forced to withdraw with a 'broken rib'",
+      "published": "Sun, 13 Dec 2026 23:12:19 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/strictly-come-dancing-semi-final-37971892",
+      "title": "Strictly semi-final LIVE: Dani Dyer tears up as she is eliminated ahead of final",
+      "published": "Sun, 13 Dec 2026 20:31:06 +0000"
+     }
+    },
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16366647/Andrew-Mountbatten-Windsor-seen-reported-Buckingham-Palace-concerns-Princes-financial-contacts.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Andrew Mountbatten-Windsor is seen for the first time in months as it is reported Buckingham Palace 'had concerns about the then-Prince's financial contacts in 2019'",
+      "published": "Sun, 13 Dec 2026 22:44:34 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/andrew-mountbatten-windsor-north-korea-37973429",
+      "title": "Buckingham Palace 'issued warning over Andrew Mountbatten-Windsor's business links to North Korea'",
+      "published": "Sun, 13 Dec 2026 19:51:20 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16166809/Laura-Woods-gives-birth-second-child-baby-girl-fiance-Adam-Collard.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Laura Woods gives birth to her second child! Presenter welcomes a baby girl with fiancé Adam Collard as the couple reveal the newborn's sweet name",
+      "published": "Sun, 13 Dec 2026 17:14:53 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/adam-collard-laura-woods-baby-37974255",
+      "title": "Love Island star Adam Collard and sports presenter Laura Woods welcome their second child",
+      "published": "Sun, 13 Dec 2026 22:58:15 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16366127/Harry-Kane-BBC-SPOTY-England.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Harry Kane is crowned Sports Personality of the Year in glitzy ceremony - becoming just the sixth male footballer to win BBC crown",
+      "published": "Sun, 13 Dec 2026 23:44:40 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/sports-personality-of-the-year-37973829",
+      "title": "Back of the net! Harry Kane wins Sports Personality of the Year 2026",
+      "published": "Sun, 13 Dec 2026 20:18:15 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 109,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918055",
+      "title": "Eisenkot expected to meet US President Trump next week at Mar-a-Lago, source tells 'Post'",
+      "published": "Sun, 13 Dec 2026 17:42:28 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-12/ty-article/.premium/report-trump-to-condition-saudi-nuclear-deal-on-normalization-with-israel/000001a2-68d0-d6f3-aff7-7ef7c2250000",
+      "title": "Report: Trump to condition Saudi nuclear deal on normalization with Israel",
+      "published": "Sat, 12 Dec 2026 08:53:12 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.indiatoday.in/india/story/pm-modi-g20-summit-miami-live-updates-donald-trump-bilateral-meeting-india-us-trade-deal-3060576-2026-12-13?utm_source=rss",
+      "title": "Live: PM Modi holds bilateral meeting with UK PM Andy Burnham on sidelines of G20 Summit",
+      "published": "Sun, 13 Dec 2026 23:43:53 +0530"
+     },
+     "left": {
+      "url": "https://www.thehindu.com/news/national/pm-narendra-modi-four-nation-tour-canada-mark-carney-usa-g20-meet-trump-bilateral-talks-live-updates-december-13-2026/article71809879.ece",
+      "title": "PM Modi four-nation tour LIVE: PM Modi holds bilateral meeting with U.K. Prime Minister Andy Burnham",
+      "published": "Mon, 14 Dec 2026 05:35:26 +0530"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/erdogan-calls-for-grand-consensus-amid-terror-free-turkiye-success",
+      "title": "Erdoğan calls for ‘grand consensus’ amid terror-free Türkiye success",
+      "published": "Thu, 01 Oct 2026 14:09:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 309,
+    "left": 10
+   }
+  }
+ }
+}

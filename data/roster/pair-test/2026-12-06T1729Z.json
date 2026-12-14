@@ -1,0 +1,114 @@
+{
+ "collected_at": "2026-12-06T17:29:02Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 31,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16348671/Katherine-Ryan-Mariella-Frostrup-Victoria-Beckham.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Katherine Ryan brands I'm A Celeb's Mariella Frostrup 'the biggest cow in Australia' on Have I Got News For You - weeks after sparking complaints with Victoria Beckham slur",
+      "published": "Sun, 06 Dec 2026 15:19:15 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/im-celeb-star-mariella-frostrup-37949976",
+      "title": "I'm A Celeb star Mariella Frostrup branded 'biggest cow in Australia' by Katherine Ryan",
+      "published": "Sun, 6 Dec 2026 14:53:15 +0000"
+     }
+    },
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16342553/Newcastle-vs-Sunderland-Tottenham-Arsenal-Premier-League-LIVE.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Tottenham vs Arsenal - Premier League: Mohammed Kudus' stunning goal gives Spurs the lead",
+      "published": "Sun, 06 Dec 2026 17:27:07 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/match-reports/newcastle-sunderland-premier-league-highlights-37950369",
+      "title": "Sunderland beat Newcastle AGAIN as Amar Dedic suffers Tyne-Wear derby nightmare",
+      "published": "Sun, 6 Dec 2026 15:59:40 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16349049/Manchester-United-protest-group-Carrington-siege-warns-continue-wage-war-against-clubs-hierarchy-insists-demonstrations-NOT-against-players-Mauricio-Pochettino.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Manchester United protest group behind Carrington siege warns it will continue to wage war against the club's hierarchy - and insists demonstrations are NOT against the players or Mauricio Pochettino",
+      "published": "Sun, 06 Dec 2026 15:37:53 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/news/manchester-united-protest-carrington-statement-37950300",
+      "title": "Man Utd supporters' group issue ominous warning after Carrington protest - 'Not the end'",
+      "published": "Sun, 6 Dec 2026 16:08:32 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-917307",
+      "title": "Iran-linked Handala hackers leak Eisenkot family photos, threaten to expose sensitive IDF plans",
+      "published": "Sun, 06 Dec 2026 16:30:21 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-security/2026-12-06/ty-article/.premium/iran-linked-hackers-leak-eisenkots-personal-photos-threaten-his-daughter/000001a2-4b59-dee8-a5be-effd08ee0000",
+      "title": "Iran-linked hackers leak Eisenkot's personal photos, threaten his daughter",
+      "published": "Sun, 06 Dec 2026 15:16:49 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 312,
+    "left": 10
+   }
+  }
+ }
+}

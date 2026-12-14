@@ -1,0 +1,92 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 18,
+  "a": {
+   "title": "Friedrich Merz has low expectations for Trump&apos;s G20-Summit in Miami",
+   "summary": "The guest list and agenda for the G20 summit in Florida are sources of concern for German Chancellor Friedrich Merz. And, to top it all off, Donald Trump has again spoken out in favor of Germany&apos;s far-right AfD.",
+   "link": "https://www.dw.com/en/friedrich-merz-has-low-expectations-for-trump-s-g20-summit-in-miami/a-80204695?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "G20-Gipfel ist eine Provokation für Merz",
+   "summary": "Die Gästeliste und die Agenda des G20-Treffens in Florida sind für den Bundeskanzler ein Ärgernis. Und dann lobt Donald Trump auch noch die AfD.",
+   "link": "https://www.dw.com/de/g20-gipfel-ist-eine-provokation-für-merz/a-80199323?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 18,
+  "a": {
+   "title": "Lisnard slams France's high taxes and blasts \"bureaucratic madness\"",
+   "summary": "David Lisnard, the liberal mayor of Cannes shaking up the 2027 French presidential race, held his first major campaign rally in Lyon on Sunday, calling for a \"spirit of independence\" in front of 15,000 supporters. The right-wing candidate has emerged as a significant contender in an election race marked by bitter division between supporters of far-right frontrunner Marine Le Pen and the hard-left'",
+   "link": "https://www.france24.com/en/lisnard-slams-france-s-high-taxes-and-blasts-bureaucratic-madness",
+   "published": "Sun, 13 Dec 2026 17:08:39 GMT"
+  },
+  "b": {
+   "title": "Informe desde Lyon: ¿quién es David Lisnard, el derechista que desafía a Le Pen?",
+   "summary": "David Lisnard, alcalde de Cannes desde 2014 y líder del partido de derecha liberal Nueva Energía, se perfila como una de las sorpresas de la carrera presidencial francesa de 2027. Su ascenso en las encuestas lo sitúa como un posible rival de Marine Le Pen. Desde Lyon, donde celebra su primer gran mitin, el candidato busca consolidar su posición con propuestas de reducción del gasto público, rebaja",
+   "link": "https://www.france24.com/es/video/20261213-informe-desde-lyon-qui%C3%A9n-es-david-lisnard-el-derechista-que-desaf%C3%ADa-a-le-pen",
+   "published": "Sun, 13 Dec 2026 14:38:32 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 19,
+  "a": {
+   "title": "Trump to host G20 in Florida on Monday",
+   "summary": "US President Donald Trump is hosting this year’s G20 summit at his own golf resort in Florida, with world leaders arriving in Miami this Sunday. Trump says Russian President Vladimir Putin will take part via video link, while Ukraine has not been invited. The summit comes after a major midterm defeat for Trump’s party, with the US president seeking to reaffirm his influence on the international st",
+   "link": "https://www.france24.com/en/trump-to-host-g20-in-florida-on-monday",
+   "published": "Sun, 13 Dec 2026 13:39:19 GMT"
+  },
+  "b": {
+   "title": "Les dirigeants du G20 arrivent à Miami, Poutine attendu en visioconférence",
+   "summary": "Des dirigeants mondiaux arrivent dimanche à Miami pour le sommet du G20, auquel le président russe Vladimir Poutine devrait participer par visioconférence selon l'hôte Donald Trump avec, au coeur des discussions, la guerre en Ukraine et un dîner avec le président chinois, Xi Jinping.",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261213-les-dirigeants-du-g20-arrivent-%C3%A0-miami-poutine-attendu-en-visioconf%C3%A9rence",
+   "published": "Sun, 13 Dec 2026 15:33:16 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 18,
+  "a": {
+   "title": "Lisnard slams France's high taxes and blasts \"bureaucratic madness\"",
+   "summary": "David Lisnard, the liberal mayor of Cannes shaking up the 2027 French presidential race, held his first major campaign rally in Lyon on Sunday, calling for a \"spirit of independence\" in front of 15,000 supporters. The right-wing candidate has emerged as a significant contender in an election race marked by bitter division between supporters of far-right frontrunner Marine Le Pen and the hard-left'",
+   "link": "https://www.france24.com/en/lisnard-slams-france-s-high-taxes-and-blasts-bureaucratic-madness",
+   "published": "Sun, 13 Dec 2026 17:08:39 GMT"
+  },
+  "b": {
+   "title": "\"Il fait du bien\" : à Lyon, le pari libéral de David Lisnard séduit les déçus de LR",
+   "summary": "Le candidat de Nouvelle Énergie David Lisnard a tenu dimanche son premier grand meeting de campagne à Eurexpo, devant près de 15 000 personnes. n défendant son projet libéral, le maire de Cannes a voulu faire de cette démonstration un rendez-vous avec ses soutiens. Parmi eux, beaucoup disent retrouver l'espoir en la politique.",
+   "link": "https://www.france24.com/fr/france/20261213-il-se-passe-quelque-chose-lyon-electeurs-de-david-lisnard-veulent-croire-nouvel-espoir-presidentielle-2027-france",
+   "published": "Sun, 13 Dec 2026 21:34:44 GMT"
+  }
+ }
+]
