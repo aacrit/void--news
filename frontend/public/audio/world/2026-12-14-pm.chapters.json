@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Monday 14 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 40.649
+  },
+  {
+   "startTime": 40.649,
+   "title": "British Sanctions Russian Intelligence Unit",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "8047d8dc-06d1-40e9-b0ad-010b4efbc26f",
+   "endTime": 150.208
+  },
+  {
+   "startTime": 150.208,
+   "title": "Israeli Cabinet Approves Inquiry",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "70f5ff50-4432-4cfd-b3ab-5e24bf51324a",
+   "endTime": 217.138
+  },
+  {
+   "startTime": 217.138,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 392.368
+  },
+  {
+   "startTime": 392.368,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Civilian Communities Pay the Price for Military Industrial Neglect",
+   "endTime": 595.777
+  },
+  {
+   "startTime": 595.777,
+   "endTime": 609.978,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Void News",
+   "promo": "site-01-twenty"
+  }
+ ]
+}

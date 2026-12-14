@@ -1,60 +1,47 @@
 {
-  "builtAt": "2026-12-12T15:59:35.919724Z",
+  "builtAt": "2026-12-14T22:34:50.925952Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "6f267d05-33ba-47a7-8663-da3fc4220ad9",
-      "title": "Appeals Court Bars Pentagon From Disciplining Senator Mark Kelly Over Video",
+      "id": "058f94f1-d7a4-4eb1-892e-2dd52b4fb08a",
+      "title": "Australia Marks First Anniversary of Fatal Bondi Beach Hanukkah Mass Shooting",
       "sentences": [
         {
-          "text": "A divided panel of the U.S. Court of Appeals for the District of Columbia Circuit ruled 2-1 on December 11 to uphold a preliminary injunction barring Defense Secretary Pete Hegseth from disciplining Democratic Senator Mark Kelly.",
+          "text": "Around one thousand people observed a minute of silence at 6:42 p.m., marking the moment two gunmen opened fire at Archer Park on December 14, 2025.",
           "rule": "E-13",
-          "message": "summary puts 11 beside \"democratic senator mark kelly\", but no source sentence carrying 11 names it and one names another \"democratic ...\": \"A divided panel of the U.S. Court of Appeals for the District of Columbia Circuit ruled 2-\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "91fa5da3-6d30-49d1-95a8-dbdf5f99300b",
-      "title": "Israeli Strikes Kill 15 in Gaza During Eisenkot's First Days as Premier",
-      "sentences": [
-        {
-          "text": "Israeli air strikes killed at least 15 Palestinians across the Gaza Strip on December 11 and 12, coinciding with the first two full days of Gadi Eisenkot's tenure as Israeli prime minister.",
-          "rule": "E-13",
-          "message": "summary puts 15 beside \"gaza strip\", but no source sentence carrying 15 names it and one names another \"gaza ...\": \"Israeli air strikes killed at least 15 Palestinians across the Gaza Strip on December 11 a\""
-        }
-      ],
-      "points": [],
-      "left": []
-    },
-    {
-      "id": "a676cf7b-4dc7-475f-b8d2-4c0d257bf3a9",
-      "title": "Anthony Joshua Defeats Tyson Fury by Majority Decision in Cardiff Bout",
-      "sentences": [
-        {
-          "text": "The fight ended a decade of public anticipation between the two British heavyweights, who both stood to earn an estimated £75 million from the Netflix-streamed event.",
-          "rule": "E-13",
-          "message": "summary states 75, which appears in none of the source articles: source it or cut it"
+          "message": "summary states 42, which appears in none of the source articles: source it or cut it"
         }
       ],
       "points": [
         {
-          "text": "The Mirror reported financial details indicating each fighter would earn approximately £75 million, while Nigerian sources emphasized official state congratulations from President Bola Tinubu.",
+          "text": "A minute of silence occurred at 6:42 p.m., matching the time the first shots were fired at the Hanukkah gathering.",
           "rule": "E-13",
-          "message": "summary states 75, which appears in none of the source articles: source it or cut it"
+          "message": "summary states 42, which appears in none of the source articles: source it or cut it"
         }
       ],
       "left": []
     },
     {
-      "id": "579d203d-722d-4e1a-83fa-261dce16cc82",
-      "title": "Airlines Report Data Breaches Affecting Hundreds of Thousands of Passengers",
+      "id": "ee14c07e-68b1-4af8-964f-7c32e40eaadd",
+      "title": "Former Canadian Prime Minister Paul Martin Dies at Age 88",
       "sentences": [
         {
-          "text": "In a separate incident, Hungary-based Wizz Air reports that an unauthorized third party accessed customer email addresses and password hashes, while payment details remained unaffected.",
-          "rule": "E-16",
-          "message": "sentence opens on \"In a separate incident\", announcing another story: \"In a separate incident, Hungary-based Wizz Air reports that an unauthorized third party ac\""
+          "text": "Before assuming the premiership, Martin served as finance minister from 1993 to 2002 under Prime Minister Jean Chretien.",
+          "rule": "E-13",
+          "message": "summary puts 1993 beside \"prime minister jean chretien\", but no source sentence carrying 1993 names it and one names another \"prime ...\": \"Before assuming the premiership, Martin served as finance minister from 1993 to 2002 under\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "2a05cb9c-25b8-48d2-a505-9f4ed28e6d40",
+      "title": "UK Defence Chief Warns of Heightened Hybrid Threats and Preparedness Gaps",
+      "sentences": [
+        {
+          "text": "Prime Minister Andy Burnham stated during travel to the Group of 20 summit in Miami that the United Kingdom experienced a cyber-attack on its energy sector in June that was almost certainly carried out by the Federal Security Service.",
+          "rule": "E-13",
+          "message": "summary states 20, which appears in none of the source articles: source it or cut it"
         }
       ],
       "points": [],
