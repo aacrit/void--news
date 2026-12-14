@@ -102,5 +102,14 @@
     "classes": [
       "weekly-off-week-content"
     ]
+  },
+  {
+    "week_start": "2026-12-07",
+    "corrected_on": "2026-12-14",
+    "section": "The Week in Brief",
+    "text": "The Week in Brief, the day by day rail and the Opinion carried material from Sunday, December 13, an edition that was never published: a brief on protests in Tel Aviv, that day's headline, and three Opinion sentences on the same protests. All of it was removed.",
+    "classes": [
+      "weekly-off-week-content"
+    ]
   }
 ]

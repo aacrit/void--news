@@ -17,6 +17,12 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## Weekly: an issue can carry a day that never printed (2026-12-14)
+
+Issue #38 (and #31's October 4 before it) was written from the state DB's clusters for a day whose edition the F-1 gate held, so a brief, the rail's headline and three Opinion sentences came from an unpublished edition. Corrected by hand both times. Two fixes, both outside the freeze's frozen list (gates and fixes): the generator should read only `printed_stories` (what `archive.json` carries), and `weekly-digest.yml` pushes straight to main without W-T22, so the gate fires only on the NEXT branch's build-check (the `.github` half needs a hand merge).
+
+---
+
 ## Weekly audio: paused through the freeze (CEO 2026-12-07)
 
 Issues 33 to 37 shipped without audio. Gemini's script failed W-03/W-07/W-09/W-13/W-15/W-16 every week (runs 42527822917, 43771019797, 45083906580, 46326578604, 47720387275) and nothing retries; `weekly-digest.yml` reports success regardless, so the failure is invisible in the Actions UI (a .github fix). CEO 2026-12-07: keep it paused through the freeze; revisit after 2027-03-07 (one retry that feeds the findings back, at the cost of more of the 20/day flash cap on Sundays). The cadence on /audio and /press now reads "Paused after" the last recorded issue, from the data (`lib/weeklyAudio.argumentCadence`, copy-facts check O). The sign-off for the next recording is "The week, from one shared edition."

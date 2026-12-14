@@ -35,6 +35,25 @@ context for the numbers a card loses. Planted in
 The 2026-12-14 13:56 run died separately ("runner lost communication"),
 an infrastructure failure, not this.
 
+**Weekly Issue #38 corrected, the same day.** With 2026-12-13 held, the
+Sunday Weekly was still written from that day's unprinted clusters in the
+state DB. W-T22 (`tests/test_weekly.py`) failed main's build-check on the
+Tel Aviv brief; the same unprinted material was also in the week rail (the
+12-13 headline) and in three Opinion sentences (the Saturday-night Ayalon
+blockade, a "video message", "the streets of Tel Aviv"), which no printed
+row of 12-07..12-12 carries. All removed from `weekly-issues.json` and
+`weekly.json`, as on 2026-10-05 for the unprinted October 4; one
+`weekly-off-week-content` entry in `weekly-corrections.json`. Open: the
+generator reading unprinted days, and `weekly-digest.yml` committing to
+main without W-T22 (see OPEN-ITEMS).
+
+WA-01 (`tests/test_weekly_script.py`) also failed on #38 as committed, with
+or without the correction: its "clean" rundown took the first three
+sentences of each column as the host's turn, and #38's right column opens on
+the shared story (one word of its own), so W-04 called the FIXTURE
+one-sided. The fixture now takes each column's sentences richest in its own
+words; W-04 is unchanged and its planted failures still fire.
+
 ---
 
 ## History audio: the three scripts that still spoke WS8's refuted claims (2026-12-09, WS10)

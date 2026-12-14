@@ -90,6 +90,28 @@ def _passages(text, voices, n, lo=22, hi=60):
     return [f"{voices[1] if (i == len(out) - 1 or i % 3 == 2) else voices[0]}: {p}" for i, p in enumerate(out)]
 
 
+def _turn_from(own, other, n=3, budget=60):
+    """The host's turn takes up to `n` sentences of a column, the ones that
+    carry most of the words only that column uses, in the column's order.
+
+    The first three sentences used to be taken as they came. Issue #38's right
+    column opens on the story both columns share (one word of its own in its
+    first three sentences), so WA-01's "clean" rundown failed W-04 on real
+    copy: the fixture, not the validator, was one-sided.
+    """
+    from briefing.weekly_script import _words
+    mine = set(_words(own)) - set(_words(other))
+    sents = _sentences(own, 40, 10 ** 6)
+    ranked = sorted(range(len(sents)), key=lambda i: -len(set(_words(sents[i])) & mine))
+    keep, words = [], 0
+    for i in ranked:
+        if len(keep) >= n or words >= budget:
+            break
+        keep.append(i)
+        words += len(sents[i].split())
+    return [sents[i] for i in sorted(keep)]
+
+
 DATELINE = "H: This week, in the north."
 
 
@@ -117,7 +139,7 @@ def build_clean(issue, filler_words=0):
         rw -= len(right.pop().split())
     while lw / max(rw, 1) > 1.15 and len(left) > 2:
         lw -= len(left.pop().split())
-    turn = _sentences(cols["L"], 3, 60) + _sentences(cols["R"], 3, 60)
+    turn = _turn_from(cols["L"], cols["R"]) + _turn_from(cols["R"], cols["L"])
 
     lines = ["## COLD", "H: The week opened on a count and closed on another."]
     lines += ["## OPEN", f"H: {sign_on_line(issue)}", "H: The week in one image."] + _filler("H", 40 + filler_words)
