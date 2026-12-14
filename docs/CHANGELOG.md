@@ -18,6 +18,25 @@ lives in this file.
 
 ---
 
+## Rule 1 cut: a sentence that fails only in its card's context is cut (2026-12-14)
+
+The site served the 2026-12-12 edition for two days. Both 2026-12-13 runs
+(13:18 and 18:59 UTC) were held by F-1 on ONE misattached number each
+("116 beside world oldest person ethel caterham dies"; "71 beside first
+consistory of his papacy"), while the cut step reported "1 card(s) not
+cuttable". The gate audits headline and summary together, so a summary
+sentence can take its name from the head or an earlier sentence (E-13's
+definite-phrase resolution). `plan_card` re-asked each sentence ALONE, found
+nothing, and left the card for the gate to hold. It now also cuts the
+summary sentence the gate's own whole-card finding quotes; a headline
+finding is still never cut. `card_gates` (the TL;DR gate) reads the same
+context for the numbers a card loses. Planted in
+`tests/test_cut_confirmed.py` (`context_checks`), which fails without the fix.
+The 2026-12-14 13:56 run died separately ("runner lost communication"),
+an infrastructure failure, not this.
+
+---
+
 ## History audio: the three scripts that still spoke WS8's refuted claims (2026-12-09, WS10)
 
 WS8 corrected five event YAMLs and left the audio. Three scripts still said

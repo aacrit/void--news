@@ -110,8 +110,13 @@ def card_gates(clusters, build: pathlib.Path | None = None,
         # misattached number cuts here only when the card lost it too; a
         # number in no source at all always does.
         lost: set[str] = set()
-        for s in _sentences(c.get("summary") or ""):
-            for h in _confirmed(rigor.audit_text("", s, v, where="card", state=state)):
+        summary = c.get("summary") or ""
+        whole = _confirmed(rigor.audit_text(c.get("title") or "", summary, v,
+                                            where="card", state=state))
+        for s in _sentences(summary):
+            hits = _confirmed(rigor.audit_text("", s, v, where="card", state=state))
+            hits += [h for h in whole if _quotes(h["message"], s)]
+            for h in hits:
                 m = _PUTS.search(h["message"])
                 if h["kind"] == "misattached" and m:
                     lost.add(m.group(1))
@@ -131,6 +136,16 @@ def card_gates(clusters, build: pathlib.Path | None = None,
 
 
 _PUTS = re.compile(r"\bputs (\S+) beside\b")
+
+
+def _quotes(message: str, sent: str) -> bool:
+    """A whole-card finding names this summary sentence as the one it failed.
+
+    E-13's misattachment message ends with the sentence's first 90 characters
+    in quotes, and says which field it read ("summary puts N beside ...").
+    A headline finding is never matched: a wrong head is not a line to cut.
+    """
+    return message.startswith("summary ") and message.endswith(f'"{sent[:90]}"')
 
 
 def remove_sentence(text: str, sent: str) -> str:
@@ -168,9 +183,19 @@ def plan_card(c: dict, build: pathlib.Path, fresh: bool | None) -> dict | None:
                                "message": f["message"]})
 
     cut_sents: list[dict] = []
-    if any(f["where"] == "card" for f in found):
+    whole = [f for f in found if f["where"] == "card"]
+    if whole:
         for s in _sentences(summary):
             hits = _confirmed(rigor.audit_text("", s, v, where="card", state=state))
+            if not hits:
+                # The gate reads the card whole, so a sentence can fail on a
+                # name it took from the headline or an earlier sentence ("the
+                # operation" resolved to the head's "Operation Lifeline").
+                # Asked alone, that sentence passes, the card was left "not
+                # cuttable" and the edition held: 2026-12-13, both runs, on
+                # one sentence each. The gate's own finding quotes the
+                # summary sentence it failed; that sentence is the one cut.
+                hits = [f for f in whole if _quotes(f["message"], s)]
             if hits:
                 cut_sents.append({"text": s, "rule": hits[0]["rule"],
                                   "message": hits[0]["message"]})
