@@ -224,6 +224,37 @@ def card_gate_checks() -> None:
         dg.clear_card_gates()
 
 
+def context_checks() -> None:
+    """A sentence that fails only in its card's context is still cut.
+
+    2026-12-13, both runs: the gate read headline and summary together and
+    confirmed one misattached number per day on a summary sentence whose name
+    came from the headline. The cut asked each sentence alone, found nothing,
+    left the card "not cuttable", and the edition was held for a line it could
+    have cut. Planted: "the operation" resolves only to the head's name.
+    """
+    d, _db = build_tree(with_head=False)
+    cid = "c-ctx"
+    ctx = "Crews from the operation moved 312 people by evening."
+    c = card(cid, f"{GOOD_1} {ctx} {GOOD_2}", title="Operation Lifeline clears the valley")
+    rec = G.build_record(cid, [article(cid, i) for i in range(3)], stage=G.STAGE_PRE)
+    (d / G.DIRNAME / f"{cid}.json").write_text(json.dumps(rec))
+    before = [f for f in rigor.audit_cluster(c, d, True)["findings"] if f["status"] == "confirmed"]
+    check("(the failure) the gate confirms a summary sentence only in its card's context",
+          len(before) == 1 and before[0]["message"].startswith("summary ")
+          and not rigor.audit_text("", ctx, G.Verifier(rec), where="card", state=rigor.CONFIRMABLE),
+          str(before))
+    p = cut_confirmed.plan_card(c, d, True)
+    check("that sentence is cut, the rest kept word for word",
+          p is not None and p["summary"] == f"{GOOD_1} {GOOD_2}", str(p and p["summary"]))
+    check("nothing is left for the gate to hold the edition on", p is not None and not p["left"],
+          str(p and p["left"]))
+    head = card(cid, f"{GOOD_1} {GOOD_2}", title="Flood Destroys 4,700 Homes")
+    hp = cut_confirmed.plan_card(head, d, True)
+    check("a headline finding is still never cut", hp is not None and not hp["sentences"] and hp["left"],
+          str(hp))
+
+
 def main() -> int:
     d, db = build_tree()
     clean_before = next(c for c in json.loads((d / "feed.json").read_text())["clusters"]
@@ -315,6 +346,7 @@ def main() -> int:
           cut_confirmed.remove_sentence(f"{GOOD_1}\n\n{BAD} {GOOD_2}", BAD) == f"{GOOD_1}\n\n{GOOD_2}")
 
     card_gate_checks()
+    context_checks()
 
     if failures:
         print(f"\n{len(failures)} check(s) failed")
