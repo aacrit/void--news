@@ -1,0 +1,135 @@
+{
+ "collected_at": "2026-12-15T05:43:42Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 25,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16367555/Trump-expects-G20-leaders-respectful-Putin-Burnham-vowed-confront-Russian-leader.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Trump says he expects G20 leaders to be 'respectful' of Putin after Burnham vowed to confront Russian leader if he joins Miami summit by video link",
+      "published": "Tue, 15 Dec 2026 02:20:41 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/politics/g20-russia-trump-burnham-putin-37975368",
+      "title": "G20 live: Volodymyr Zelensky makes passionate address to world leaders who stood up to Putin",
+      "published": "Mon, 14 Dec 2026 23:40:12 +0000"
+     }
+    },
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16368815/Eamonn-Holmes-girlfriend-family-livestream-funeral-twist-KATIE-HIND.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Why Eamonn Holmes' shunned girlfriend is flying to see his family. She was forced to livestream funeral and wasn't even mentioned. But now amid her devastation comes an astounding twist, friends tell KATIE HIND",
+      "published": "Tue, 15 Dec 2026 01:55:43 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/eamonn-holmes-girlfriend-ruth-langsford-37978258",
+      "title": "Eamonn Holmes' girlfriend left 'crying at home' as she was forced to livestream funeral",
+      "published": "Tue, 15 Dec 2026 03:09:15 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16369507/victim-sexually-abused-paedophile-Sir-David-Jasons.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Another victim who was sexually abused by a paedophile at Sir David Jason's home speaks out on star's innocence",
+      "published": "Tue, 15 Dec 2026 01:49:56 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/david-jason-allegations-victim-himself-37978253",
+      "title": "Sir David Jason is 'victim himself’ of allegations, says man groomed as child at his home",
+      "published": "Tue, 15 Dec 2026 01:52:14 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16369791/Prince-Harry-unlikely-police-protection-Farage.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Prince Harry is 'unlikely to get police protection back' despite backing from Farage and group of cross-party MP",
+      "published": "Tue, 15 Dec 2026 02:07:10 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/prince-harry-security-not-reviewed-37978202",
+      "title": "Prince Harry security update given after 11 MPs write to government",
+      "published": "Tue, 15 Dec 2026 00:01:12 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16368413/Burnham-accused-cringe-Mean-Girls-vow-tackle-Putin-G20.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Burnham accused of cringe 'Mean Girls' vow to call out Putin at G20 - despite Russian despot dialing in via Zoom - as PM insists he doesn't do 'gesture politics'",
+      "published": "Mon, 14 Dec 2026 17:49:11 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/politics/burnham-putin-g20-ukraine-war-37977756",
+      "title": "Andy Burnham confronts Vladimir Putin over Ukraine invasion in dramatic G20 showdown",
+      "published": "Mon, 14 Dec 2026 21:56:16 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 121,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918215",
+      "title": "Eisenkot's challenge: Trying to improve Israel’s standing with US politicians, legislators",
+      "published": "Tue, 15 Dec 2026 01:29:31 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-12/ty-article/.premium/report-trump-to-condition-saudi-nuclear-deal-on-normalization-with-israel/000001a2-68d0-d6f3-aff7-7ef7c2250000",
+      "title": "Report: Trump to condition Saudi nuclear deal on normalization with Israel",
+      "published": "Sat, 12 Dec 2026 08:53:12 +0200"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918186",
+      "title": "In order to be accepted, Eisenkot's October 7 probe must pull no punches toward anybody - analysis",
+      "published": "Mon, 14 Dec 2026 18:03:28 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-14/ty-article/.premium/trump-says-saudi-arabia-might-join-the-abraham-accords-pretty-soon/000001a2-720f-d313-adbb-7baf4a310000",
+      "title": "New Israeli leadership 'better' for expanding Abraham Accords, Trump says",
+      "published": "Mon, 14 Dec 2026 03:05:04 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [],
+   "error": "ReadTimeout: HTTPSConnectionPool(host='www.dailysabah.com', port=443): Read timed out. (read timeout=20)"
+  }
+ }
+}
