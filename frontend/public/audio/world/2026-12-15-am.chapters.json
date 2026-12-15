@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Tuesday 15 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 39.409
+  },
+  {
+   "startTime": 39.409,
+   "title": "Earthquake Kills Dozens in China",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "bde58333-ca49-48d3-9ba2-2bd72f8a356c",
+   "endTime": 139.589
+  },
+  {
+   "startTime": 139.589,
+   "title": "US and India Finalise Trade Pact",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "986ff669-8017-4b2e-aa16-a85cd9e22307",
+   "endTime": 231.399
+  },
+  {
+   "startTime": 231.399,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 403.349
+  },
+  {
+   "startTime": 403.349,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Geology Exposes the Fragility of Modern Logistics",
+   "endTime": 647.595
+  },
+  {
+   "startTime": 647.595,
+   "endTime": 661.796,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Void News",
+   "promo": "site-02-outlets"
+  }
+ ]
+}

@@ -1,47 +1,41 @@
 {
-  "builtAt": "2026-12-14T22:34:50.925952Z",
+  "builtAt": "2026-12-15T09:08:51.606051Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "058f94f1-d7a4-4eb1-892e-2dd52b4fb08a",
-      "title": "Australia Marks First Anniversary of Fatal Bondi Beach Hanukkah Mass Shooting",
+      "id": "d184074a-05d3-4466-91cc-7b1fb0205489",
+      "title": "European Central Bank Unveils First Major Euro Banknote Redesign",
       "sentences": [
         {
-          "text": "Around one thousand people observed a minute of silence at 6:42 p.m., marking the moment two gunmen opened fire at Archer Park on December 14, 2025.",
+          "text": "The European Central Bank unveiled a complete redesign for the next generation of euro banknotes on Monday, marking the currency's first major visual overhaul since its introduction in 2002.",
           "rule": "E-13",
-          "message": "summary states 42, which appears in none of the source articles: source it or cut it"
-        }
-      ],
-      "points": [
-        {
-          "text": "A minute of silence occurred at 6:42 p.m., matching the time the first shots were fired at the Hanukkah gathering.",
-          "rule": "E-13",
-          "message": "summary states 42, which appears in none of the source articles: source it or cut it"
-        }
-      ],
-      "left": []
-    },
-    {
-      "id": "ee14c07e-68b1-4af8-964f-7c32e40eaadd",
-      "title": "Former Canadian Prime Minister Paul Martin Dies at Age 88",
-      "sentences": [
-        {
-          "text": "Before assuming the premiership, Martin served as finance minister from 1993 to 2002 under Prime Minister Jean Chretien.",
-          "rule": "E-13",
-          "message": "summary puts 1993 beside \"prime minister jean chretien\", but no source sentence carrying 1993 names it and one names another \"prime ...\": \"Before assuming the premiership, Martin served as finance minister from 1993 to 2002 under\""
+          "message": "summary puts 2002 beside \"european central bank\", but no source sentence carrying 2002 names it and one names another \"european ...\": \"The European Central Bank unveiled a complete redesign for the next generation of euro ban\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "2a05cb9c-25b8-48d2-a505-9f4ed28e6d40",
-      "title": "UK Defence Chief Warns of Heightened Hybrid Threats and Preparedness Gaps",
+      "id": "99b5c3fa-9738-403f-bcea-caef016de0dd",
+      "title": "White House Counsel Clears Ric Grenell in Pay for Play Inquiry",
       "sentences": [
         {
-          "text": "Prime Minister Andy Burnham stated during travel to the Group of 20 summit in Miami that the United Kingdom experienced a cyber-attack on its energy sector in June that was almost certainly carried out by the Federal Security Service.",
+          "text": "On Monday, Senator Richard Blumenthal contacted the chief executives of 26 corporations that donated to the White House ballroom project, requesting information on the timing and circumstances of their contributions.",
           "rule": "E-13",
-          "message": "summary states 20, which appears in none of the source articles: source it or cut it"
+          "message": "summary puts 26 beside \"senator richard blumenthal\", but no source sentence carrying 26 names it and one names another \"senator ...\": \"On Monday, Senator Richard Blumenthal contacted the chief executives of 26 corporations th\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "5964c132-b883-44aa-88c7-8b9b4bb54e1b",
+      "title": "Stellantis Plans to Idle Nine North American Assembly Plants",
+      "sentences": [
+        {
+          "text": "Automaker Stellantis announced Monday that it will halt production across all nine of its active North American assembly plants during the first quarter of 2027.",
+          "rule": "E-13",
+          "message": "summary puts 2027 beside \"automaker stellantis\", but no source sentence carrying 2027 names it and one names another \"automaker ...\": \"Automaker Stellantis announced Monday that it will halt production across all nine of its \""
         }
       ],
       "points": [],
