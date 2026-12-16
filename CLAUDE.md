@@ -401,6 +401,7 @@ adds nothing to the state that anything reads back.
 | Weekly audio format | `VOID_WEEKLY_AUDIO_FORMAT=0` |
 | TTS engine | `VOID_TTS_ENGINE=edge` → edge-tts fallback |
 | Export scope | `VOID_EXPORT_ONLY=feed\|brief\|weekly\|archive\|methodology\|history` |
+| Daily phrase recording (step 9e) | `PHRASE_RECORDING_PAUSED=1`: records and prunes nothing, engine health reads it as paused, not halted (default off; the CEO decision on the 16M-row ceiling, 2026-12-16) |
 | Claude API | Retired at source; no env var can re-enable a paid call |
 
 ---
