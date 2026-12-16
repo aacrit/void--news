@@ -1,0 +1,38 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 20,
+  "a": {
+   "title": "EU top chief hails Israel's shift from 'extremist' policies on visit to mend ties",
+   "summary": "EU foreign policy chief Kaja Kallas is in Israel on Tuesday for talks with the new government of Gadi Eisenkot, which is looking to repair ties with Europe that were damaged under Benjamin Netanyahu. The visit, which includes a stop in the occupied West Bank, comes as Israel continues to bomb Gaza and rights groups urge the EU to keep up pressure.",
+   "link": "https://www.france24.com/en/middle-east/20261215-eu-top-chief-visits-israel-as-new-government-seeks-to-mend-ties-with-west",
+   "published": "Tue, 15 Dec 2026 07:01:28 GMT"
+  },
+  "b": {
+   "title": "Israel y la Unión Europea buscan recomponer sus relaciones tras la salida de Netanyahu",
+   "summary": "La Unión Europea e Israel buscan recomponer sus relaciones tras meses de tensiones durante el Gobierno de Benjamin Netanyahu. En una reunión con Kaja Kallas, el ministro israelí Yair Lapid reconoció la falta de medidas frente a la violencia de colonos extremistas y la crisis humanitaria en Gaza. Sin embargo, persisten las diferencias sobre la situación en los territorios palestinos ocupados.",
+   "link": "https://www.france24.com/es/video/20261216-israel-y-la-uni%C3%B3n-europea-buscan-recomponer-sus-relaciones-tras-la-salida-de-netanyahu",
+   "published": "Wed, 16 Dec 2026 00:07:43 GMT"
+  }
+ }
+]
