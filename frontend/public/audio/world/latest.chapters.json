@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Tuesday 15 December 2026",
+ "title": "On Air \u00b7 Wednesday 16 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 39.409
+   "endTime": 39.989
   },
   {
-   "startTime": 39.409,
-   "title": "Earthquake Kills Dozens in China",
+   "startTime": 39.989,
+   "title": "Volodymyr Zelensky States Readiness to Step",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "bde58333-ca49-48d3-9ba2-2bd72f8a356c",
-   "endTime": 139.589
+   "cluster_id": "145e8ec0-09ee-4142-a58c-ffbc92959b11",
+   "endTime": 136.149
   },
   {
-   "startTime": 139.589,
-   "title": "US and India Finalise Trade Pact",
+   "startTime": 136.149,
+   "title": "Food and Drug Administration Approves First",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "986ff669-8017-4b2e-aa16-a85cd9e22307",
-   "endTime": 231.399
+   "cluster_id": "49d4199a-273c-464c-931e-e10c68ca7062",
+   "endTime": 293.829
   },
   {
-   "startTime": 231.399,
+   "startTime": 293.829,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 403.349
+   "endTime": 455.929
   },
   {
-   "startTime": 403.349,
+   "startTime": 455.929,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Geology Exposes the Fragility of Modern Logistics",
-   "endTime": 647.595
+   "subtitle": "Moderate tremors expose the hollow foundation of centralized power",
+   "endTime": 675.568
   },
   {
-   "startTime": 647.595,
-   "endTime": 661.796,
+   "startTime": 675.568,
+   "endTime": 689.769,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "Void News",
-   "promo": "site-02-outlets"
+   "subtitle": "History",
+   "promo": "history-03-particular"
   }
  ]
 }

@@ -1,41 +1,63 @@
 {
-  "builtAt": "2026-12-15T09:08:51.606051Z",
+  "builtAt": "2026-12-16T13:03:14.640845Z",
   "rule": "a sentence or point the grounding gate confirms as wrong is cut; nothing is written in its place",
   "cards": [
     {
-      "id": "d184074a-05d3-4466-91cc-7b1fb0205489",
-      "title": "European Central Bank Unveils First Major Euro Banknote Redesign",
+      "id": "fbbc82e2-fdc1-49b8-860e-e718ea57748d",
+      "title": "House Democrats Release Roadmap for Epstein Investigation as Trump Faces Veto Deadline",
       "sentences": [
         {
-          "text": "The European Central Bank unveiled a complete redesign for the next generation of euro banknotes on Monday, marking the currency's first major visual overhaul since its introduction in 2002.",
+          "text": "In a separate legislative development, House Republican leadership abruptly canceled a procedural vote on a bill to reauthorize Section 702 of the Foreign Intelligence Surveillance Act after members of the right-wing House Freedom Caucus balked at the measure for lacking a warrant requirement for searching Americans' communications.",
           "rule": "E-13",
-          "message": "summary puts 2002 beside \"european central bank\", but no source sentence carrying 2002 names it and one names another \"european ...\": \"The European Central Bank unveiled a complete redesign for the next generation of euro ban\""
+          "message": "summary puts 702 beside \"house republican\", but no source sentence carrying 702 names it and one names another \"house ...\": \"In a separate legislative development, House Republican leadership abruptly canceled a pro\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "99b5c3fa-9738-403f-bcea-caef016de0dd",
-      "title": "White House Counsel Clears Ric Grenell in Pay for Play Inquiry",
+      "id": "bbee027c-e60a-408e-bcac-9c44fb46fca2",
+      "title": "Donald Trump Agrees to Deposition in BBC Defamation Lawsuit",
       "sentences": [
         {
-          "text": "On Monday, Senator Richard Blumenthal contacted the chief executives of 26 corporations that donated to the White House ballroom project, requesting information on the timing and circumstances of their contributions.",
+          "text": "The legal dispute centers on an episode of the investigative television programme Panorama, titled Trump: A Second Chance, which aired prior to the 2024 presidential election.",
           "rule": "E-13",
-          "message": "summary puts 26 beside \"senator richard blumenthal\", but no source sentence carrying 26 names it and one names another \"senator ...\": \"On Monday, Senator Richard Blumenthal contacted the chief executives of 26 corporations th\""
+          "message": "summary puts 2024 beside \"second chance\", but no source sentence carrying 2024 names it and one names another \"second ...\": \"The legal dispute centers on an episode of the investigative television programme Panorama\""
         }
       ],
       "points": [],
       "left": []
     },
     {
-      "id": "5964c132-b883-44aa-88c7-8b9b4bb54e1b",
-      "title": "Stellantis Plans to Idle Nine North American Assembly Plants",
+      "id": "f5851f53-8547-4f9a-82b9-0cce0fbe4a59",
+      "title": "Authorities in Hong Kong, Mainland China, and Australia Seize 100 1,000,000 Illicit Cigarettes",
+      "sentences": [],
+      "points": [],
+      "left": [
+        "headline states 1000000, which appears in none of the source articles: source it or cut it"
+      ]
+    },
+    {
+      "id": "396c49a3-da10-4738-87a7-43193b506ad4",
+      "title": "Nvidia Suspends AI Chip Deliveries to China as Middle East Oil Markets Fluctuate",
       "sentences": [
         {
-          "text": "Automaker Stellantis announced Monday that it will halt production across all nine of its active North American assembly plants during the first quarter of 2027.",
+          "text": "Brent futures rose 1.0% to $84.01 a barrel, and West Texas Intermediate gained 0.8% to $76.68 a barrel.",
           "rule": "E-13",
-          "message": "summary puts 2027 beside \"automaker stellantis\", but no source sentence carrying 2027 names it and one names another \"automaker ...\": \"Automaker Stellantis announced Monday that it will halt production across all nine of its \""
+          "message": "summary puts 76.68 beside \"west texas intermediate\", but no source sentence carrying 76.68 names it and one names another \"west ...\": \"Brent futures rose 1.0% to $84.01 a barrel, and West Texas Intermediate gained 0.8% to $76\""
+        }
+      ],
+      "points": [],
+      "left": []
+    },
+    {
+      "id": "088bf0e0-0787-420e-bf8b-c69ae0a5495e",
+      "title": "Costa Rica Judiciary Withstands Political Pressure as Government Confronts Funding Disputes",
+      "sentences": [
+        {
+          "text": "Magistrates elected Patricia Vargas to lead the Supreme Court in September, and they unanimously re-elected prosecutor general Carlo Díaz on October 19 for another four years.",
+          "rule": "E-13",
+          "message": "summary puts 19 beside \"supreme court\", but no source sentence carrying 19 names it and one names another \"supreme ...\": \"Magistrates elected Patricia Vargas to lead the Supreme Court in September, and they unani\""
         }
       ],
       "points": [],
