@@ -203,8 +203,16 @@ passes, **the template edition** (`template_show`): the stories' own summary
 sentences in two-sentence passages, starting past the headline the TITLE has
 read, the other anchor taking every third passage and the last; a divergence
 point only when it is over a fact (rev 6); the close carries a summary
-sentence the stories did not reach, or Void's sign-off alone. Then the
-listener's memory runs on it like any script. It is plain, it is
+sentence the stories did not reach, or Void's sign-off alone. A desk item
+whose summary opens on a lede that points back at nothing (E-20, "The
+incident follows ...") reads the card's consensus point 1 first, or the
+headline when no point names the story. Then the listener's memory runs on
+it like any script, and since 2026-12-16 it passes its own grammar before it
+is recorded (`repair_template`): the C-02 and C-05 repairs, a clock time
+with a.m. or p.m. said as words (C-04, `spoken_clock_times`: 12 a.m. is
+midnight, never guessed), and any sentence still failing C-05 or C-12 is not
+read. Until then it was validated, its failures printed, and it shipped
+regardless, on 4 of the 7 days to 12-16. It is plain, it is
 grounded by construction, it is TODAY'S, and it is labelled (`generator`
 carries `onair:template:kokoro`). The show never falls to another engine or
 to another day's script: if Kokoro does not synthesise, the previous episode

@@ -376,6 +376,65 @@ def _repair_by_cut(supabase, cid: str, card: dict, src: str | None,
     return cuts
 
 
+def _repair_after_cut(supabase, cid: str, card: dict, cut: bool,
+                      evidence: Optional[dict] = None) -> tuple[list, str | None]:
+    """The post-condition after the grounded cut: the kill list, then E-20.
+
+    A sentence carrying a kill-list term outside quotation marks is cut (the
+    kill list was enforced on the Weekly and never on a card). Then, if
+    anything was cut, a lede left pointing back at the removed sentence is
+    repaired with consensus point 1 (`derived_grounding.repair_lede`). The
+    lede is kept only when the card carries no more enforced findings with it
+    than without it, read against `evidence` ({"source_text": ...} or
+    {"source_index": ...}, as the card itself is read). Stored only when the
+    summary changed and is not empty.
+    Returns (kill-list cuts, the lede prepended or None).
+    """
+    from editorial.derived_grounding import after_cut
+    title = card.get("title") or ""
+    old = card.get("summary") or ""
+    new, kcuts, lede = after_cut(title, old, card.get("consensus_points"), cut=cut)
+    if lede:
+        def _enforced(summary: str) -> int:
+            cand = dict(card, summary=summary, **(evidence or {}))
+            return sum(1 for f in std.validate_candidate(cand)
+                       if std.VALIDATORS_BY_ID.get(f.id)
+                       and std.VALIDATORS_BY_ID[f.id].status == std.ENFORCED)
+        without = new[len(lede):].lstrip()
+        if _enforced(new) > _enforced(without):
+            new, lede = without, None
+    if new == old or not new.strip():
+        return [], None
+    try:
+        supabase.table("story_clusters").update({"summary": new}).eq("id", cid).execute()
+        card["summary"] = new
+    except Exception as e:
+        print(f"    [warn] post-cut summary write failed for {cid[:8]}: {e}")
+        return [], None
+    for c in kcuts:
+        print(f"    [cut] {c.reason}: \"{c.sentence[:90]}\"")
+    if lede:
+        print(f"    [lede] E-20: consensus point 1 prepended: \"{lede[:90]}\"")
+    return kcuts, lede
+
+
+class _NoWrite:
+    """A store that accepts every write and keeps nothing: the regenerated
+    card is repaired in memory and stored once, by _store_cluster_summary."""
+
+    def table(self, *_a):
+        return self
+
+    def update(self, *_a):
+        return self
+
+    def eq(self, *_a):
+        return self
+
+    def execute(self):
+        return None
+
+
 def _rigor_reasons(tally: dict, cuts) -> None:
     """Add each cut's reason CLASS (a short label, never the sentence)."""
     try:
@@ -476,7 +535,7 @@ def review_bench(supabase, candidate_ids: list[str],
            # rev 86 counters for validation/rigor.py: what the critique did not
            # read, why sentences were cut, and cards kept while still failing.
            "critique_read": 0, "critique_unread": 0, "cuts_by_reason": {},
-           "kept_failing": 0}
+           "kept_failing": 0, "ledes_repaired": 0}
     if not candidate_ids:
         return out
     rigor = out["rigor"]
@@ -598,6 +657,7 @@ def review_bench(supabase, candidate_ids: list[str],
             card.update(changed)
 
         findings = std.validate_candidate(_candidate())
+        cut: list = []
         removed = (entity_removed or {}).get(cid)
         if removed or any(
                 f.id in _REPAIR_IDS and f.message.startswith(("summary", "sentence"))
@@ -611,6 +671,17 @@ def review_bench(supabase, candidate_ids: list[str],
                     rigor["cached_cards_cut"] += 1
                     rigor["cached_sentences_cut"] += len(cut)
                 findings = std.validate_candidate(_candidate())
+        # The remainder is re-read: a kill-list term is cut, then a lede the
+        # cut orphaned is repaired (A2/A4, 2026-12-16).
+        kcut, lede = _repair_after_cut(
+            supabase, cid, card, bool(cut),
+            {k: v for k, v in _candidate().items()
+             if k in ("source_text", "source_index")})
+        if kcut or lede:
+            out["cut_sentences"] += len(kcut)
+            out["ledes_repaired"] += bool(lede)
+            _rigor_reasons(out["cuts_by_reason"], kcut)
+            findings = std.validate_candidate(_candidate())
         all_findings.extend(findings)
         blocking = [f for f in findings
                     if std.VALIDATORS_BY_ID.get(f.id)
@@ -664,6 +735,20 @@ def review_bench(supabase, candidate_ids: list[str],
                 result["summary"] = _fixed
                 recheck = std.validate_candidate(
                     dict(_regen, summary=_fixed, source_text=src))
+        # The same post-condition as the first pass: the kill list, then the
+        # lede, on the regenerated card. In memory: the store below writes it.
+        _regen_card = {"title": _regen["title"], "summary": result.get("summary") or "",
+                       "consensus_points": std.as_points(result.get("consensus"))}
+        _k, _lede = _repair_after_cut(_NoWrite(), cid, _regen_card,
+                                      result.get("summary") != _regen["summary"],
+                                      {"source_text": src} if src else None)
+        if _k or _lede:
+            _rigor_reasons(out["cuts_by_reason"], _k)
+            out["cut_sentences"] += len(_k)
+            out["ledes_repaired"] += bool(_lede)
+            result["summary"] = _regen_card["summary"]
+            recheck = std.validate_candidate(
+                dict(_regen, summary=result["summary"], source_text=src))
         still = [f for f in recheck
                  if std.VALIDATORS_BY_ID.get(f.id)
                  and std.VALIDATORS_BY_ID[f.id].status == std.ENFORCED]
@@ -979,6 +1064,7 @@ def run_stage2(supabase, sources, *,
         "regenerated": _ed.get("regenerated", 0),
         "dropped": len(_ed.get("dropped") or []),
         "kept_failing": _ed.get("kept_failing", 0),
+        "ledes_repaired": _ed.get("ledes_repaired", 0),
     })
 
     # 8d.5.

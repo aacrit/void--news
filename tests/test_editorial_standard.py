@@ -195,6 +195,50 @@ CASES = [
               "source_text": "Trump hosted a gala for top holders of his coin. "
                              "Mortgage applications fell 12 percent."},
      "an ordinal in the headline that no source carries"),
+    # 2026-12-16, card e5579882 verbatim: the cut took sentence 1 and left a
+    # lede pointing back at it. Advisory: a repair trigger, never a hold.
+    ("E-20", {"title": "Governor Kathy Hochul Announces New Subway Safety Investments Following Fatal Attack",
+              "summary": "The security push follows the death of forty-two-year-old Chinese immigrant "
+                         "chef Jacky Liang, who was attacked and beaten by three minors on a Brooklyn "
+                         "subway platform on November 25. " + CLEAN_SUMMARY},
+     "a lede that points back at a sentence that is not there"),
+]
+
+# E-20 fires on these real ledes (2026-12-12..16) ...
+E20_FIRES = [
+    ("Iran Reports Tanker Strike and Directs Armed Forces to Break US Naval Blockade",
+     "The incident follows statements from Supreme National Security Council Secretary Mohsen "
+     "Rezaei, who announced that Iran has issued orders to its armed forces."),
+    ("California Supreme Court Signals Shortfall in Newsom Death Sentence Commutations",
+     "This legal limitation directly governs 382 of the 548 condemned inmates."),
+    ("Donald Trump Agrees to Deposition in BBC Defamation Lawsuit",
+     "However, the broadcaster declined to pay monetary damages, arguing the edit caused no "
+     "actionable legal harm."),
+    ("Cape Verde President José Maria Neves Wins Second Term in Provisional Results",
+     "His performance surpassed the 50 percent threshold required to avoid a runoff."),
+]
+# ... and stays quiet on their twins, each a real lede the first draft flagged.
+E20_QUIET = [
+    ("Christine Lagarde Elected as Next Chair of World Economic Forum",
+     "The board of trustees of the World Economic Forum voted unanimously on Friday to elect "
+     "European Central Bank President Christine Lagarde."),
+    ("Israeli Strike Kills Two Doctors Without Borders Staff in Gaza",
+     "The medical humanitarian organization Doctors Without Borders stated that its premises were "
+     "clearly marked."),
+    ("Trump Family Backed Crypto Token Plunges 50 Percent in Sell Off",
+     "The stablecoin USD1 briefly lost its dollar peg to drop to 94 cents."),
+    ("Two American Airlines Jets Clip Wings at Reagan National Airport",
+     "The wingtips of two American Airlines Boeing 737-800 aircraft struck each other Friday evening."),
+    ("COP31 Climate Talks Enter Overtime in Antalya Amid Fossil Fuel Dispute",
+     "The removal of coal, oil, and gas from the text sparked intense pushback."),
+    ("Japan Economy Stalls in Third Quarter as Rising Inflation Squeezes Households",
+     "The quarter-on-quarter contraction of 0.02 percent marks the first economic contraction in four quarters."),
+    ("India and European Union Sign Free Trade Pact in Brussels",
+     "The pact covers a combined market of two billion people."),
+    ("European Central Bank Unveils First Major Euro Banknote Redesign",
+     "The chosen design, designated as Proposal H, was selected by the governing council."),
+    ("Storm Hits Coast", "This week, the storm reached the coast with winds of 90 miles an hour."),
+    ("Mayor Rejects Council Budget", "\u201cThis is a disgrace,\u201d the mayor said of the budget on Monday."),
 ]
 
 
@@ -303,6 +347,23 @@ def main() -> int:
             ok = False
         else:
             print(f"PASS: quiet on {label}")
+
+    # E-20 (2026-12-16): the orphan lede, and the twins it must not flag.
+    for title, summary in E20_FIRES:
+        if not std.e20_orphan_lede(title, summary):
+            print(f"FAIL: E-20 did not fire on {summary[:60]!r}")
+            ok = False
+    for title, summary in E20_QUIET:
+        found = std.e20_orphan_lede(title, summary)
+        if found:
+            print(f"FAIL: E-20 fired on a clean lede: {found[0].message[:120]}")
+            ok = False
+    if ok:
+        print(f"PASS: E-20 fires on {len(E20_FIRES)} orphan ledes and is quiet on "
+              f"{len(E20_QUIET)} clean twins")
+    if std.VALIDATORS_BY_ID["E-20"].status != std.ADVISORY:
+        print("FAIL: E-20 must stay ADVISORY, a repair trigger and never a hold")
+        ok = False
 
     # Clean control: a good card trips nothing.
     clean = std.validate_candidate({

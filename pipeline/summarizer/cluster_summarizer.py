@@ -196,7 +196,6 @@ def calls_remaining():
 try:
     from utils.prohibited_terms import (
         PROHIBITED_TERMS as _SHARED_PROHIBITED,
-        check_prohibited_terms as _shared_check,
         sanitize_editorial_text as _sanitize_editorial,
     )
     _USE_SHARED_PROHIBITED = True

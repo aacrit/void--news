@@ -47,7 +47,9 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
 try:
-    from briefing.spoken_text import spoken_date, strip_quotation_marks, has_quotation_marks, has_numerals
+    from briefing.spoken_text import (
+        spoken_date, strip_quotation_marks, has_quotation_marks, has_numerals, spoken_clock_times,
+    )
     from briefing.radio_script_generator import (
         BANNED_PHRASES, banned_phrase_in, attribution_grounding, R14_MIN_OVERLAP,
         _ATTRIBUTED_CLAIM_RE, _ATTRIBUTION_ANY_RE, _LEGAL_SUBJECT_RE, _AMPM_RE, _DATELINE_RE,
@@ -56,7 +58,9 @@ try:
     from utils.prohibited_terms import strip_significance
     from utils.sentences import split_sentences, sentence_end_kind, is_boundary
 except ImportError:  # pragma: no cover - imported as pipeline.briefing.onair_show
-    from pipeline.briefing.spoken_text import spoken_date, strip_quotation_marks, has_quotation_marks, has_numerals  # type: ignore
+    from pipeline.briefing.spoken_text import (  # type: ignore
+        spoken_date, strip_quotation_marks, has_quotation_marks, has_numerals, spoken_clock_times,
+    )
     from pipeline.briefing.radio_script_generator import (  # type: ignore
         BANNED_PHRASES, banned_phrase_in, attribution_grounding, R14_MIN_OVERLAP,
         _ATTRIBUTED_CLAIM_RE, _ATTRIBUTION_ANY_RE, _LEGAL_SUBJECT_RE, _AMPM_RE, _DATELINE_RE,
@@ -1027,6 +1031,37 @@ def _points(row: dict, key: str, n: int) -> str:
     return " ".join(out)
 
 
+def _lede_tools():
+    try:
+        from editorial import derived_grounding as dg
+        from editorial import standard as std
+    except ImportError:  # pragma: no cover
+        from pipeline.editorial import derived_grounding as dg  # type: ignore
+        from pipeline.editorial import standard as std  # type: ignore
+    return dg, std
+
+
+def desk_summary(row: dict) -> str:
+    """The summary a desk item reads, its lede repaired (E-20).
+
+    The desk reads a story's first sentences with no headline before them,
+    so a lede that points back at a sentence a cut removed ("The incident
+    follows statements from ...") names nothing: 2026-12-16 read four of them
+    aloud. The card's own repair runs first (consensus point 1 when it names
+    the headline's subject); when it cannot, the headline is read before the
+    summary, so the listener hears what "the incident" is.
+    """
+    dg, std = _lede_tools()
+    title = row.get("title") or ""
+    summary = str(row.get("summary") or "")
+    if not std.orphan_lede(title, summary):
+        return summary
+    fixed, lede = dg.repair_lede(title, summary, row.get("consensus_points"))
+    if lede:
+        return fixed
+    return f"{_as_sentence(title)} {summary}".strip()
+
+
 def template_show(top: list[dict], date: datetime | None = None, *, opinion_text: str | None = None,
                   opinion_headline: str | None = None, opinion_lean: str | None = None) -> Show:
     """A plain, grounded edition from the stories' own summaries and points,
@@ -1075,7 +1110,7 @@ def template_show(top: list[dict], date: datetime | None = None, *, opinion_text
     desk = [Turn("A", DESK_LEAD)]
     for i, row in enumerate(top[DESK_RANKS[0] - 1:DESK_RANKS[1]]):
         # the summary's own words; a quotation mark is never read aloud (C-02), the words stay
-        text = strip_quotation_marks(_first_sentences(row.get("summary"), 2, DESK_ITEM_MAX_WORDS - 2)) or _as_sentence(row.get("title"))
+        text = strip_quotation_marks(_first_sentences(desk_summary(row), 2, DESK_ITEM_MAX_WORDS - 2)) or _as_sentence(row.get("title"))
         if len(text.split()) > DESK_ITEM_MAX_WORDS:
             text = _as_sentence(row.get("title"))
         desk.append(Turn("A" if i % 2 == 0 else "B", text))
@@ -1346,6 +1381,83 @@ def deterministic_repairs(show: Show, kinds: set[str]) -> None:
                 t.text = strip_quotation_marks(t.text)
             if "C-05" in kinds:
                 t.text = strip_significance(t.text)
+            if "C-04" in kinds:
+                t.text = spoken_clock_times(t.text)
+                m = _DATELINE_RE.match(t.text)
+                if m:
+                    t.text = t.text[m.end():].lstrip()
+
+
+def _is_formula(seg: Segment, i: int, t: Turn) -> bool:
+    """Void's own fixed lines, which the template writes and nothing cuts."""
+    return (t.text == DESK_LEAD or t.text.startswith((SIGN_ON, CLOSE_PREFIX))
+            or (seg.kind == "OPINION" and i == 0 and t.text.startswith(OPINION_OPEN)))
+
+
+def _sentence_fails(sent: str) -> str | None:
+    """C-05 on one sentence: a banned phrase, a host addressed, an identifier."""
+    banned = banned_phrase_in(sent)
+    if banned:
+        return f"C-05 banned phrase {banned!r}"
+    if _HOST_NAME_ADDRESS_RE.search(sent) and not _ATTRIBUTION_ANY_RE.search(sent):
+        return "C-05 a host addressed"
+    if _UUID_RE.search(sent):
+        return "C-05 an identifier"
+    return None
+
+
+def repair_template(show: Show) -> list[str]:
+    """The template edition passes its own grammar, or loses the sentence.
+
+    Until 2026-12-16 the template was validated, its failures printed, and it
+    shipped regardless: on 4 of the 7 days to 12-16 the edition On Air
+    recorded was the template, failing C-05 ("did not significantly
+    increase") and C-04 ("12:11 a.m."). The model's script gets these repairs
+    (C-02, C-05) when they are all that is wrong with it; the template gets
+    them always, with the clock form said as words (C-04). A sentence still
+    failing C-05 or C-12 (a court or a law stated in Void's own voice) is not
+    read. Nothing is rewritten beyond those: every repair removes marks or
+    words or spells a time, and the grounding pass still reads the result.
+    Returns a note per sentence dropped.
+    """
+    deterministic_repairs(show, {"C-02", "C-04", "C-05"})
+    notes: list[str] = []
+    for seg in show.segments:
+        legal = seg.kind in ("LEAD", "SECOND", "DESK", "COLD", "OPINION")
+        i = 0
+        while i < len(seg.turns):
+            t = seg.turns[i]
+            if _is_formula(seg, i, t):
+                i += 1
+                continue
+            kept: list[str] = []
+            attributed_earlier = False
+            for sent in _sentences(t.text):
+                if not sent.strip():
+                    continue
+                why = _sentence_fails(sent)
+                attributed_here = bool(_ATTRIBUTION_ANY_RE.search(sent))
+                if not why and legal and _LEGAL_SUBJECT_RE.match(sent) \
+                        and not attributed_here and not attributed_earlier:
+                    why = "C-12 a court or a law in Void's own voice"
+                if why:
+                    notes.append(f"{seg.kind}: {why}: {sent[:90]!r}")
+                    print(f"  [onair:template] dropped ({why}): {sent[:110]!r}")
+                else:
+                    kept.append(sent.strip())
+                    attributed_earlier = attributed_earlier or attributed_here
+            text = " ".join(kept)
+            if text:
+                t.text = text
+                i += 1
+                continue
+            if seg.kind == "DESK" and seg.desk_ranks:
+                items = [k for k, x in enumerate(seg.turns) if not x.text.startswith(DESK_LEAD)]
+                if i in items and items.index(i) < len(seg.desk_ranks):
+                    del seg.desk_ranks[items.index(i)]
+            del seg.turns[i]
+    show.segments = [sg for sg in show.segments if sg.turns]
+    return notes
 
 
 def generate_show(top: list[dict], *, date: datetime | None = None, previous_titles: list[str] | None = None,
@@ -1426,6 +1538,7 @@ def generate_show(top: list[dict], *, date: datetime | None = None, previous_tit
     remember(show)
     bind_ranks(show, ctx)
     seal_sentences(show, ctx)
+    repair_template(show)
     report = validate_show(show, ctx)
     for f in report.findings:
         print(f"    [onair:template] {f.id} {f.level:4} [{f.segment}] {f.detail[:110]}")

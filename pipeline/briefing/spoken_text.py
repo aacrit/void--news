@@ -204,6 +204,57 @@ def spoken_numbers(text: str) -> str:
     return text
 
 
+# A clock time with a.m. or p.m. has no spoken form On Air allows (C-04): the
+# listener hears "twelve eleven a-m", and a print abbreviation read aloud.
+# Said instead the way a newsreader says it, with the part of the day. The
+# hour and the minutes are the source's own; only the abbreviation becomes
+# words, and twelve is never guessed at: 12 a.m. is midnight, 12 p.m. noon.
+_CLOCK_AMPM_RE = re.compile(
+    r"\b(\d{1,2})(?::(\d{2}))?\s?(a\.m\.|p\.m\.|am|pm)(?![\w])", re.IGNORECASE)
+
+
+_SENTENCE_STARTERS = frozenset(
+    "The A An He She It They We This That These Those His Her Their Its There "
+    "In On At After Before When Officials Police Authorities".split())
+
+
+def spoken_clock_times(text: str) -> str:
+    """'12:11 a.m.' -> 'eleven minutes past midnight'; '7 p.m.' -> 'seven in
+    the evening'. An hour outside 1..12 or minutes over 59 are left alone."""
+    def say(m: re.Match) -> str:
+        h, mm = int(m.group(1)), int(m.group(2) or 0)
+        pm = m.group(3).lower().startswith("p")
+        if not 1 <= h <= 12 or mm > 59:
+            return m.group(0)
+        # "p.m." can also end the sentence: keep its full stop when nothing
+        # follows, or the next word plainly starts a sentence.
+        end = ""
+        if m.group(0).endswith("."):
+            after = m.string[m.end():]
+            nxt = re.match(r"\s+([A-Z][a-z]*)", after)
+            if not after.strip() or after.startswith("\n") or (nxt and nxt.group(1) in _SENTENCE_STARTERS):
+                end = "."
+        if h == 12 and not pm:
+            if mm == 0:
+                return "midnight" + end
+            unit = "minute" if mm == 1 else "minutes"
+            return f"{number_words(mm)} {unit} past midnight{end}"
+        if h == 12 and pm and mm == 0:
+            return "noon" + end
+        clock = number_words(h) if mm == 0 else \
+            f"{number_words(h)} {'oh ' if mm < 10 else ''}{number_words(mm)}"
+        if not pm:
+            part = "in the morning"
+        elif h == 12 or h < 6:
+            part = "in the afternoon"
+        elif h < 9:
+            part = "in the evening"
+        else:
+            part = "at night"
+        return f"{clock} {part}{end}"
+    return _CLOCK_AMPM_RE.sub(say, text or "")
+
+
 # ---------------------------------------------------------------------------
 # Initialisms and respellings
 # ---------------------------------------------------------------------------
