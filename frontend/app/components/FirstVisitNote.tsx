@@ -72,7 +72,7 @@ export default function FirstVisitNote() {
   return (
     <aside className="fv-note" aria-label="About Void News">
       <p className="fv-note__text">
-        {`Void News sets ${ROSTER_SOURCES_TEXT} outlets side by side; the seven strokes under each headline count a story’s articles at each point from far left to far right.`}
+        {`Void News sets ${ROSTER_SOURCES_TEXT} outlets side by side; the seven strokes under each headline count a story’s outlets at each point from far left to far right.`}
       </p>
       <p className="fv-note__links">
         <span className="fv-note__legend">

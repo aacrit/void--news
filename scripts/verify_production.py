@@ -750,7 +750,12 @@ def check_card_sigil_label(p: Page) -> list[str]:
 # the gate already runs (CI, a Pages preview, a hand-run URL) with no extra
 # argument. No canonical (a stripped fixture) means nothing to probe. Only a
 # 200 fails: a 301, a 404 and an unreachable host are all "not exposed".
-_INTERNAL_PATHS = ("/command-center/", "/admin/ig/", "/pipeline/")
+# The three engine write-ups (engine-evolution, engine-plan, engineering) sat in
+# frontend/public/ until 2026-12-16 and answered 200 under the retired brand;
+# they live in docs/archive/ now. Pages serves an .html file at its bare path,
+# so the bare path is the one that would answer 200.
+_INTERNAL_PATHS = ("/command-center/", "/admin/ig/", "/pipeline/",
+                   "/engine-evolution", "/engine-plan", "/engineering")
 _CANONICAL_RE = re.compile(
     r'<link[^>]+rel="canonical"[^>]+href="(https?://[^"/]+)'
     r'|<meta[^>]+property="og:url"[^>]+content="(https?://[^"/]+)'

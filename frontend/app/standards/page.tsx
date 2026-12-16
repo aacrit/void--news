@@ -80,6 +80,7 @@ export default function StandardsPage() {
   const wordingOnly = corrections.length - noticed.length;
 
   return (
+    <main id="main-content">
     <article className="standards" data-built-at={rigor?.builtAt ?? ""}>
       <Link href="/" className="pwa-back" aria-label="Back to news feed">
         <span aria-hidden="true">&larr;</span> News feed
@@ -442,5 +443,6 @@ export default function StandardsPage() {
         </section>
       )}
     </article>
+    </main>
   );
 }

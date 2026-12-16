@@ -104,7 +104,7 @@ export default function PaperContent({
   const next = () => assignTier(rank++);
 
   return (
-    <div className="np-root" id="main-content" role="main">
+    <main className="np-root" id="main-content">
       <header className="np-masthead">
         <hr className="np-masthead__top-rule" />
         <h1 className="np-masthead__nameplate">Paper</h1>
@@ -177,6 +177,6 @@ export default function PaperContent({
       </footer>
 
       <PrintButton />
-    </div>
+    </main>
   );
 }

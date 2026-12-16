@@ -26,6 +26,13 @@ def outside_quotations(text: str) -> str:
 # ------------------------------------------------------ time-relative gate
 # Every entry measures from the moment somebody reads the page. The allowed
 # rewrites and the two carve-outs are documented in tests/test_history_copy.py.
+# A count, in digits or in words ("186", "nine", "twenty-five").
+_COUNT = (r"(?:\d[\d,]*|(?:one|two|three|four|five|six|seven|eight|nine|ten|"
+          r"eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|"
+          r"nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|"
+          r"a hundred|one hundred)(?:[- ](?:one|two|three|four|five|six|seven|"
+          r"eight|nine))?)")
+
 TIME_RELATIVE = [
     ("a near year used as now",
      re.compile(r"\b(?:in|as of|since) 20(?:2[4-9]|3\d)\b"
@@ -50,6 +57,20 @@ TIME_RELATIVE = [
     ("nobody since",
      re.compile(r"\b(?:nobody|no one|no human|none) (?:has|have) (?:since |yet )?"
                 r"(?:been back|returned|revisited|resumed)\b", re.I)),
+    # "a textual divergence still unresolved after 186 years" (Waitangi,
+    # served until 2026-12-16; true in 2026, false every year after): a count
+    # of years that runs to the reading moment. The durable form names the
+    # start ("unresolved since 1840"). A past interval ("after 30 years of
+    # war, the treaty") carries no "still" and is spared.
+    ("a count of years run to now",
+     re.compile(r"\b(?:still|unresolved|unsettled|unanswered|remains?|continues?|"
+                r"persists?|endures?)\b[^.!?;]{0,80}?\bafter "
+                r"(?:(?:more than|nearly|almost|some|about|over) )?" + _COUNT +
+                r" (?:years|decades|centuries)\b"
+                r"|\bafter " + _COUNT + r" (?:years|decades|centuries)\b"
+                r"[^.!?;]{0,40}?\bstill\b"
+                r"|\b" + _COUNT + r" (?:years|decades|centuries) "
+                r"(?:and counting|to date|so far)\b", re.I)),
     ("the present decade", re.compile(r"\bin the 2020s\b", re.I)),
     ("currently", re.compile(r"\bcurrently\b", re.I)),
     ("today", re.compile(r"\btoday\b", re.I)),
