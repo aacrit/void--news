@@ -1,0 +1,140 @@
+{
+ "collected_at": "2026-12-16T19:10:01Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16373177/Sophie-Habboo-breaks-tears-row-work-Jamie-Laing-begs-present-dad.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Sophie Habboo breaks down in tears in row over work with Jamie Laing as she begs him to be a 'present dad'",
+      "published": "Wed, 16 Dec 2026 18:02:27 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/jamie-laing-sophie-habboo-troubles-37984899",
+      "title": "Jamie Laing and Sophie Habboo on the rocks again in latest stormy row",
+      "published": "Wed, 16 Dec 2026 17:42:43 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16371105/Royal-Christmas-cards-ranked-Harry-Meghans-sad-Cotswolds-portrait-relaxed-elegance-Monacos-Princess-Charlene-Prince-Albert.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Royal Christmas cards ranked - from Harry and Meghan's 'sad' Cotswolds portrait to 'relaxed elegance' of Monaco's Princess Charlene and Prince Albert",
+      "published": "Wed, 16 Dec 2026 17:38:36 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/prince-harry-meghan-buckingham-palace-37985609",
+      "title": "‘Prince Harry’s hopes for a festive reunion with Royal Family will not be happening this Christmas’",
+      "published": "Wed, 16 Dec 2026 18:55:21 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 122,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [
+    {
+     "score": 29,
+     "right": {
+      "url": "https://www.indiatoday.in/india/law-news/story/justice-ashwani-kumar-mishra-supreme-court-collegium-recommendation-ptag-3062692-2026-12-16?utm_source=rss",
+      "title": "Collegium recommends Justice Ashwani Kumar Mishra for Supreme Court",
+      "published": "Wed, 16 Dec 2026 22:06:39 +0530"
+     },
+     "left": {
+      "url": "https://www.thehindu.com/news/national/collegium-recommends-chief-justice-of-punjab-and-haryana-high-court-ashwani-mishras-elevation-as-supreme-court-judge/article71824202.ece",
+      "title": "Collegium recommends Chief Justice of Punjab and Haryana High Court Ashwani Mishra’s elevation as Supreme Court judge",
+      "published": "Wed, 16 Dec 2026 22:35:12 +0530"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/diplomacy/trump-signals-agreement-with-turkiye-on-f-35s-after-erdogan-talks",
+      "title": "Trump signals agreement with Türkiye on F-35s after Erdoğan talks",
+      "published": "Mon, 14 Dec 2026 23:52:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogans-inner-circle-questions-turkeys-need-for-f-35-as-trump-opens-door-to-jet-sale/",
+      "title": "Erdogan’s inner circle questions Turkey’s need for F-35s as Trump opens door to jet sale",
+      "published": "Mon, 07 Dec 2026 23:01:26 +0000"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 308,
+    "left": 10
+   }
+  }
+ }
+}
