@@ -1235,12 +1235,39 @@ def _generate_sports(clusters, edition):
 
 # ── SECTION 5: BIAS REPORT (rule-based, $0) ──
 
-def _generate_bias_report(clusters, bias_stats, edition, clusters_truncated=False):
+#: "Where the sources disagreed most" needs at least this many outlets on a
+#: story. Mirrored in frontend/app/weekly/components/BiasReport.tsx.
+POLARIZED_MIN_SOURCES = 5
+
+
+def _most_polarized(printed, limit=5):
+    """The week's printed stories the sources disagreed on most.
+
+    Drawn ONLY from `printed_stories` (what Void ran, under Void's own
+    headline), one row per story thread, and only a story with at least
+    POLARIZED_MIN_SOURCES outlets. Until 2026-12-16 this sorted the raw
+    cluster pool by divergence, so Issue 38 printed a lottery result, a price
+    list with ONE source (no story with one source has sources to disagree)
+    and an RSS headline calling a named anchor's coverage "Smears" with no
+    attribution, under a label that was false for all three.
+    """
+    rows = [r for r in _one_per_thread(printed or [])
+            if (r.get("source_count") or 0) >= POLARIZED_MIN_SOURCES
+            and (r.get("title") or "").strip()]
+    rows.sort(key=lambda r: r.get("divergence_score") or 0, reverse=True)
+    return rows[:limit]
+
+
+def _generate_bias_report(clusters, bias_stats, edition, clusters_truncated=False,
+                          printed=None):
     """Rule-based bias report from aggregate data.
 
     `clusters_truncated` rides on the returned dict rather than inside `stats`,
     because it is true independently of whether the bias scorer returned
     anything, and a half-built `stats` object would render as NaN on the page.
+
+    `printed` is the week's `printed_stories` rows; the "most polarized" list
+    is drawn from them alone (see `_most_polarized`). No printed rows, no list.
     """
     if not clusters or not bias_stats:
         # Even with no bias stats the colophon still prints the cluster and
@@ -1248,7 +1275,7 @@ def _generate_bias_report(clusters, bias_stats, edition, clusters_truncated=Fals
         return ("Insufficient data for this week's bias report.",
                 {"clusters_truncated": True} if clusters_truncated else {})
 
-    polarized = sorted(clusters, key=lambda c: c.get("divergence_score", 0), reverse=True)[:5]
+    polarized = _most_polarized(printed)
     scored_hedge = "more than " if bias_stats.get("truncated") else ""
     cluster_hedge = "more than " if clusters_truncated else ""
 
@@ -1265,14 +1292,20 @@ def _generate_bias_report(clusters, bias_stats, edition, clusters_truncated=Fals
         f"{'tight consensus' if bias_stats['lean_std'] < 15 else 'healthy diversity' if bias_stats['lean_std'] < 25 else 'deep polarization'}.",
         f"Factual rigor: {bias_stats['avg_rigor']}/100.",
         f"Sensationalism: {bias_stats['avg_sensationalism']}/100.",
-        "",
-        "Most polarized stories:",
     ]
+    if polarized:
+        lines += ["", "Most polarized stories:"]
     for c in polarized[:3]:
-        lines.append(f"  — {c.get('title', '?')} (divergence: {c.get('divergence_score', 0):.0f}, {c.get('source_count', 0)} sources)")
+        lines.append(f"  - {c.get('title', '?')} (divergence: {(c.get('divergence_score') or 0):.0f}, {c.get('source_count') or 0} sources)")
 
     return "\n".join(lines), {
-        "most_polarized": [{"title": c.get("title"), "divergence": c.get("divergence_score", 0)} for c in polarized[:5]],
+        # source_count rides on every item: the page renders only items that
+        # carry it at POLARIZED_MIN_SOURCES or more, so an issue written
+        # before 2026-12-16 renders none of its list.
+        "most_polarized": [{"title": c.get("title"),
+                            "divergence": c.get("divergence_score") or 0,
+                            "source_count": c.get("source_count") or 0}
+                           for c in polarized[:5]],
         "stats": bias_stats,
         # True only when the cluster read stopped short of the week. The page
         # then says "more than" for the story count and for the article total
@@ -2486,7 +2519,8 @@ def generate_weekly_digest(editions=None, week_offset=0):
         # Section 5: Bias report (rule-based, 0 calls)
         print(f"\n  ── BIAS REPORT ──")
         bias_text, bias_data = _generate_bias_report(
-            clusters, bias_stats, edition, clusters_truncated=clusters_truncated)
+            clusters, bias_stats, edition, clusters_truncated=clusters_truncated,
+            printed=printed)
 
         # Section 6: Week in brief (remaining stories)
         print(f"\n  ── WEEK IN BRIEF ──")

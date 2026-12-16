@@ -21,9 +21,14 @@ Runs with no network, no state DB and no VOID_SQLITE_PATH.
 from __future__ import annotations
 
 import importlib.util
+import os
 import pathlib
 import sqlite3
 import sys
+
+# Sections 1-8 test recording, so the pause flag is cleared for them whatever
+# the environment says; section 9 sets it.
+_PAUSE_ENV_AT_START = os.environ.pop("PHRASE_RECORDING_PAUSED", None)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "pipeline"))
@@ -274,6 +279,64 @@ pc.record_daily(conn, [{"source_id": "r3", "full_text": once}], "2026-10-16T11:0
 check("sightings older than two generations are forgotten",
       "quarry permit dispute" not in phrases_for(conn, "r3"))
 
+# --- 9. PHRASE_RECORDING_PAUSED: default off, and a pause is not a halt ------
+# Prepared 2026-12-16 with the table 17,610 rows under its ceiling (pipeline
+# audit F-2). Off, nothing changes; on, step 9e records and prunes nothing and
+# engine_health reads it as a decision, not the halt it fails the run on.
+check("the flag is off by default", not pc.recording_paused({}))
+check("only an affirmative value turns it on",
+      all(pc.recording_paused({pc.PAUSE_ENV: v}) for v in ("1", "true", "YES", "on"))
+      and not any(pc.recording_paused({pc.PAUSE_ENV: v}) for v in ("", "0", "false", "no")))
+pc.GATE_SIGHTINGS = 1   # admit on first sighting, as sections 1-6 do
+conn = fresh()
+rep_on = pc.record_daily(conn, [{"source_id": "a", "full_text": BODY}], day0)
+pc.GATE_SIGHTINGS = REAL_GATE
+check("unset, a run records as before", rep_on["written"] > 0 and not rep_on.get("paused"),
+      str(rep_on))
+before = conn.execute("select count(*) from outlet_phrase_counts").fetchone()[0]
+os.environ[pc.PAUSE_ENV] = "1"
+pc.DAILY_MAX_ROWS = before - 1      # a table past its ceiling: would halt if recording
+try:
+    rep_p = pc.record_daily(conn, [{"source_id": "p", "full_text": BODY}],
+                            "2026-10-15T11:00:00Z")
+finally:
+    pc.DAILY_MAX_ROWS = saved
+    os.environ.pop(pc.PAUSE_ENV, None)
+after = conn.execute("select count(*) from outlet_phrase_counts").fetchone()[0]
+check("paused, the run records nothing", not phrases_for(conn, "p") and rep_p["written"] == 0)
+check("paused, it prunes nothing either", after == before and rep_p["pruned"] == 0,
+      f"{before} -> {after}")
+check("paused is reported as paused, not halted",
+      rep_p.get("paused") is True and rep_p["halted"] is False, str(rep_p))
+paused_db = sqlite3.connect(":memory:")
+os.environ[pc.PAUSE_ENV] = "1"
+try:
+    rep_empty = pc.record_daily(paused_db, [{"source_id": "p", "full_text": BODY}], day0)
+finally:
+    os.environ.pop(pc.PAUSE_ENV, None)
+check("paused on a file with no table yet, it creates nothing",
+      rep_empty.get("paused") and not paused_db.execute(
+          "select count(*) from sqlite_master").fetchone()[0])
+
+_spec = importlib.util.spec_from_file_location(
+    "engine_health", ROOT / "pipeline" / "validation" / "engine_health.py")
+eh = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(eh)
+halted = {"phrase_counts": {"halted": True, "ceiling": 16_000_000}}
+paused = {"phrase_counts": {"halted": False, "paused": True, "ceiling": 16_000_000,
+                            "projection_warn": False}}
+check("engine_health still fails a halted run", any("HALTED" in p for p in eh.budget_problems(halted)))
+check("engine_health does not fail a paused run",
+      not any("phrase" in p for p in eh.budget_problems(paused)), str(eh.budget_problems(paused)))
+check("engine_health does not fail a paused run even if a halt was reported with it",
+      not any("phrase" in p for p in eh.budget_problems(
+          {"phrase_counts": {"halted": True, "paused": True}})))
+check("engine_health says the recording is paused, as a warning",
+      any("PAUSED" in w for w in eh.budget_warnings(paused)), str(eh.budget_warnings(paused)))
+_main = (ROOT / "pipeline" / "main.py").read_text(encoding="utf-8")
+check("main.py carries `paused` into engine.json's phrase_counts block",
+      '"halted", "paused"' in _main)
+
 # --- 7. The pipeline wires it before truncation, to its own file ------------
 main_src = (ROOT / "pipeline" / "main.py").read_text(encoding="utf-8")
 i_rec = main_src.find("_pc.record_daily(")
@@ -285,6 +348,9 @@ wf = (ROOT / ".github" / "workflows" / "pipeline.yml").read_text(encoding="utf-8
 check("the pipeline workflow sets VOID_PHRASE_DB and persists the file",
       "VOID_PHRASE_DB: phrase_counts.db" in wf and "void-phrase-snapshot" in wf
       and "void-phrases-v1-" in wf)
+
+if _PAUSE_ENV_AT_START is not None:
+    os.environ["PHRASE_RECORDING_PAUSED"] = _PAUSE_ENV_AT_START
 
 if failures:
     print(f"\nFAIL  {len(failures)} daily phrase-count check(s)")

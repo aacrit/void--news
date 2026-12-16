@@ -4505,7 +4505,7 @@ def main():
                     datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
             finally:
                 _pc_conn.close()
-            if not rep["halted"]:
+            if not rep["halted"] and not rep.get("paused"):
                 print(f"  {rep['articles']} full bodies from {rep['outlets']} outlets "
                       f"({rep['skipped_short']} under "
                       f"{_pc.DAILY_MIN_BODY_WORDS} words skipped, {rep['capped']} over the "
@@ -4520,7 +4520,7 @@ def main():
                       + (f"  [WARN] under {_pc.PROJECTION_WARN_DAYS} days"
                          if rep.get("projection_warn") else ""))
             _phrase_report = {k: rep.get(k) for k in (
-                "rows_after", "written", "pruned", "halted", "daily_gain",
+                "rows_after", "written", "pruned", "halted", "paused", "daily_gain",
                 "days_to_ceiling", "projection_warn")}
             _phrase_report["ceiling"] = _pc.DAILY_MAX_ROWS
         except Exception as e:
@@ -4528,84 +4528,35 @@ def main():
 
     # Step 10: Truncate full_text for IP compliance
     # Full article text is used only for NLP analysis (transformative use).
-    # After analysis, truncate to a short excerpt to avoid storing copyrighted
-    # content long-term. Bias scores (the derived, transformative output) are
-    # retained. See docs/IP-COMPLIANCE.md — AP v. Meltwater precedent.
+    # After analysis, every body is cut to a 300-character excerpt so the
+    # state database (uploaded each run as the public `void-state-snapshot`
+    # artifact) carries no publisher prose. Bias scores (the derived,
+    # transformative output) are retained. See docs/IP-COMPLIANCE.md, AP v.
+    # Meltwater precedent.
     #
-    # EXCEPTION: Opinion articles (opinion_fact > 50) keep their full text.
-    # Opinion/editorial content is authored commentary — the full text is the
-    # value proposition for the Op-Ed page. Cluster summaries also keep full
-    # text since they're already short (Gemini 150-250 words or article excerpt).
-    print("\n[10] Truncating full_text for IP compliance (skipping opinion articles)...")
+    # One SQL sweep over EVERY row (scripts/scrub_state.py), not a loop over
+    # this run's stored articles: a run that died before this step left its
+    # bodies whole, and the next run's sweep now cleans them. Opinion rows are
+    # cut too. They used to be skipped for an "Op-Ed page" that no route has
+    # ever served (lib/supabase.ts: "FUTURE: Op-Ed feature"), and 558 bodies
+    # over 2,000 characters sat in the 2026-12-16 snapshot because of it.
+    # Everything that reads a body (Stage 2 at 8f and its pre-truncation
+    # grounding record, the phrase counts at 9e) has run by now.
+    print("\n[10] Truncating full_text to 300 characters on every row (IP compliance)...")
     try:
-        # Build set of opinion article IDs to preserve
-        opinion_article_ids: set[str] = set()
-        for art_id, scores in article_bias_map.items():
-            if scores.get("opinion_fact", 0) > 50:
-                opinion_article_ids.add(art_id)
-
-        truncation_rows: list[dict] = []
-        skipped_opinion = 0
-        for article in stored_articles:
-            art_id = article.get("id", "")
-            if art_id:
-                if art_id in opinion_article_ids:
-                    skipped_opinion += 1
-                    continue  # Preserve full text for opinion articles
-                full = article.get("full_text", "") or ""
-                if len(full) > 300:
-                    excerpt = full[:297] + "..."
-                    truncation_rows.append({
-                        "id": art_id,
-                        "full_text": excerpt,
-                    })
-        if truncation_rows:
-            # Batch-update full_text in 200-row chunks (each chunk = 1 HTTP call).
-            # Previously used N individual UPDATE calls (one per article), which
-            # generated ~3,000 sequential HTTP requests for a typical run.
-            # The articles table has a partial unique index on id, so we can use
-            # UPDATE ... WHERE id IN (...) chunked via the Supabase Python client.
-            # We issue individual UPDATE calls inside a ThreadPoolExecutor so
-            # the batching stays compatible with PostgREST's update-by-filter API.
-            truncated_count = 0
-            failed_count = 0
-
-            def _truncate_chunk(chunk: list[dict]) -> int:
-                """Update a batch of articles' full_text, returns count updated."""
-                ok = 0
-                for row in chunk:
-                    try:
-                        supabase.table("articles").update(
-                            {"full_text": row["full_text"]}
-                        ).eq("id", row["id"]).execute()
-                        ok += 1
-                    except Exception:
-                        pass
-                return ok
-
-            # Split into 50-row chunks; dispatch 16 workers (each chunk is
-            # sequential internally, but chunks run concurrently).
-            TRUNC_CHUNK = 50
-            chunks = [
-                truncation_rows[i:i + TRUNC_CHUNK]
-                for i in range(0, len(truncation_rows), TRUNC_CHUNK)
-            ]
-            with ThreadPoolExecutor(max_workers=16) as trunc_executor:
-                trunc_futures = [
-                    trunc_executor.submit(_truncate_chunk, chunk)
-                    for chunk in chunks
-                ]
-                for future in as_completed(trunc_futures):
-                    try:
-                        truncated_count += future.result()
-                    except Exception:
-                        failed_count += TRUNC_CHUNK
-
-            print(f"  Truncated {truncated_count} articles to 300-char excerpts"
-                  + (f" ({failed_count} failed)" if failed_count else "")
-                  + f", preserved {skipped_opinion} opinion articles")
+        _conn = getattr(supabase, "_conn", None)
+        if _conn is None:
+            print("  [warn] No SQLite state connection; full_text sweep skipped")
         else:
-            print("  No articles needed truncation")
+            _root = str(Path(__file__).resolve().parents[1] / "scripts")
+            if _root not in sys.path:
+                sys.path.insert(0, _root)
+            from scrub_state import scrub_connection, count_over, MAX_CHARS
+            with supabase._lock:
+                _cut = scrub_connection(_conn)
+                _left = count_over(_conn)
+            print(f"  Truncated {_cut} article bodies to {MAX_CHARS}-char excerpts"
+                  f" ({_left} over {MAX_CHARS} remain)")
     except Exception as e:
         print(f"  [warn] Full-text truncation failed: {e}")
 

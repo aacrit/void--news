@@ -25,6 +25,9 @@ import { DepartmentPlate } from "./furniture";
 import { groupDigits } from "../format";
 import { useScrollReveal } from "../hooks";
 
+/** Mirrors POLARIZED_MIN_SOURCES in pipeline/briefing/weekly_digest_generator.py. */
+export const POLARIZED_MIN_SOURCES = 5;
+
 /** 0-100 clamped to the drawable band. */
 function pct(n: number): number {
   return Math.max(0, Math.min(100, n));
@@ -78,7 +81,13 @@ export default function BiasReport({
 }) {
   const [ref, visible] = useScrollReveal(0.1);
   const stats = data?.stats;
-  const polarized = (data?.most_polarized || []).filter((p) => p?.title);
+  // Only a printed story with at least POLARIZED_MIN_SOURCES outlets can say
+  // its sources disagreed. Issues before 2026-12-16 carry no source_count and
+  // drew from the raw cluster pool (Issue 38: a lottery result, a one-source
+  // price list, an unattributed "Smears" headline), so they render no list.
+  const polarized = (data?.most_polarized || []).filter(
+    (p) => p?.title && typeof p.source_count === "number" && p.source_count >= POLARIZED_MIN_SOURCES,
+  );
   // The cluster read has its own ceiling, separate from the scorer's, and
   // `totalClusters` is a floor when it was hit.
   const clustersTruncated = !!data?.clusters_truncated;

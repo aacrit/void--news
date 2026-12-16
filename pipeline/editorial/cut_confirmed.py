@@ -261,7 +261,24 @@ def _apply_text(row: dict, p: dict) -> bool:
 
 
 def _write_json(path: pathlib.Path, obj) -> None:
-    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Exactly the exporter's format (export_static.wj: json.dump with
+    # ensure_ascii=False, default separators, no trailing newline). This wrote
+    # indent=2 until 2026-12-16, so every edition with a cut rewrote the whole
+    # archive.json in a second format: 61.5 MB indented against 49.7 MB
+    # compact, and a whole-file diff in the data commit on top of the real one.
+    # The file is bound for GitHub's 100 MB per-file limit, which would refuse
+    # the data commit and ship no edition (tests/test_feed_buildable.py).
+    path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+
+
+def _write_cuts(build: pathlib.Path, plans: list[dict], built_at: str | None) -> None:
+    _write_json(build / CUTS_NAME, {
+        "builtAt": built_at,
+        "rule": "a sentence or point the grounding gate confirms as wrong is cut; "
+                "nothing is written in its place",
+        "cards": [{k: p[k] for k in ("id", "title", "sentences", "points", "left")}
+                  for p in plans],
+    })
 
 
 def apply(build: pathlib.Path, plans: list[dict], db: str | None = None,
@@ -271,6 +288,11 @@ def apply(build: pathlib.Path, plans: list[dict], db: str | None = None,
             "archive_rows": 0, "db_rows": 0}
     plans = [p for p in plans if p["sentences"] or p["points"] or p["left"]]
     if not plans:
+        # Written on a run with nothing to cut too, so cuts.json always names
+        # the build it describes. It used to keep the previous run's builtAt and
+        # cards (7 of 31 editions to 2026-12-16), and a day with no cut could
+        # not be told from a day the stage never ran.
+        _write_cuts(build, plans, built_at)
         return done
     by_id = {p["id"]: p for p in plans}
 
@@ -344,13 +366,7 @@ def apply(build: pathlib.Path, plans: list[dict], db: str | None = None,
         finally:
             con.close()
 
-    _write_json(build / CUTS_NAME, {
-        "builtAt": built_at,
-        "rule": "a sentence or point the grounding gate confirms as wrong is cut; "
-                "nothing is written in its place",
-        "cards": [{k: p[k] for k in ("id", "title", "sentences", "points", "left")}
-                  for p in plans],
-    })
+    _write_cuts(build, plans, built_at)
     return done
 
 

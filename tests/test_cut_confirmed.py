@@ -335,6 +335,35 @@ def main() -> int:
     check("cuts.json carries no publisher prose (only the card's own lines)",
           SOURCE not in json.dumps(cuts))
 
+    # 2026-12-16: the archive is written in the exporter's own format.
+    # cut_confirmed wrote indent=2, so every edition with a cut flipped the
+    # whole archive.json (61.5 MB indented, 49.7 MB compact) toward GitHub's
+    # 100 MB per-file limit. export_static.wj is json.dump(ensure_ascii=False).
+    arch_text = (d / "archive.json").read_text(encoding="utf-8")
+    check("the archive is rewritten compact, byte for byte the exporter's format",
+          arch_text == json.dumps(json.loads(arch_text), ensure_ascii=False)
+          and "\n" not in arch_text, arch_text[:80])
+    check("the feed is rewritten in the exporter's format too",
+          "\n" not in (d / "feed.json").read_text(encoding="utf-8"))
+
+    # 2026-12-16: a run with nothing to cut still writes cuts.json for its own
+    # build. In 7 of 31 editions the file kept the previous run's builtAt and
+    # cards, so a zero-cut day could not be told from a stage that never ran.
+    d3, db3 = build_tree(with_head=False)
+    feed3 = json.loads((d3 / "feed.json").read_text())
+    feed3["clusters"] = [c for c in feed3["clusters"] if c["id"] == CLEAN_CARD]
+    (d3 / "feed.json").write_text(json.dumps(feed3))
+    (d3 / cut_confirmed.CUTS_NAME).write_text(json.dumps(
+        {"builtAt": "2026-10-03T12:00:00Z", "cards": [{"id": "yesterday", "title": "Old"}]}))
+    arch3_before = (d3 / "archive.json").read_text()
+    done3 = cut_confirmed.run(d3, db3)
+    cuts3 = json.loads((d3 / cut_confirmed.CUTS_NAME).read_text())
+    check("a zero-cut run writes cuts.json for its own build, with no cards",
+          cuts3.get("builtAt") == BUILT and cuts3.get("cards") == []
+          and not done3.get("sentences"), json.dumps(cuts3)[:200])
+    check("a zero-cut run leaves the archive untouched",
+          (d3 / "archive.json").read_text() == arch3_before)
+
     # Idempotent: a second pass over the cut tree changes nothing.
     before = (d / "feed.json").read_text()
     again = cut_confirmed.run(d, db)
