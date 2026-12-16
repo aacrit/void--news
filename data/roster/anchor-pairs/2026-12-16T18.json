@@ -1,0 +1,128 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "Euronews",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 30,
+  "a": {
+   "title": "Qatar Financial Centre to build on key pillars of business strategy despite regional uncertainty",
+   "summary": "Local businesses, international investment and private wealth will drive the next phase of growth for QFC, CEO Mansoor Rashid Al-Khater told Euronews, despite volatile regional developments.",
+   "link": "https://www.euronews.com/2026/12/15/qatar-financial-centre-to-build-on-key-pillars-of-business-strategy-despite-regional-uncer",
+   "published": "Tue, 15 Dec 2026 08:20:46 +0100"
+  },
+  "b": {
+   "title": "Qatar Financial Centre mise sur la croissance malgré les incertitudes régionales",
+   "summary": "Les entreprises locales, l'investissement international et les fortunes privées porteront la prochaine phase de croissance du QFC, a déclaré à Euronews le directeur général Mansoor Rashid Al-Khater, malgré un contexte régional instable.",
+   "link": "https://fr.euronews.com/2026/12/15/qatar-financial-centre-mise-sur-la-croissance-malgre-les-incertitudes-regionales",
+   "published": "Tue, 15 Dec 2026 08:22:22 +0100"
+  }
+ },
+ {
+  "newsroom": "Euronews",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 29,
+  "a": {
+   "title": "Miami vice: Europe calls out Putin on Trump’s turf",
+   "summary": "Good morning. Leo Cendrowicz and Angela Skujins jointly penning your Tuesday newsletter. On today’s menu: Europe's leaders defend Ukraine at the G20, avian-inspired euro notes are unveiled, and the EU’s defence boss gets real on military ambitions.",
+   "link": "https://www.euronews.com/2026/12/15/miami-vice-europe-calls-out-putin-on-trumps-turf",
+   "published": "Tue, 15 Dec 2026 08:22:46 +0100"
+  },
+  "b": {
+   "title": "Sommet du G20 à Miami : les Européens interpellent Poutine chez Trump sur l’Ukraine",
+   "summary": "Bonjour. Leo Cendrowicz et Angela Skujins signent votre newsletter de mardi : l'UE défend l'Ukraine au G20, de nouveaux billets en euros aux motifs d'oiseaux, et la cheffe de la défense de l'UE détaille les ambitions militaires.",
+   "link": "https://fr.euronews.com/2026/12/15/sommet-du-g20-a-miami-les-europeens-interpellent-poutine-chez-trump-sur-lukraine",
+   "published": "Tue, 15 Dec 2026 08:24:34 +0100"
+  }
+ },
+ {
+  "newsroom": "Euronews",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 23,
+  "a": {
+   "title": "US: Trump hosts G20 leaders for formal banquet in Palm Beach",
+   "summary": "World leaders attending the G20 summit gathered at Donald Trump's Mar-a-Lago estate in Palm Beach, on Monday 14 December for a formal banquet and the traditional family photograph.",
+   "link": "https://www.euronews.com/video/2026/12/15/us-trump-hosts-g20-leaders-for-formal-banquet-in-palm-beach",
+   "published": "Tue, 15 Dec 2026 09:12:20 +0100"
+  },
+  "b": {
+   "title": "Trump réunit les dirigeants du G20 et des patrons de la tech à un dîner de gala",
+   "summary": "Les dirigeants mondiaux réunis pour le sommet du G20 se sont retrouvés ce lundi 14 décembre au domaine Mar-a-Lago de Donald Trump, à Palm Beach, le temps d’un banquet officiel et de la traditionnelle photo de famille.",
+   "link": "https://fr.euronews.com/video/2026/12/15/trump-reunit-les-dirigeants-du-g20-et-des-patrons-de-la-tech-a-un-diner-de-gala-a-mar-a-la",
+   "published": "Tue, 15 Dec 2026 09:13:31 +0100"
+  }
+ },
+ {
+  "newsroom": "Euronews",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 22,
+  "a": {
+   "title": "Summit swapping: From Miami mayhem to Modi’s moment",
+   "summary": "Good morning. Leo Cendrowicz here with your Wednesday newsletter. On today’s docket: EU leaders dine with India’s Narendra Modi, the aftermath of the chaotic G20 in Miami, and a reset with Israel.",
+   "link": "https://www.euronews.com/2026/12/16/summit-swapping-from-miami-mayhem-to-modis-moment",
+   "published": "Wed, 16 Dec 2026 08:35:23 +0100"
+  },
+  "b": {
+   "title": "Sommet EU-India: Costa reporte le budget, Modi signe l’accord de libre-échange",
+   "summary": "Bonjour. Leo Cendrowicz vous présente votre newsletter de mercredi. Au programme aujourd'hui : dîner des dirigeants de l'UE avec Narendra Modi, suites du G20 chaotique à Miami et remise à plat avec Israël.",
+   "link": "https://fr.euronews.com/2026/12/16/sommet-eu-india-costa-reporte-le-budget-modi-signe-laccord-de-libre-echange",
+   "published": "Wed, 16 Dec 2026 08:36:43 +0100"
+  }
+ },
+ {
+  "newsroom": "Euronews",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 19,
+  "a": {
+   "title": "Israel's PM Gadi Eisenkot vows crackdown on 'racist' violence against Arab citizens",
+   "summary": "Netanyahu and his allies have questioned the legitimacy of Eisenkot's government as he needed the votes of the Arab minority, descendants of Palestinians who stayed in Israel after its creation in 1948.",
+   "link": "https://www.euronews.com/2026/12/16/israels-pm-gadi-eisenkot-vows-crackdown-on-racist-violence-against-arab-citizens",
+   "published": "Wed, 16 Dec 2026 09:01:20 +0100"
+  },
+  "b": {
+   "title": "Israël : Gadi Eisenkot promet de réprimer les violences racistes contre les Arabes",
+   "summary": "Netanyahu et ses alliés ont remis en cause la légitimité du gouvernement d'Eisenkot, car il avait besoin des voix de la minorité arabe, descendants des Palestiniens restés en Israël après sa création en 1948.",
+   "link": "https://fr.euronews.com/2026/12/16/israel-gadi-eisenkot-promet-de-reprimer-les-violences-racistes-contre-les-arabes",
+   "published": "Wed, 16 Dec 2026 09:41:44 +0100"
+  }
+ },
+ {
+  "newsroom": "RFI",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 25,
+  "a": {
+   "title": "Macron pushes back at Trump, calling on partners to help Ukraine 'hold ground'",
+   "summary": "Following talks in Paris on Wednesday with Ukrainian President Volodymyr Zelensky, French President Emmanuel Macron touted the development of a European missile defence system to protect Ukrainian cities from Russian attacks, and refuted United States President Donald Trump's claim that Moscow was more interested in securing peace than Kyiv.",
+   "link": "https://www.rfi.fr/en/international/20261216-macron-pushes-back-at-trump-calling-on-partners-to-help-ukraine-hold-ground",
+   "published": "Wed, 16 Dec 2026 15:40:23 GMT"
+  },
+  "b": {
+   "title": "La France appelle «tous ceux qui peuvent» à livrer des intercepteurs balistiques à l'Ukraine",
+   "summary": "Dans le cadre d'une visite de son homologue ukrainien Volodymyr Zelensky à Paris, le président français Emmanuel Macron a appelé mercredi 16 décembre les pays qui le peuvent à fournir à l'Ukraine des intercepteurs de missiles. Ces derniers lui font défaut face aux attaques russes, alors qu'un projet ukraino-européen d'intercepteur devrait voir le jour en 2027.",
+   "link": "https://www.rfi.fr/fr/europe/20261216-la-france-appelle-tous-ceux-qui-peuvent-%C3%A0-livrer-des-intercepteurs-balistiques-%C3%A0-l-ukraine",
+   "published": "Wed, 16 Dec 2026 14:12:26 GMT"
+  }
+ }
+]
