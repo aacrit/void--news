@@ -188,6 +188,9 @@ def note_run(section: str, data: dict, build: pathlib.Path | None = None) -> Non
 
 
 _REASONS = (
+    # First: a kill-list reason names the term it found, and a term can hold
+    # a word another class keys on.
+    ("kill list", "kill list"),
     ("removed", "removed member"), ("e-16", "other story"),
     ("names another story", "other story"), ("e-13", "number"),
     ("e-14", "quotation"), ("number", "number"), ("weekday", "date"),

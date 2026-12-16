@@ -79,7 +79,9 @@ export default function DeepDiveNext({
           <span className="dd-next__arrow" aria-hidden="true">&rsaquo;</span>
         </button>
       ) : (
-        <Link className="dd-next__headline" href={next.href ?? "/"}>
+        // prefetch={false}: the export prunes /story/<id>/__next._tree.txt, so a
+        // prefetch of the next or previous story is a 404 in every reader's console.
+        <Link className="dd-next__headline" prefetch={false} href={next.href ?? "/"}>
           {next.title}
           <span className="dd-next__arrow" aria-hidden="true">&rsaquo;</span>
         </Link>
@@ -95,7 +97,7 @@ function PrevLink({ prev, onNavigate }: { prev: DeepDiveNextTarget; onNavigate?:
       <span aria-hidden="true">&lsaquo; </span>Previous: {prev.title}
     </button>
   ) : (
-    <Link className="dd-next__prev" href={prev.href ?? "/"}>
+    <Link className="dd-next__prev" prefetch={false} href={prev.href ?? "/"}>
       <span aria-hidden="true">&lsaquo; </span>Previous: {prev.title}
     </Link>
   );

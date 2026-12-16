@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FEED_DISPLAYED } from "../lib/feedConfig";
-import { SITE_URL } from "../lib/siteMeta";
+import { SITE_URL, pageMetadata, sectionTitle } from "../lib/siteMeta";
 import { BASE_PATH } from "../lib/utils";
 import CopyButton from "./CopyButton";
 import "../styles/prose-page.css";
@@ -13,11 +13,12 @@ import { getWeeklyIssues } from "../lib/weeklyIssues";
 import { argumentCadence } from "../lib/weeklyAudio";
 import { issueLabel } from "../weekly/format";
 
-export const metadata: Metadata = {
-  title: "Press | Void News",
+export const metadata: Metadata = pageMetadata({
+  title: sectionTitle("Press"),
   description:
     "Press room for Void News: one shared daily edition, the same for every reader, its summaries checked against the reporting they were written from. Boilerplate, facts, programmes, brand assets, and contacts for journalists.",
-};
+  path: "/press/",
+});
 
 /* The feed size in prose. The press boilerplate said "fifty" for two weeks
    after the feed became twenty, under a heading telling journalists to copy

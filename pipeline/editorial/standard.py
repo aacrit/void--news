@@ -990,6 +990,136 @@ def e16_topic_shift(summary: str) -> list[Finding]:
 
 
 # ---------------------------------------------------------------------------
+# E-20: the lede points back at a sentence that is not there.
+#
+# A cut removes a sentence and keeps the rest, and the sentence most often
+# cut is the first, because it carries the numbers. On 2026-12-16 four of the
+# twenty opened mid-thought: "The security push follows the death of..."
+# under "Hochul Announces New Subway Safety Investments", "The incident
+# follows statements from..." under an Iran tanker strike, and an export cut
+# left "However, the broadcaster..." as a lede; on 12-15 "This legal
+# limitation directly governs 382 of the 548 condemned inmates." On Air read
+# them aloud. A reader who meets "the incident" first has no incident.
+#
+# Fires when sentence 1 opens on a connective ("However", "Meanwhile") or a
+# pronoun or demonstrative ("It", "This", "His"; "This week" is a time, not a
+# referent), or on "The" plus a lowercase noun phrase none of whose stems is
+# in the headline. Not on "The X of ..." or "The X in ..." (the phrase names
+# its own referent: "The board of trustees of the World Economic Forum
+# voted"), on a capitalised appositive ("The medical humanitarian
+# organization Doctors Without Borders"), nor on a lede that opens on a
+# quotation (a pronoun inside quotes is the speaker's). "The pact covers"
+# under "Sign Free Trade Pact" is clean: the headline introduces the pact.
+#
+# ADVISORY, and it must stay a repair trigger, never a hold: a definite noun
+# phrase can refer back to the headline by a synonym ("The blast" under
+# "Detonation"), which no stem list can see. 30 days of printed cards
+# (2026-11-16..12-16, 620 in the twenty): see docs/EDITORIAL-STANDARD.md.
+# The repair is `derived_grounding.repair_lede`, which prepends consensus
+# point 1 when that point shares two headline stems and changes nothing
+# otherwise.
+# ---------------------------------------------------------------------------
+LEDE_CONNECTIVE_RE = re.compile(
+    r"^(?:However|But|Also|Meanwhile|Additionally|Furthermore|Moreover|"
+    r"In addition|Instead|Still|Yet|Nevertheless|Nonetheless|Likewise|"
+    r"Similarly|Consequently|Therefore|Thus)\b")
+LEDE_PRONOUN_RE = re.compile(
+    r"^(He|She|It|They|Another|These|Those|This|That|Both|Such|His|Her|"
+    r"Their|Its|Them)\b(?:\s+([a-z]+))?")
+_LEDE_TIME = frozenset(
+    "week weekend year month morning afternoon evening night day time summer "
+    "winter spring autumn fall season quarter decade century".split())
+# A preposition after the noun phrase names what it is: "The X of ...".
+_LEDE_PREP = frozenset(
+    "of from in on at for against over between by with into near to among "
+    "across after before during under about".split())
+# Words that end the noun phrase: the verb is not part of what is named.
+_LEDE_VERBS = frozenset(
+    "follows follow came comes covers cover was is were are has have had will "
+    "would could can may might occurred began begins took takes marks marked "
+    "remains remain also said says faces arose represents represent".split())
+_LEDE_TOKEN = re.compile(r"[A-Za-z0-9][\w'’.-]*|,")
+
+
+def _lede_stems(words) -> set:
+    out: set = set()
+    for w in words:
+        for part in re.split(r"-", w.lower().replace("’", "'")):
+            part = _POSSESSIVE.sub("", part)
+            if len(part) >= 2:
+                out.add(_stem(part))
+    return out
+
+
+def _stems_meet(a: set, b: set) -> bool:
+    """Shared stem, or one stem inside the other ("design" in "redesign")."""
+    if a & b:
+        return True
+    return any(len(x) >= 5 and len(y) >= 5 and (x in y or y in x)
+               for x in a for y in b)
+
+
+def orphan_lede(title: str, summary: str) -> str | None:
+    """Why sentence 1 points back at nothing, or None. E-20's core."""
+    sents = sentences(summary or "")
+    if not sents:
+        return None
+    s = sents[0].lstrip()
+    if not s or s[0] in "\"'“‘(":
+        return None
+    m = LEDE_CONNECTIVE_RE.match(s)
+    if m:
+        return f'opens on the connective "{m.group(0)}"'
+    m = LEDE_PRONOUN_RE.match(s)
+    if m:
+        nxt = m.group(2) or ""
+        if m.group(1) in ("This", "That", "These", "Those") and nxt in _LEDE_TIME:
+            return None
+        return f'opens on "{m.group(1)}", which refers to nothing before it'
+    if not s.startswith("The "):
+        return None
+    toks = _LEDE_TOKEN.findall(s[4:])
+    np: list[str] = []
+    i = 0
+    while i < len(toks) and len(np) < 2:
+        t = toks[i]
+        if t == "," or not t[0].islower():
+            break
+        if t in _LEDE_PREP:
+            if not np or t == "of" or len(np) < 2:
+                return None
+            break
+        if np and (t in _LEDE_VERBS or t.endswith(("ed", "ly"))):
+            break
+        np.append(t)
+        i += 1
+    if not np:
+        return None
+    # A capitalised appositive within the next few words names the referent
+    # ("The medical humanitarian organization Doctors Without Borders").
+    for t in toks[i:i + 3]:
+        if t == ",":
+            continue
+        if t[0].isupper():
+            return None
+        if t in _LEDE_VERBS or t in _LEDE_PREP or t.endswith("ed"):
+            break
+    head = _lede_stems(w for w in re.findall(r"[A-Za-z0-9][\w'\u2019-]*", title or "")
+                       if w.lower() not in TITLE_STOPWORDS)
+    if _stems_meet(_lede_stems(np), head | title_word_stems(title)):
+        return None
+    return f'opens on "The {" ".join(np)}", which the headline never names'
+
+
+def e20_orphan_lede(title: str, summary: str) -> list[Finding]:
+    why = orphan_lede(title, summary)
+    if not why:
+        return []
+    first = sentences(summary)[0]
+    return [Finding("E-20", f'sentence 1 {why}: "{first[:90]}"')]
+
+
+# ---------------------------------------------------------------------------
 # E-19: an ordinal in the headline that no source carries.
 #
 # E-13 reads digits only, by design, so "Trump Hosts Third Meme Coin Gala"
@@ -1104,6 +1234,7 @@ VALIDATORS: list[Validator] = [
     Validator("E-17", "a sourced number shares a word with a source sentence carrying it", ADVISORY, e17_numbers_are_attached, "grounded"),
     Validator("E-18", "no count that goes stale", ADVISORY, e18_stale_count, "summary"),
     Validator("E-19", "an ordinal in the headline appears in its sources", ADVISORY, e19_ordinals_are_sourced, "grounded"),
+    Validator("E-20", "the first sentence does not point back at a sentence that is not there", ADVISORY, e20_orphan_lede, "title+summary"),
 ]
 
 VALIDATORS_BY_ID = {v.id: v for v in VALIDATORS}

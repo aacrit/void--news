@@ -23,9 +23,27 @@ import requests
 from utils.safe_requests import safe_get
 
 # Dead-feed quarantine (migration 051). Sources with >=5 consecutive failures
-# are skipped this run; we never auto-resurrect — only a successful fetch
-# (which won't happen if we skip) OR a manual /sources reset clears them.
+# are skipped this run. A successful fetch resets the counter, and since
+# 2026-12-16 one seventh of the quarantined feeds are re-probed each run
+# (REPROBE_DAYS, a fixed rotation by day), so a feed that came back is found
+# within a week instead of never. The list had only grown: 288 skipped on
+# 11-16, 317 on 12-16, MSNBC and CBC News among them (pipeline audit F-12).
 QUARANTINE_THRESHOLD = 5
+REPROBE_DAYS = 7
+
+# A failure that says nothing about the FEED does not count toward quarantine
+# (2026-12-16, pipeline audit F-11). Every Google News request answered 503 on
+# 11-25, 11-28 and 12-02; five such days would have quarantined all ~225 GN
+# outlets for good. A rate limit, a server error, a timeout or a dropped
+# connection is recorded as the feed's last status and leaves the counter
+# where it was. Dead URLs (404/410), refusals (401/403), TLS, DNS, an empty
+# feed and a non-feed still count.
+TRANSIENT_CAUSES = ("http_429", "timeout", "connection")
+
+# When more than this share of one feed class (direct, google_news) fails in a
+# single run, the outage is ours or the proxy's, not each feed's: nothing in
+# that class is incremented this run.
+CLASS_OUTAGE_SHARE = 0.5
 
 # WHY A FEED FAILED, recorded on every failure in sources.last_fetch_status, so a
 # quarantined feed always carries its cause (P2-6, rev 85). The old statuses
@@ -59,6 +77,37 @@ def is_known_status(status: str | None) -> bool:
     if status.startswith("http_"):
         return status[5:].isdigit() and len(status) == 8
     return status in FAILURE_CAUSES or status in NON_FAILURE_STATUSES
+
+
+def is_transient(status: str | None) -> bool:
+    """A failure that does not count toward quarantine: 429, any 5xx, a
+    timeout or a dropped connection."""
+    if not status:
+        return False
+    if status in TRANSIENT_CAUSES:
+        return True
+    return status.startswith("http_5") and len(status) == 8 and status[5:].isdigit()
+
+
+def feed_class(rss_url: str | None) -> str:
+    """The same split as `validation.engine_health.feed_class`."""
+    return "google_news" if rss_url and "news.google.com" in rss_url else "direct"
+
+
+def _rotation_slot(key: str) -> int:
+    import zlib
+    return zlib.crc32(str(key).encode("utf-8")) % REPROBE_DAYS
+
+
+def reprobe_today(quarantined: list[dict], day: int | None = None) -> list[dict]:
+    """The quarantined feeds re-probed this run: about one in REPROBE_DAYS,
+    chosen by a stable hash of the slug against the UTC day, so every feed
+    comes up once a week and the same feed comes up on a rerun the same day."""
+    if day is None:
+        day = datetime.now(timezone.utc).date().toordinal()
+    slot = day % REPROBE_DAYS
+    return [s for s in quarantined
+            if _rotation_slot(s.get("id") or s.get("db_id") or s.get("name") or "") == slot]
 
 
 def classify_fetch_error(exc: BaseException) -> str:
@@ -365,16 +414,28 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
     sources_with_rss = [s for s in sources if s.get("rss_url")]
 
     # Dead-feed quarantine: skip sources with >=QUARANTINE_THRESHOLD consecutive
-    # failures. We never auto-resurrect; quarantined feeds need a manual
-    # /sources admin reset (out of scope for this fix).
+    # failures, except the seventh re-probed today (see reprobe_today). A
+    # re-probed feed that answers resets to 0 and is back for good.
     quarantined: list[str] = []
+    quarantined_src: list[dict] = []
     eligible: list[dict] = []
     for s in sources_with_rss:
         cff = s.get("consecutive_fetch_failures", 0) or 0
         if cff >= QUARANTINE_THRESHOLD:
-            quarantined.append(f"{s.get('name', '?')} ({cff} consecutive failures)")
+            quarantined_src.append(s)
             continue
         eligible.append(s)
+    reprobe = reprobe_today(quarantined_src)
+    reprobe_ids = {id(s) for s in reprobe}
+    for s in quarantined_src:
+        if id(s) in reprobe_ids:
+            eligible.append(s)
+        else:
+            quarantined.append(f"{s.get('name', '?')} "
+                               f"({s.get('consecutive_fetch_failures', 0)} consecutive failures)")
+    if reprobe:
+        print(f"  [quarantine] Re-probing {len(reprobe)} of {len(quarantined_src)} "
+              f"quarantined feed(s) this run (one in {REPROBE_DAYS}, by day)")
 
     if quarantined:
         print(f"  [quarantine] Skipping {len(quarantined)} dead feed(s):")
@@ -454,17 +515,50 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
 
     # Persist health counters. One UPDATE per source; small N relative to fetch
     # time. Silent on missing column (migration 051 not yet applied).
-    _update_source_health(status_by_source_id)
+    class_by_source_id = {
+        (s.get("db_id") or s.get("id")): feed_class(s.get("rss_url"))
+        for s in eligible if (s.get("db_id") or s.get("id"))
+    }
+    _update_source_health(status_by_source_id, class_by_source_id)
 
     print(f"RSS fetch complete: {len(all_articles)} articles from {len(eligible)} sources"
           f" ({len(quarantined)} quarantined)")
     return all_articles, errors
 
 
-def _update_source_health(status_by_source_id: dict[str, str]) -> None:
+def held_classes(status_by_source_id: dict[str, str],
+                 class_by_source_id: dict[str, str] | None) -> set[str]:
+    """Feed classes where more than CLASS_OUTAGE_SHARE of this run's attempts
+    failed. Nothing in such a class is incremented this run."""
+    if not class_by_source_id:
+        return set()
+    tried: dict[str, int] = {}
+    failed: dict[str, int] = {}
+    for sid, st in status_by_source_id.items():
+        cls = class_by_source_id.get(sid)
+        if cls is None:
+            continue
+        tried[cls] = tried.get(cls, 0) + 1
+        if st not in NON_FAILURE_STATUSES:
+            failed[cls] = failed.get(cls, 0) + 1
+    return {c for c, n in tried.items() if n and failed.get(c, 0) / n > CLASS_OUTAGE_SHARE}
+
+
+def counts_toward_quarantine(status: str, cls: str | None, held: set[str]) -> bool:
+    """True when this failure increments consecutive_fetch_failures."""
+    if status in NON_FAILURE_STATUSES or is_transient(status):
+        return False
+    return cls not in held
+
+
+def _update_source_health(status_by_source_id: dict[str, str],
+                          class_by_source_id: dict[str, str] | None = None) -> None:
     """Persist consecutive_fetch_failures + last_fetch_status to the sources
-    table. On a successful fetch the counter resets to 0; on any failure it
-    increments. Silent + best-effort — never blocks pipeline progress.
+    table. On a successful fetch the counter resets to 0. A failure always
+    records its cause, but increments the counter only when it says something
+    about the feed: not a transient cause (is_transient), and not in a feed
+    class that mostly failed this run (held_classes). Silent + best-effort,
+    never blocks pipeline progress.
 
     Requires migration 051 (source health columns). On a fresh environment
     without 051 the UPDATE will fail PGRST204 and we just skip.
@@ -508,6 +602,15 @@ def _update_source_health(status_by_source_id: dict[str, str]) -> None:
         except Exception as e:
             print(f"  [warn] source-health update (stale batch) failed: {e}")
 
+    held = held_classes(status_by_source_id, class_by_source_id)
+    for cls in sorted(held):
+        print(f"  [quarantine] over {CLASS_OUTAGE_SHARE:.0%} of {cls} feeds failed this run: "
+              f"an outage, not {cls} feeds dying; no {cls} failure counts toward quarantine")
+    n_transient = sum(1 for _, st in fail_items if is_transient(st))
+    if n_transient:
+        print(f"  [quarantine] {n_transient} transient failure(s) (429, 5xx, timeout, "
+              f"connection) recorded without counting toward quarantine")
+
     # Failures need per-row read-modify-write to increment the counter
     if fail_items:
         try:
@@ -517,14 +620,16 @@ def _update_source_health(status_by_source_id: dict[str, str]) -> None:
             cff_map = {r["id"]: (r.get("consecutive_fetch_failures") or 0)
                        for r in (existing.data or [])}
             for sid, st in fail_items:
-                new_cff = cff_map.get(sid, 0) + 1
+                cls = (class_by_source_id or {}).get(sid)
+                new_cff = cff_map.get(sid, 0) + (
+                    1 if counts_toward_quarantine(st, cls, held) else 0)
                 try:
                     supabase.table("sources").update({
                         "consecutive_fetch_failures": new_cff,
                         "last_fetch_at": now_iso,
                         "last_fetch_status": st,
                     }).eq("id", sid).execute()
-                    if new_cff == QUARANTINE_THRESHOLD:
+                    if new_cff == QUARANTINE_THRESHOLD and new_cff > cff_map.get(sid, 0):
                         print(f"  [quarantine] source {sid[:8]} hit threshold ({new_cff} consecutive failures) — will be skipped next run")
                 except Exception:
                     pass

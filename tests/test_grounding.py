@@ -535,6 +535,74 @@ _spec.loader.exec_module(_tc)
 check("test_corrections: every correction is applied and every past error class has its gate",
       _tc.main() == 0)
 
+# --- 2026-12-16: the state database carries no article body ---------------
+# `pipeline_state.db` is uploaded as a PUBLIC artifact every run, failed runs
+# included. Step 10 cut this run's bodies only and skipped opinion rows, so the
+# 2026-12-16 snapshot held 19,736,652 characters of publisher prose (security
+# audit finding 1). Step 10 is now one sweep over every row, in
+# scripts/scrub_state.py; this proves the sweep, then the DB itself.
+import sqlite3  # noqa: E402
+import os  # noqa: E402
+sys.path.insert(0, str(ROOT / "scripts"))
+import scrub_state  # noqa: E402
+
+with tempfile.TemporaryDirectory() as _td:
+    _db = os.path.join(_td, "state.db")
+    _c = sqlite3.connect(_db)
+    _c.execute("CREATE TABLE articles (id TEXT PRIMARY KEY, full_text TEXT)")
+    _body = ("The minister said the tariff would rise again in spring. " * 40
+             + "The closing line quotes Halvorsenmark.")
+    _c.executemany("INSERT INTO articles VALUES (?, ?)", [
+        ("news", _body),
+        ("opinion", "Columnist: " + _body),        # opinion rows are cut too
+        ("residue", _body * 3),                     # a failed run's leftover
+        ("short", "Forty words or so."),
+        ("exact", "x" * 300),
+        ("empty", None),
+    ])
+    _c.commit()
+    _c.close()
+    _n1 = scrub_state.scrub(_db, vacuum=True)
+    _c = sqlite3.connect(_db)
+    _rows = dict(_c.execute("SELECT id, full_text FROM articles").fetchall())
+    _over = scrub_state.count_over(_c)
+    _c.close()
+    _n2 = scrub_state.scrub(_db)
+    check("scrub_state cuts every body over 300 characters, opinion and residue included",
+          _n1 == 3 and _over == 0
+          and all(len(_rows[k]) == 300 for k in ("news", "opinion", "residue")),
+          f"cut {_n1}, {_over} over remain")
+    check("scrub_state leaves short, exact-length and empty bodies alone",
+          _rows["short"] == "Forty words or so." and _rows["exact"] == "x" * 300
+          and _rows["empty"] is None)
+    check("scrub_state is idempotent (a second sweep cuts nothing)", _n2 == 0, f"cut {_n2}")
+    _raw = pathlib.Path(_db).read_bytes()
+    check("the scrubbed file keeps no freed copy of the cut text",
+          b"Halvorsenmark" not in _raw,
+          f"{_raw.count(b'Halvorsenmark')} copies left in free pages")
+
+_main_src = (ROOT / "pipeline" / "main.py").read_text(encoding="utf-8")
+_s10 = _main_src[_main_src.find("# Step 10: Truncate full_text"):
+                 _main_src.find("# Cleanup: remove stale clusters")]
+check("main.py step 10 is the one sweep over every row, opinion rows included",
+      "scrub_connection(" in _s10 and "opinion_fact" not in _s10
+      and "skipping opinion" not in _s10)
+
+_state = os.environ.get("VOID_SQLITE_PATH")
+if _state and os.path.isfile(_state):
+    _c = sqlite3.connect(f"file:{_state}?mode=ro", uri=True)
+    try:
+        _over = scrub_state.count_over(_c)
+        _longest = (_c.execute("SELECT max(length(full_text)) FROM articles").fetchone()[0]
+                    if _over else 0)
+    finally:
+        _c.close()
+    check(f"the state DB ({_state}) holds no article body over 300 characters",
+          _over == 0, f"{_over} row(s), the longest {_longest} characters; "
+          f"run python scripts/scrub_state.py {_state}")
+else:
+    print("SKIP  state DB body check (VOID_SQLITE_PATH unset or no file)")
+
 if failures:
     print(f"\nFAIL  {len(failures)} grounding check(s)")
     sys.exit(1)

@@ -6,10 +6,11 @@
  * against an in-memory D1 built from schema.sql plus migrations/.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import worker, { LIMITS, coarseDevice, type Env } from "../src/index";
+import worker, { LIMITS, MAX_BODY_BYTES, coarseDevice, rateKey, type Env } from "../src/index";
 import { makeD1 } from "./d1-stub";
 
 const SALT = "a-test-salt-that-is-long-enough-0123456789";
+const ORIGIN = "https://news.voidvision.org";
 let env: Env;
 let raw: ReturnType<typeof makeD1>["raw"];
 
@@ -29,14 +30,25 @@ function seedRequests(n: number): string[] {
 
 async function call(
   path: string,
-  opts: { method?: string; body?: unknown; ip?: string } = {},
+  opts: {
+    method?: string;
+    body?: unknown;
+    rawBody?: string;
+    ip?: string;
+    origin?: string | null;
+    contentType?: string | null;
+  } = {},
 ): Promise<Response> {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {};
+  const ct = opts.contentType === undefined ? "application/json" : opts.contentType;
+  if (ct !== null) headers["Content-Type"] = ct;
+  const origin = opts.origin === undefined ? ORIGIN : opts.origin;
+  if (origin !== null) headers["Origin"] = origin;
   if (opts.ip) headers["CF-Connecting-IP"] = opts.ip;
   const req = new Request(`https://void-api.example${path}`, {
     method: opts.method ?? "GET",
     headers,
-    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    body: opts.rawBody ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
   });
   return worker.fetch(req, env);
 }
@@ -205,5 +217,118 @@ describe("listing", () => {
     const rows = (await r.json()) as unknown[];
     expect(rows.length).toBe(LIMITS.listLimit);
     expect(JSON.stringify(rows[0])).not.toContain("ip_hash");
+  });
+});
+
+describe("write gate (sec audit 4, 5, 17)", () => {
+  const voteWith = (id: string, opts: { origin?: string | null; contentType?: string | null }) =>
+    call("/api/ship/vote", { method: "POST", body: { request_id: id }, ip: "192.0.2.80", ...opts });
+  const votesStored = () =>
+    (raw.prepare("SELECT COUNT(*) AS n FROM ship_votes").get() as { n: number }).n;
+
+  it("refuses a POST from an origin that is not on the allowlist", async () => {
+    const [id] = seedRequests(1);
+    expect((await voteWith(id, { origin: "https://evil.example" })).status).toBe(403);
+    expect(votesStored()).toBe(0);
+  });
+
+  it("refuses a POST with no Origin", async () => {
+    const [id] = seedRequests(1);
+    expect((await voteWith(id, { origin: null })).status).toBe(403);
+    expect(votesStored()).toBe(0);
+  });
+
+  it("refuses a cross-site simple request (text/plain needs no preflight)", async () => {
+    const [id] = seedRequests(1);
+    expect((await voteWith(id, { contentType: "text/plain;charset=UTF-8" })).status).toBe(403);
+    expect((await voteWith(id, { contentType: null })).status).toBe(403);
+    expect(votesStored()).toBe(0);
+  });
+
+  it("accepts every allowlisted origin and a charset parameter", async () => {
+    env.ALLOWED_ORIGINS = "https://news.voidvision.org, https://void-news.pages.dev";
+    const [id] = seedRequests(1);
+    const r = await voteWith(id, {
+      origin: "https://void-news.pages.dev",
+      contentType: "application/json; charset=utf-8",
+    });
+    expect(r.status).toBe(200);
+  });
+
+  it("leaves GET open to any origin", async () => {
+    expect((await call("/api/ship/stats", { origin: "https://elsewhere.example" })).status).toBe(200);
+    expect((await call("/api/ship/stats", { origin: null })).status).toBe(200);
+  });
+
+  it("refuses a body over the cap with 413 and stores nothing", async () => {
+    const big = JSON.stringify({
+      title: "A title",
+      description: "x".repeat(MAX_BODY_BYTES),
+      category: "bug",
+    });
+    const r = await call("/api/ship/requests", { method: "POST", rawBody: big, ip: "192.0.2.81" });
+    expect(r.status).toBe(413);
+    const n = raw.prepare("SELECT COUNT(*) AS n FROM ship_requests").get() as { n: number };
+    expect(n.n).toBe(0);
+  });
+
+  it("caps a body that declares no length (chunked)", async () => {
+    const big = new TextEncoder().encode(JSON.stringify({ request_id: "x".repeat(MAX_BODY_BYTES) }));
+    const stream = new ReadableStream<Uint8Array>({
+      start(c) {
+        for (let i = 0; i < big.length; i += 1024) c.enqueue(big.slice(i, i + 1024));
+        c.close();
+      },
+    });
+    const req = new Request("https://void-api.example/api/ship/vote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Origin: ORIGIN, "CF-Connecting-IP": "192.0.2.82" },
+      body: stream,
+      // @ts-expect-error duplex is required by undici for a stream body
+      duplex: "half",
+    });
+    expect(req.headers.get("Content-Length")).toBeNull();
+    expect((await worker.fetch(req, env)).status).toBe(413);
+  });
+
+  it("sends nosniff on API responses", async () => {
+    const r = await call("/api/ship/stats");
+    expect(r.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    const refused = await voteWith("x", { origin: "https://evil.example" });
+    expect(refused.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    const pre = await call("/api/ship/vote", { method: "OPTIONS" });
+    expect(pre.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+});
+
+describe("IPv6 rate limiting at /64", () => {
+  it("keys IPv6 on its /64 and IPv4 as is", () => {
+    expect(rateKey("2001:db8:1:2:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:1:2::/64");
+    expect(rateKey("2001:0DB8:0001:0002::1")).toBe("2001:db8:1:2::/64");
+    expect(rateKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(rateKey("::1")).toBe("0:0:0:0::/64");
+    expect(rateKey("::ffff:198.51.100.7")).toBe("198.51.100.7");
+    expect(rateKey("198.51.100.7")).toBe("198.51.100.7");
+    expect(rateKey("2001:db8:1:3::1")).not.toBe(rateKey("2001:db8:1:2::1"));
+  });
+
+  it("counts a rotating /64 as one client", async () => {
+    const ids = seedRequests(LIMITS.votesPerIp + 1);
+    for (let i = 0; i < LIMITS.votesPerIp; i++) {
+      const r = await vote(ids[i], `2001:db8:77:1::${(i + 1).toString(16)}`);
+      expect(r.status).toBe(200);
+    }
+    const over = await vote(ids[LIMITS.votesPerIp], "2001:db8:77:1:ffff:ffff:ffff:fffe");
+    expect(over.status).toBe(429);
+    // Another /64 is another client.
+    const other = await vote(ids[LIMITS.votesPerIp], "2001:db8:77:2::1");
+    expect(other.status).toBe(200);
+  });
+
+  it("one /64 casts one vote on a request however many addresses it uses", async () => {
+    const [id] = seedRequests(1);
+    await vote(id, "2001:db8:99:1::1");
+    const r = await vote(id, "2001:db8:99:1::2");
+    expect(((await r.json()) as { votes: number }).votes).toBe(1);
   });
 });

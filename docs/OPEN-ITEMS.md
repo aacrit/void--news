@@ -17,6 +17,12 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## Worker hardening merged, not deployed (2026-12-16)
+
+The Worker now refuses cross-site and non-JSON POSTs, caps bodies at 8 KB and rate-keys IPv6 at its /64 (`worker/src/index.ts`), but `deploy-worker.yml` has failed every run since 2026-10-03 (Cloudflare 7403: the API token lacks D1 edit rights), so none of it is live. Once the token is fixed and the Worker deploys, add to `/privacy` that only the first 64 bits of an IPv6 address are hashed; it was held back so the page does not describe a Worker that is not running. The same token blocks the 08:10 press-time dispatch.
+
+---
+
 ## Weekly: an issue can carry a day that never printed (2026-12-14)
 
 Issue #38 (and #31's October 4 before it) was written from the state DB's clusters for a day whose edition the F-1 gate held, so a brief, the rail's headline and three Opinion sentences came from an unpublished edition. Corrected by hand both times. Two fixes, both outside the freeze's frozen list (gates and fixes): the generator should read only `printed_stories` (what `archive.json` carries), and `weekly-digest.yml` pushes straight to main without W-T22, so the gate fires only on the NEXT branch's build-check (the `.github` half needs a hand merge).
@@ -445,8 +451,18 @@ FIXED IN THE TREE 2026-09-22, still in history.
 characters of source article text**, longest record 10,003 chars, because
 `grounding.py` stored the prose E-13 and E-14 read and the repo commits
 `build-data/`. The daily pipeline truncates `full_text` to 300 chars at
-`main.py` step 10 for exactly this reason, so the throwaway state DB was
-protected and the permanent public repo leaked.
+`main.py` step 10 for this reason, but the state DB was NOT protected either
+(corrected 2026-12-16): step 10 cut only that run's rows and skipped opinion
+rows, and the DB is uploaded every run, failed runs included, as the public
+`void-state-snapshot` artifact. The 2026-12-16 snapshot held 82,247 rows and
+19,736,652 characters of `full_text`, 558 bodies over 2,000 characters
+(security audit, finding 1). Step 10 is now one sweep over every row, opinion
+included (`scripts/scrub_state.py`, which also zeroes the freed bytes), and
+`tests/test_grounding.py` fails on a body over 300 characters when
+`VOID_SQLITE_PATH` points at the DB. Still open: running the scrub before the
+snapshot step and setting `VOID_SQLITE_PATH` on the gate step (both
+`.github`, hand-merged), and deleting the snapshot artifacts that already
+carry the text once a clean one exists (owner action).
 `docs/IP-COMPLIANCE.md` names this as its single highest-priority control.
 
 A record is now a verification index rather than prose: the set of numbers, and

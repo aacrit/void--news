@@ -55,7 +55,74 @@ def displayable(cluster: dict) -> bool:
     return bool((cluster.get("summary_tier") or "").strip())
 
 
+#: Every file the data commit stages. GitHub refuses a push carrying a file
+#: over 100 MB (GH001), which would refuse the WHOLE data commit and ship no
+#: edition, and it warns on every push over 50 MB. archive.json was 61.5 MB on
+#: 2026-12-16 and growing ~0.48 MB a day (pipeline audit F-1, 2026-12-16).
+DATA_DIRS = (ROOT / "frontend" / "build-data", ROOT / "frontend" / "public" / "data")
+SIZE_FAIL_MB = 90
+SIZE_WARN_MB = 50
+
+
+def size_problems(dirs=DATA_DIRS, fail_mb: int = SIZE_FAIL_MB,
+                  warn_mb: int = SIZE_WARN_MB) -> tuple[list[str], list[str]]:
+    """(failures, warnings): files over `fail_mb` and over `warn_mb` (MB = 10^6)."""
+    fails, warns = [], []
+    for d in dirs:
+        d = pathlib.Path(d)
+        if not d.is_dir():
+            continue
+        for f in sorted(d.rglob("*")):
+            if not f.is_file():
+                continue
+            mb = f.stat().st_size / 1e6
+            where = f.relative_to(ROOT) if ROOT in f.parents else f
+            line = f"{where}: {mb:.1f} MB"
+            if mb > fail_mb:
+                fails.append(line)
+            elif mb > warn_mb:
+                warns.append(line)
+    return fails, warns
+
+
+def _size_gate_self_test() -> bool:
+    """The size gate, against planted sparse files: 91 MB fails, 51 MB warns."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        t = pathlib.Path(td) / "data"
+        t.mkdir()
+        for name, mb in (("big.json", 91), ("mid.json", 51), ("small.json", 1)):
+            with open(t / name, "wb") as fh:
+                fh.truncate(int(mb * 1e6))
+        fails, warns = size_problems([t])
+    return (len(fails) == 1 and "big.json" in fails[0]
+            and len(warns) == 1 and "mid.json" in warns[0])
+
+
+def size_gate() -> int:
+    if not _size_gate_self_test():
+        print("FAIL  the file-size gate does not catch a planted 91 MB file")
+        return 1
+    fails, warns = size_problems()
+    for w in warns:
+        print(f"WARN  {w} is over {SIZE_WARN_MB} MB (GitHub warns on push; "
+              f"refuses over 100 MB)")
+    if fails:
+        for f in fails:
+            print(f"FAIL  {f} is over {SIZE_FAIL_MB} MB")
+        print(f"      GitHub refuses any file over 100 MB, which would refuse the whole\n"
+              f"      data commit and ship no edition. Shard the file before it gets there.")
+        return 1
+    print(f"PASS  no data file over {SIZE_FAIL_MB} MB ({len(warns)} over {SIZE_WARN_MB} MB)")
+    return 0
+
+
 def main(path: str | None = None) -> int:
+    rc = size_gate()
+    return feed_check(path) or rc
+
+
+def feed_check(path: str | None = None) -> int:
     feed_path = pathlib.Path(path) if path else FEED
     if not feed_path.exists():
         print(f"FAIL  no feed at {feed_path}")

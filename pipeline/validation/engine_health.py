@@ -224,7 +224,10 @@ def budget_problems(health: dict) -> list[str]:
     if isinstance(flash, int) and flash > FLASH_DAILY_CAP:
         out.append(f"{flash} requests to the flash model in one run, over its "
                    f"{FLASH_DAILY_CAP}-a-day free cap")
-    if (health.get("phrase_counts") or {}).get("halted"):
+    pc = health.get("phrase_counts") or {}
+    # PHRASE_RECORDING_PAUSED (phrase_counts.PAUSE_ENV) is a decision, not a
+    # fault: a paused run is reported in budget_warnings and fails nothing.
+    if pc.get("halted") and not pc.get("paused"):
         out.append("phrase_counts is HALTED at its row ceiling: the lexicon corpus "
                    "recorded nothing this run")
     return out
@@ -241,7 +244,10 @@ def budget_warnings(health: dict) -> list[str]:
         out.append(f"{flash} flash requests this run (warn above {FLASH_WARN}, "
                    f"cap {FLASH_DAILY_CAP} a day)")
     pc = health.get("phrase_counts") or {}
-    if pc.get("projection_warn"):
+    if pc.get("paused"):
+        out.append("phrase_counts recording is PAUSED (PHRASE_RECORDING_PAUSED): "
+                   "nothing recorded this run, by decision")
+    elif pc.get("projection_warn"):
         out.append(f"phrase_counts reaches its {pc.get('ceiling')}-row ceiling in about "
                    f"{pc.get('days_to_ceiling')} days at +{pc.get('daily_gain')} rows a day")
     return out

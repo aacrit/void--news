@@ -925,3 +925,164 @@ def repair_card(summary: str, sources=None, *, title: str = "",
                 before |= _entities(sent)
         seen.extend(G.proper_names(sent))
     return " ".join(kept), cuts
+
+
+# ---------------------------------------------------------------------------
+# After the cut: the kill list, then the lede (Stage 2 8d.3 and the export's
+# cut-and-publish)
+# ---------------------------------------------------------------------------
+# A cut subtracts and never re-read what it left. On 2026-12-16 four of the
+# twenty opened on a sentence that pointed back at the one the cut removed
+# ("The incident follows statements from ...", under an Iran tanker strike),
+# and On Air read them aloud. And the kill list was enforced on the Weekly and
+# never on a card: "navigating" printed on four consecutive days, and "The
+# exchange underscores strained relations" put a significance claim in Void's
+# voice. Both repairs are subtractions or a move of an already-checked point,
+# never new prose.
+try:
+    from utils.prohibited_terms import find_prohibited as _find_prohibited
+except ImportError:  # pragma: no cover - repo root on the path
+    from pipeline.utils.prohibited_terms import find_prohibited as _find_prohibited  # type: ignore
+
+LEDE_POINT_MIN_STEMS = 2
+# A point written about the coverage ("All sources report that ...", "Sources
+# confirm ...") is a statement about the outlets, not a lede; it is not moved.
+_COVERAGE_META = re.compile(
+    r"^\W*(?:(?:all|most|many|several|some|both|multiple|the)\s+)?"
+    r"(?:sources|outlets|reports|coverage|accounts)\b", re.I)
+
+
+# Measured over the 620 cards printed in the twenty, 2026-11-16..12-16, before
+# this rule existed: the bare finder hit 11 sentences, and 7 were the navigate
+# family used literally ("Three oil tankers struck naval mines while
+# attempting to navigate out of the Strait of Hormuz", "rescue teams
+# navigating icy roads", "navigating software"). Cutting those removes the
+# story's own facts. So "navigate" counts only with an abstract object (the
+# slop is "navigating challenges", not "navigating the strait"), and a
+# sentence in reported speech is the speaker's wording, paraphrased.
+_NAVIGATE = re.compile(r"^navigat", re.I)
+_NAVIGATE_ABSTRACT = re.compile(
+    r"\bnavigat\w*\s+(?:[\w'\u2019,-]+\s+){0,4}?"
+    r"(?:challenges?|complexit\w*|uncertaint\w*|tensions?|pressures?|difficult\w*|"
+    r"landscape|obstacles?|hurdles?|turbulen\w*|crisis|crises|dilemmas?|politics|"
+    r"relationships?|headwinds|trade-offs?|tradeoffs?|realities|issues)\b", re.I)
+# "pave(s) the way" is not cut from a card: it usually carries a stated
+# purpose ("easing export controls on Syria to pave the way for greater
+# American investment", 2026-12), so the cut would lose a sourced fact over a
+# phrasing. It stays on the kill list for Void's own prose elsewhere.
+_PAVE = re.compile(r"\bpav(?:e|es|ed|ing)\s+the\s+way\b", re.I)
+_REPORTED = re.compile(
+    r"\b(?:said|says|say|stated|states|told|tells|according to|announced|argued|argues|"
+    r"noted|noting|warned|warns|praised|called|calls|described|described|claimed|claims|"
+    r"added|insisted|wrote)\b")
+
+
+def kill_list_hits(sent: str) -> list[str]:
+    """Kill-list terms (significance and AI slop) in Void's own voice.
+
+    `prohibited_terms.find_prohibited`, never the wider PROHIBITED_TERMS,
+    which holds words sources legitimately use ("crackdown", "historic").
+    Not counted: a term inside a quotation (the speaker's word, and a
+    quotation is kept whole), any term in a sentence of reported speech
+    ("Lapid stated that the development paved the way ..."), and the
+    navigate family unless its object is abstract (see above).
+    """
+    outside = " ".join(std.outside_quote_spans(sent or ""))
+    if _REPORTED.search(outside):
+        return []
+    return [h for h in _find_prohibited(outside)
+            if (not _NAVIGATE.match(h) or _NAVIGATE_ABSTRACT.search(outside))
+            and not _PAVE.search(h)]
+
+
+def _drop_sentence(text: str, sent: str) -> str:
+    """`text` without `sent` and the spaces after it; paragraph breaks kept."""
+    i = (text or "").find(sent)
+    if i < 0:
+        return text
+    j = i + len(sent)
+    while j < len(text) and text[j] == " ":
+        j += 1
+    out = text[:i] + text[j:]
+    out = re.sub(r"[ \t]+\n", "\n", out)
+    out = re.sub(r"\n{3,}", "\n\n", out)
+    return out.strip()
+
+
+def cut_kill_list(summary: str, product: str = "card") -> tuple[str, list[Cut]]:
+    """`summary` with every sentence carrying a kill-list term outside quotes
+    cut. Never empties the summary: when every sentence would go, nothing is
+    cut and the finding is left for the gates that read it."""
+    if not summary:
+        return summary, []
+    out = summary
+    cuts: list[Cut] = []
+    for sent in std.sentences(summary):
+        hits = kill_list_hits(sent)
+        if hits:
+            out = _drop_sentence(out, sent)
+            cuts.append(Cut(product, sent, f"kill list: {', '.join(hits)}"))
+    if not out.strip():
+        return summary, []
+    return out, cuts
+
+
+def _point_list(value) -> list:
+    """A points field as a list; a JSON string (as a state row holds it) is
+    decoded, never read as one point."""
+    if isinstance(value, str) and value.lstrip().startswith("["):
+        try:
+            import json
+            decoded = json.loads(value)
+            if isinstance(decoded, list):
+                return decoded
+        except ValueError:
+            return []
+    return std.as_points(value)
+
+
+def repair_lede(title: str, summary: str, consensus_points=None) -> tuple[str, str | None]:
+    """E-20's repair: (summary, the lede prepended or None).
+
+    When sentence 1 points back at nothing (`standard.orphan_lede`) and
+    consensus point 1 shares at least two headline stems, that point is
+    prepended as the lede. Otherwise nothing changes: no point, a point that
+    does not name the headline's subject, a point that is itself an orphan or
+    carries a kill-list term, or one the summary already holds.
+
+    The point is not new prose. It was written with the card and read by
+    E-13, E-14 and E-16 against the same evidence before this runs, and every
+    caller re-validates the card afterwards and keeps the old summary if the
+    lede adds an enforced finding.
+    """
+    if not summary or not std.orphan_lede(title, summary):
+        return summary, None
+    points = _point_list(consensus_points)
+    if not points:
+        return summary, None
+    lede = re.sub(r"\s+", " ", std.point_text(points[0])).strip()
+    if not lede or lede in summary:
+        return summary, None
+    if len(std.title_word_stems(lede) & std.title_word_stems(title)) < LEDE_POINT_MIN_STEMS:
+        return summary, None
+    if std.orphan_lede(title, lede) or kill_list_hits(lede) or _COVERAGE_META.match(lede):
+        return summary, None
+    if not lede.endswith(std._TERMINAL):
+        lede += "."
+    return f"{lede} {summary.lstrip()}", lede
+
+
+def after_cut(title: str, summary: str, consensus_points=None, *,
+              cut: bool = False) -> tuple[str, list[Cut], str | None]:
+    """The post-condition every cut path runs: the kill list, then the lede.
+
+    The kill list is cut on every card. The lede is repaired only after a cut
+    (a grounded one, `cut`, or a kill-list one here): a lede the writer
+    composed is the critique pass's to judge (L-01), and E-20 is advisory.
+    Returns (summary, kill-list cuts, the lede prepended or None).
+    """
+    new, kcuts = cut_kill_list(summary)
+    lede = None
+    if cut or kcuts:
+        new, lede = repair_lede(title, new, consensus_points)
+    return new, kcuts, lede

@@ -227,6 +227,17 @@ def publish(tmp: Path) -> None:
     brief = json.loads((ROOT / "frontend" / "public" / "data" / "brief.json").read_text(encoding="utf-8"))
     if str(brief.get("audio_url") or "").startswith("http"):
         brief = PUB.rollback_brief(brief)
+    if not brief.get("audio_url"):
+        # Today's episode is withdrawn by a correction (2026-12-16: every audio
+        # field cleared, `audio_withdrawn`), so there is no Kokoro render to keep
+        # as the fallback and rollback rightly refuses. The round trip is about
+        # the edit, not today's data: give it a Kokoro episode to replace.
+        brief = dict(brief, audio_url="/audio/world/2026-12-05-pm.mp3?v=0123abcd",
+                     audio_duration_seconds=640.0, audio_file_size=10_000_000,
+                     audio_chapters=[{"startTime": 0.0, "title": "Today"}],
+                     news_start_seconds=38.0, opinion_start_seconds=430.0,
+                     audio_voice="kokoro:af_aoede+am_puck", audio_voice_label="Void News",
+                     audio_withdrawn=None)
     render = {"sha256": "ab" * 32, "audio_duration_seconds": 701.2, "audio_file_size": 11_000_000,
               "audio_chapters": [{"startTime": 0.0, "title": "Today"}], "news_start_seconds": 40.0,
               "opinion_start_seconds": 450.0, "audio_voice": "human:founder", "audio_voice_label": "Read by void's founder",

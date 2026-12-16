@@ -80,7 +80,10 @@ function WorldGrid({ worlds }: { worlds: ProductWorld[] }) {
 
 function PageExperience() {
   return (
-    <div className="about-x about-x--page">
+    // <main>, not <div>: the skip link targets #main-content, and the hero
+    // <header> and suite <footer> inside it are then not a second banner and
+    // contentinfo beside the site's own masthead and footer.
+    <main id="main-content" className="about-x about-x--page">
       <Link href="/" className="pwa-back" aria-label="Back to news feed">
         <span aria-hidden="true">&larr;</span> News Feed
       </Link>
@@ -108,7 +111,7 @@ function PageExperience() {
         <h2 className="about-x__footer-h about-x__footer-h--sub">Transparency and feedback</h2>
         <WorldGrid worlds={TRANSPARENCY_TOOLS} />
       </footer>
-    </div>
+    </main>
   );
 }
 

@@ -42,8 +42,171 @@ def run(cmd: list[str], env: dict) -> subprocess.CompletedProcess:
                           capture_output=True, text=True, timeout=1800)
 
 
-def main() -> int:
+class _Store:
+    """The two calls Stage 2's repairs make on the store, recorded."""
+
+    def __init__(self):
+        self.writes: list[tuple[str, dict]] = []
+        self._fields: dict = {}
+
+    def table(self, _name):
+        return self
+
+    def update(self, fields):
+        self._fields = fields
+        return self
+
+    def eq(self, _col, cid):
+        self.writes.append((cid, self._fields))
+        return self
+
+    def execute(self):
+        return None
+
+
+# Real cards, 2026-12-10..16. The orphan ledes are the text the cut left.
+HOCHUL = {
+    "title": "Governor Kathy Hochul Announces New Subway Safety Investments Following Fatal Attack",
+    "summary": ("The security push follows the death of forty-two-year-old Chinese immigrant chef "
+                "Jacky Liang, who was attacked and beaten by three minors on a Brooklyn subway "
+                "platform on November 25. Seventeen-year-old Naizaya Gaddist pleaded not guilty "
+                "to second-degree murder."),
+    "consensus_points": ["Governor Kathy Hochul announced a 350 million dollar investment to install "
+                         "modern fare gates across two hundred subway stations by 2029."],
+}
+IRAN = {
+    "title": "Iran Reports Tanker Strike and Directs Armed Forces to Break US Naval Blockade",
+    "summary": ("The incident follows statements from Supreme National Security Council Secretary "
+                "Mohsen Rezaei, who announced that Iran has issued orders to its armed forces. "
+                "Shipping insurers raised premiums for the strait on Monday."),
+    "consensus_points": ["An oil tanker struck a naval mine in the eastern part of the Strait of "
+                         "Hormuz, caught fire, and halted its voyage."],
+}
+DEATH_ROW = {
+    "title": "California Supreme Court Signals Shortfall in Newsom Death Sentence Commutations",
+    "summary": ("This legal limitation directly governs 382 of the 548 condemned inmates. "
+                "Chief Justice Patricia Guerrero notified the governor on Friday."),
+    "consensus_points": ["The California Supreme Court said the governor cannot commute the death "
+                         "sentences of twice-convicted inmates without the court's recommendation."],
+}
+BBC = {
+    "title": "Donald Trump Agrees to Deposition in BBC Defamation Lawsuit",
+    "summary": ("However, the broadcaster declined to pay monetary damages, arguing the edit caused "
+                "no actionable legal harm. Trump filed suit seeking at least five billion dollars."),
+    "consensus_points": ["Donald Trump will be deposed under oath across seven hours on January 19 "
+                         "and 20, 2027, in his 10 billion dollar lawsuit against the BBC."],
+}
+# Clean twins: the first draft of the rule flagged each; nothing may move.
+WEF = {
+    "title": "Christine Lagarde Elected as Next Chair of World Economic Forum",
+    "summary": ("The board of trustees of the World Economic Forum voted unanimously on Friday to "
+                "elect European Central Bank President Christine Lagarde. She takes the chair in "
+                "January."),
+    "consensus_points": ["Christine Lagarde was elected chair of the World Economic Forum board."],
+}
+MSF = {
+    "title": "Israeli Strike Kills Two Doctors Without Borders Staff in Gaza",
+    "summary": ("The medical humanitarian organization Doctors Without Borders stated that its "
+                "premises were clearly marked. The strike hit the clinic at night."),
+    "consensus_points": ["An Israeli strike killed two Doctors Without Borders staff in Gaza."],
+}
+
+
+def planted_after_cut() -> bool:
+    """A2 and A4 (2026-12-16): after the grounded cut, Stage 2 cuts a kill-list
+    sentence outside quotation marks and repairs a lede the cut orphaned with
+    consensus point 1. Pure, so it runs without the harness."""
+    from editorial import stage2
+    from editorial import derived_grounding as dg
+    from editorial import standard as std
+    from validation.rigor import reason_class
     ok = True
+
+    def check(cond: bool, msg: str) -> None:
+        nonlocal ok
+        print(f"{'PASS' if cond else 'FAIL'}: {msg}")
+        ok = ok and cond
+
+    for name, row in (("e5579882 Hochul", HOCHUL), ("1b91808b Iran", IRAN),
+                      ("12-15 'This legal limitation'", DEATH_ROW), ("bbee027c BBC", BBC)):
+        card = dict(row)
+        store = _Store()
+        kcut, lede = stage2._repair_after_cut(store, "cid", card, True)
+        p1 = row["consensus_points"][0]
+        check(lede == p1 and card["summary"] == f"{p1} {row['summary']}"
+              and store.writes == [("cid", {"summary": card["summary"]})] and not kcut,
+              f"E-20 after a cut: {name}'s orphan lede takes consensus point 1 ({card['summary'][:70]!r})")
+        check(not std.orphan_lede(card["title"], card["summary"]),
+              f"E-20 is quiet on {name} after the repair")
+    # 12-15: the only point does not open the story; nothing moves, nothing is written.
+    card = dict(DEATH_ROW, consensus_points=["The commutations were announced last week."])
+    store = _Store()
+    check(stage2._repair_after_cut(store, "cid", card, True) == ([], None)
+          and card["summary"] == DEATH_ROW["summary"] and not store.writes,
+          "E-20: 'This legal limitation' with no point naming the headline is left as it is")
+    # No cut, no repair: a lede the writer composed is the critique's to judge.
+    card = dict(IRAN)
+    store = _Store()
+    check(stage2._repair_after_cut(store, "cid", card, False) == ([], None) and not store.writes,
+          "E-20 repairs only after a cut")
+    for name, row in (("the WEF board of trustees", WEF), ("Doctors Without Borders", MSF)):
+        card = dict(row)
+        store = _Store()
+        check(stage2._repair_after_cut(store, "cid", card, True) == ([], None) and not store.writes,
+              f"E-20 clean twin: {name} is not touched after a cut")
+
+    # A4: the kill list. Figurative "navigating" and "underscores" (12-10,
+    # card 8, verbatim) in Void's voice are cut; the same word inside a
+    # quotation is the speaker's and stays.
+    nav = "The city is navigating economic uncertainty after the plant closed."
+    und = "The exchange underscores strained relations between the two capitals."
+    quoted = "The mayor said the city was \u201cnavigating a hard winter\u201d on Monday."
+    keep = "Officials closed the bridge on Tuesday. Repairs will take three weeks."
+    card = {"title": "City Closes Bridge for Repairs", "summary": f"{keep} {nav} {quoted} {und}",
+            "consensus_points": []}
+    store = _Store()
+    kcut, lede = stage2._repair_after_cut(store, "cid", card, False)
+    check([c.sentence for c in kcut] == [nav, und] and card["summary"] == f"{keep} {quoted}"
+          and store.writes and lede is None,
+          f"A4: kill-list sentences cut, the quoted word kept ({card['summary']!r})")
+    check([reason_class(c.reason) for c in kcut] == ["kill list", "kill list"],
+          f"A4: the cut is logged as its own reason class ({[c.reason for c in kcut]})")
+    # The navigate family used literally is the story's fact, and reported
+    # speech is the speaker's wording: both measured on the 30 days to 12-16,
+    # where the bare finder would have cut 7 literal uses (12-01, card 13,
+    # verbatim below) and Lapid's "paved the way" (12-15, card 12).
+    for keep_me in ("Three oil tankers struck naval mines while attempting to navigate out of the "
+                    "Strait of Hormuz, causing explosions and fires, according to the navy of Iran's "
+                    "Revolutionary Guards.",
+                    "State broadcaster footage showed rescue teams navigating icy roads and rural areas "
+                    "amid sub-freezing conditions.",
+                    "Foreign Minister Yair Lapid stated that the development paved the way for a "
+                    "better future."):
+        check(dg.cut_kill_list(f"{keep} {keep_me}") == (f"{keep} {keep_me}", []),
+              f"A4: never cut: {keep_me[:60]!r}")
+    # The wider PROHIBITED_TERMS list is not the kill list: sources say "crackdown".
+    word = "Police announced a crackdown on illegal street racing on Friday."
+    check(dg.cut_kill_list(f"{keep} {word}") == (f"{keep} {word}", []),
+          "A4: 'crackdown' (PROHIBITED_TERMS, not the kill list) is never cut")
+    # A kill-list cut that orphans the lede is repaired in the same pass.
+    card = {"title": IRAN["title"], "consensus_points": IRAN["consensus_points"],
+            "summary": f"The strike underscores rising tension in the strait. {IRAN['summary']}"}
+    kcut, lede = stage2._repair_after_cut(_Store(), "cid", card, False)
+    check(len(kcut) == 1 and lede == IRAN["consensus_points"][0]
+          and card["summary"].startswith(IRAN["consensus_points"][0] + " The incident follows"),
+          "A4 then A2: a kill-list cut that leaves an orphan lede is repaired")
+    # A card is never emptied by the kill list.
+    only = "The talks underscore the stakes for both sides."
+    check(dg.cut_kill_list(only) == (only, []), "A4: a card the kill list would empty is left whole")
+    # The dead import is gone.
+    import inspect
+    from summarizer import cluster_summarizer as cs
+    check("_shared_check" not in inspect.getsource(cs), "the dead _shared_check import is removed")
+    return ok
+
+
+def main() -> int:
+    ok = planted_after_cut()
     tmp = Path(tempfile.mkdtemp(prefix="void-editorial-"))
     try:
         db = tmp / "state.db"

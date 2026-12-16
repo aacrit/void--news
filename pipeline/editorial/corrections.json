@@ -374,6 +374,89 @@
     "misattributed-claim"
    ],
    "gate_note": "the card gate reads spelled years in script lines (spoken_years)"
+  },
+  {
+   "id": "2026-12-16-opinion-gansu-irkeshtam",
+   "product": "opinion",
+   "class": "cluster-contamination",
+   "gate": "E-16",
+   "date": "2026-12-16",
+   "brief": "5090ac7e-4768-4c4f-b9bb-43337423d670",
+   "reason": "The 2026-12-16 Opinion said the Gansu 'shockwaves extended across the frontier into Central Asia', where a 4.5 tremor near Irkeshtam was recorded, 'prompting' Kyrgyz President Japarov's condolences, and built two sentences on that cross-border reach. the Irkeshtam tremor (24.kg, 'earthquake recorded near Irkeshtam') and the Japarov condolences (24.kg, 'Earthquake in China: Sadyr Japarov offers condolences to Xi Jinping') are separate reports; neither ties the tremor to Gansu, and the card itself ties the condolences to 'the loss of life'. The cluster had swallowed two unrelated Kyrgyz quake reports (see 2026-12-16-deepdive-gansu-members). The causal sentence and the three that rest on it are removed; nothing is written in their place.",
+   "notice": "sentences linking the Gansu earthquake to a separate tremor in Kyrgyzstan were removed",
+   "edits": [
+    {
+     "field": "opinion_text",
+     "find": " The shockwaves extended across the frontier into Central Asia, where seismologists recorded a 4.5-magnitude tremor near Irkeshtam, prompting Kyrgyz President Sadyr Japarov to send condolences to Chinese President Xi Jinping.",
+     "replace": ""
+    },
+    {
+     "field": "opinion_text",
+     "find": "The cross-border reach of this tremor highlights the fragility of the interior perimeter. Shocks in Gansu and tremors near Irkeshtam place pressure on rural communities that anchor geography toward Central Asia. State power projects authority outward, yet the rural households along those very corridors remain housed in unreinforced stone that collapses under moderate seismic strain. ",
+     "replace": ""
+    }
+   ],
+   "gap_classes": [
+    "misattributed-claim"
+   ],
+   "gate_note": "E-16 cuts a sentence that opens on another story; a causal link between two sourced events ('prompting') has no deterministic rule (misattributed-claim)"
+  },
+  {
+   "id": "2026-12-16-radio-gansu-irkeshtam",
+   "product": "radio",
+   "class": "cluster-contamination",
+   "gate": "E-16",
+   "date": "2026-12-16",
+   "brief": "5090ac7e-4768-4c4f-b9bb-43337423d670",
+   "reason": "On Air of 2026-12-16 speaks the Opinion's Gansu-to-Irkeshtam causal chain (see 2026-12-16-opinion-gansu-irkeshtam) in its Void Opinion segment, twice in substance. Withdrawn until re-rendered, as on 2026-11-20.",
+   "notice": "the recording is withdrawn: it linked the Gansu earthquake to a separate tremor in Kyrgyzstan",
+   "audio": "withdrawn",
+   "audio_paths": [
+    "/audio/world/2026-12-16-pm.mp3",
+    "/audio/world/2026-12-16-pm.chapters.json"
+   ],
+   "gap_classes": [
+    "misattributed-claim"
+   ],
+   "gate_note": "the card gate asks E-13 of every script line; a causal link between sourced events is not read"
+  },
+  {
+   "id": "2026-12-16-card-gansu-kyrgyz",
+   "product": "card",
+   "class": "cluster-contamination",
+   "gate": "E-16",
+   "date": "2026-12-16",
+   "cluster": "c33064ee-bc11-417a-89b9-7f49259696d1",
+   "reason": "The Gansu card presented a 4.5 tremor near Irkeshtam and a 3-magnitude quake near Ak-Chiy in Kyrgyzstan as 'subsequent seismic activity in the region'. Both come from separate 24.kg reports that do not connect them to Gansu. The sentence and the divergence point built on those reports are removed.",
+   "notice": "a passage about separate earthquakes in Kyrgyzstan was removed",
+   "edits": [
+    {
+     "field": "summary",
+     "find": " Seismological monitors also recorded subsequent seismic activity in the region, including a 4.5-magnitude tremor near Irkeshtam and a 3-magnitude earthquake centered six kilometers southeast of Ak-Chiy village in neighboring Kyrgyzstan.",
+     "replace": ""
+    },
+    {
+     "field": "divergence_points",
+     "remove": "local seismic recordings in Central Asia"
+    }
+   ],
+   "gate_note": "E-16 cuts a sentence that opens on another story"
+  },
+  {
+   "id": "2026-12-16-deepdive-gansu-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-16",
+   "cluster": "c33064ee-bc11-417a-89b9-7f49259696d1",
+   "reason": "The Gansu card's Deep Dive listed two 24.kg reports on separate Kyrgyz earthquakes and a phys.org article on the 1960 Chilean earthquake as coverage of the Gansu earthquake. They fed its source count and its evidence index. The 24.kg condolences report stays: it is about the Gansu earthquake.",
+   "notice": "articles about other earthquakes were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://24.kg/en/article/45-magnitude-earthquake-recorded-near-irkeshtam",
+    "https://24.kg/en/article/earthquake-recorded-in-kyrgyzstan-overnight",
+    "https://phys.org/news/2026-12-huge-historic-earthquake-islands-chilean.html"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
   }
  ]
 }

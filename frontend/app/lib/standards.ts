@@ -118,6 +118,7 @@ export const REASON_WORDS: Record<string, string> = {
   "lifted quote": "words given to a speaker that the sources do not give them",
   hedge: "a claim resting on “reportedly” with no one named",
   "removed member": "a sentence drawn from an article that belonged to another story",
+  "kill list": "a word or phrase Void does not print in its own voice, such as a claim of significance",
   other: "another of the grounding rules",
 };
 

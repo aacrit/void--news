@@ -305,7 +305,7 @@ function Analysis({ block, doc }: { block: ThesisAnalysisBlock; doc: ThesisDoc }
           </tbody>
         </table>
       </div>
-      <p className="hist-th-analysis__result"><span className="hist-th-label">Computed</span> over {block.rowCount} rows, {block.compute}; result {resultText}</p>
+      <p className="hist-th-analysis__result"><span className="hist-th-label">Computed</span> over {block.rowCount} {block.rowCount === 1 ? "row" : "rows"}, {block.compute}; result {resultText}</p>
       <p className="hist-th-analysis__finding">{block.finding}</p>
       <p className="hist-th-analysis__confidence">
         <span className="hist-th-label">Confidence</span> {block.confidence}.{" "}
