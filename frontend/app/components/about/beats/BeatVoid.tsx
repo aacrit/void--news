@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { DIVERGENT_HEADLINES, BEATS } from "../../../film/data";
+import { DIVERGENT_HEADLINES, DIVERGENT_HEADLINES_LABEL, BEATS } from "../../../film/data";
 import { getLeanColor, leanToDisplayPos, leanLabel } from "../../../lib/biasColors";
 import { useReducedMotion } from "../../../film/useReducedMotion";
 import { useMotion } from "../useMotion";
@@ -9,14 +9,16 @@ import { hapticLight } from "../../../lib/haptics";
 
 /* ---------------------------------------------------------------------------
    Beat 1 — "One story. Five versions."
-   Five outlet headlines on the same event. The reader drags each chip along a
-   left↔right spectrum rail (guessing the lean), then "Reveal" springs every
-   chip to where its language actually lands, lit in its lean color.
+   Five invented headlines on one event, under generic outlet labels (the page
+   says so). The reader drags each chip along a left-right spectrum rail
+   (guessing where its outlet sits), then "Reveal" springs every chip to its
+   outlet's roster placement, lit in its lean color. The placement is the
+   outlet's, never read from the headline's words (CEO decision B).
    --------------------------------------------------------------------------- */
 
 const BEAT = BEATS[0];
 
-// Display x-position (%) for a true lean, using the perceptual-expansion curve
+// Display x-position (%) for an outlet placement, using the perceptual-expansion curve
 // so the spread matches what the feed Sigils show.
 function leanToX(lean: number): number {
   return leanToDisplayPos(lean);
@@ -86,6 +88,7 @@ export default function BeatVoid() {
       <div className="beat__head">
         <h2 id="beat-void-h" className="beat__headline">{BEAT.headline}</h2>
         <p className="beat__body">{BEAT.body}</p>
+        <p className="beat__caption">{DIVERGENT_HEADLINES_LABEL}</p>
       </div>
 
       <div className="vrail" ref={railRef} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerLeave={onPointerUp}>
@@ -108,7 +111,7 @@ export default function BeatVoid() {
               style={{ ["--vchip-pct" as string]: `${pcts[i]}%`, ...(revealed ? { ["--vchip-color" as string]: color } : {}) }}
               onPointerDown={onPointerDown(i)}
               role="group"
-              aria-label={`${h.outlet}: ${h.headline}. ${revealed ? `Actual lean: ${leanLabel(h.leanScore)}.` : "Drag to place on the spectrum."}`}
+              aria-label={`${h.outlet}: ${h.headline}. ${revealed ? `Outlet placement: ${leanLabel(h.leanScore)}.` : "Drag to place on the spectrum."}`}
             >
               <span className="vchip__outlet">{h.outlet}</span>
               <span className="vchip__headline">{h.headline}</span>
@@ -124,7 +127,7 @@ export default function BeatVoid() {
         </button>
       )}
       {revealed && (
-        <p className="beat__note">Same facts. The words choose a side.</p>
+        <p className="beat__note">Same event. Each headline takes its outlet&rsquo;s placement.</p>
       )}
     </section>
   );

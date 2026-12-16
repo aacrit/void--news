@@ -23,44 +23,55 @@ export const SOURCE_TIERS = {
 /* ── Beat 1 — "Same story, five headlines" ──────────────────────────────── */
 
 export interface DivergentHeadline {
+  /** A generic label, never a real masthead: the headlines are invented. */
   outlet: string;
   lean: string;
-  /** True text lean 0-100 (drives the chip's spectrum position + color). */
+  /** The outlet's placement on the seven-point roster (a rung: 10, 20, 35,
+   *  50, 65, 80 or 90). It drives the chip's spectrum position and colour.
+   *  The headline's words do not move it (CEO decision B, 2026-11-04). */
   leanScore: number;
   headline: string;
 }
 
-// Illustrative — one real-world-shaped event, five framings. Kept internally
-// consistent (same administration throughout).
+/** Shown on the page beside the chips, so no reader takes them for coverage. */
+export const DIVERGENT_HEADLINES_LABEL =
+  "Illustration: invented headlines from invented outlets, not real coverage.";
+
+// Invented for illustration: one event, five framings, under generic labels.
+// These once sat under five real mastheads (Reuters, The Guardian, Al Jazeera,
+// Fox News, New York Post) with nothing on the page saying no outlet wrote
+// them, which is the defect THE FRAME was withdrawn for. Every score is a
+// roster rung, because on Void an article takes its outlet's placement.
+// tests/test_engine_health.py section 4c keeps roster names out of this list.
 export const DIVERGENT_HEADLINES: DivergentHeadline[] = [
   {
-    outlet: "Reuters",
+    outlet: "Outlet A",
     lean: "Center",
     leanScore: 50,
     headline: "US and China resume trade talks amid tariff tensions",
   },
   {
-    outlet: "The Guardian",
+    outlet: "Outlet B",
     lean: "Center-Left",
-    leanScore: 38,
+    leanScore: 35,
     headline: "Trade-war uncertainty looms as US-China negotiations resume",
   },
   {
-    outlet: "Al Jazeera",
-    lean: "Center-Left",
-    leanScore: 35,
+    outlet: "Outlet C",
+    lean: "Left",
+    leanScore: 20,
     headline: "Global markets brace as superpowers return to the table",
   },
   {
-    outlet: "Fox News",
-    lean: "Right",
-    leanScore: 72,
+    outlet: "Outlet D",
+    lean: "Center-Right",
+    leanScore: 65,
     headline: "Administration takes hard line as China trade talks restart",
   },
   {
-    outlet: "New York Post",
+    outlet: "Outlet E",
     lean: "Right",
-    leanScore: 74,
+    leanScore: 80,
     headline: "China comes crawling back to the negotiating table",
   },
 ];
@@ -207,7 +218,7 @@ export const BEATS: Beat[] = [
   {
     id: "void",
     headline: "One story. Five versions.",
-    body: "The same event becomes five different stories depending on who tells it. That spin is usually invisible. Drag each headline to where its language actually lands, and watch the bias appear.",
+    body: "The same event becomes five different stories depending on who tells it. Drag each headline to where you think its outlet sits, then reveal. On Void every rated outlet is placed on a seven-point left-right roster and its articles take that placement; their words do not move it.",
   },
   {
     id: "sigil",

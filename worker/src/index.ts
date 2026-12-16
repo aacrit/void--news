@@ -24,6 +24,14 @@
  * ip_hash) from migrations/0001. Rotating the client fingerprint therefore
  * buys nothing.
  *
+ * Write gate (2026-12-16, sec audit findings 4, 5, 17): a POST is refused
+ * with 403 unless its Origin is on ALLOWED_ORIGINS and its Content-Type is
+ * application/json, so a third-party page cannot make a visitor's browser
+ * submit a "simple" text/plain request; a body over MAX_BODY_BYTES is refused
+ * with 413 before it is parsed; an IPv6 client is hashed at its /64, because
+ * one /64 is 2^64 addresses and per-address limits meant nothing; and every
+ * response carries X-Content-Type-Options: nosniff.
+ *
  * IP_SALT must be a real secret (`wrangler secret put IP_SALT`). With it
  * missing or still the old placeholder, every write returns 503 and logs why:
  * a guessable salt makes the IPv4 space brute-forceable from the hash.
@@ -66,8 +74,17 @@ const CATEGORIES = new Set(["bug", "feature", "enhancement"]);
 const AREAS = new Set(["frontend", "pipeline", "bias", "audio", "design", "other"]);
 const EDITIONS = new Set(["world", "us", "europe", "south-asia"]);
 
+/** The largest request body a write accepts. The biggest honest body (a
+ *  submit: 120-char title, 2,000-char description) is well under 8 KB even
+ *  with every character escaped. */
+export const MAX_BODY_BYTES = 8 * 1024;
+
+function allowedOrigins(env: Env): string[] {
+  return env.ALLOWED_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean);
+}
+
 function corsHeaders(origin: string | null, env: Env): Record<string, string> {
-  const allowed = env.ALLOWED_ORIGINS.split(",").map((s) => s.trim());
+  const allowed = allowedOrigins(env);
   const allow = origin && allowed.includes(origin) ? origin : allowed[0];
   return {
     "Access-Control-Allow-Origin": allow,
@@ -81,8 +98,72 @@ function corsHeaders(origin: string | null, env: Env): Record<string, string> {
 function json(body: unknown, status: number, headers: Record<string, string>): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json", ...headers },
+    headers: { "Content-Type": "application/json", "X-Content-Type-Options": "nosniff", ...headers },
   });
+}
+
+/** Why a POST is refused before it is read, or null when it may proceed. */
+export function writeRefusal(request: Request, env: Env): { status: number; error: string } | null {
+  const origin = request.headers.get("Origin");
+  if (!origin || !allowedOrigins(env).includes(origin))
+    return { status: 403, error: "Forbidden." };
+  const ctype = (request.headers.get("Content-Type") ?? "").split(";")[0].trim().toLowerCase();
+  if (ctype !== "application/json") return { status: 403, error: "Forbidden." };
+  const declared = request.headers.get("Content-Length");
+  if (declared !== null && Number(declared) > MAX_BODY_BYTES)
+    return { status: 413, error: "Request too large." };
+  return null;
+}
+
+/** The body as JSON, reading at most MAX_BODY_BYTES whatever Content-Length
+ *  claims (a chunked body carries none). "too_large" past the cap, null when
+ *  it is not JSON. */
+export async function readJsonCapped(
+  request: Request,
+): Promise<Record<string, unknown> | null | "too_large"> {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => {});
+      return "too_large";
+    }
+    chunks.push(value);
+  }
+  const buf = new Uint8Array(size);
+  let off = 0;
+  for (const c of chunks) { buf.set(c, off); off += c.byteLength; }
+  try {
+    const v = JSON.parse(new TextDecoder().decode(buf));
+    return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The address a rate limit counts. IPv4 as is; IPv6 at its /64 (the first
+ *  four hextets, expanded), since a single subscriber routinely holds a whole
+ *  /64; an IPv4-mapped IPv6 address as its IPv4. */
+export function rateKey(ip: string): string {
+  const raw = ip.trim().toLowerCase();
+  if (!raw.includes(":")) return raw;
+  const mapped = raw.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (mapped) return mapped[1];
+  const noZone = raw.split("%")[0];
+  const [head, tail] = noZone.includes("::") ? noZone.split("::", 2) : [noZone, null];
+  const h = head ? head.split(":") : [];
+  const tl = tail ? tail.split(":") : [];
+  // An embedded IPv4 tail fills two hextets; only the first four matter here.
+  const fill = tail === null ? 0 : Math.max(0, 8 - h.length - tl.length);
+  const groups = [...h, ...Array(fill).fill("0"), ...tl];
+  const prefix = groups.slice(0, 4).map((g) => (parseInt(g || "0", 16) || 0).toString(16));
+  while (prefix.length < 4) prefix.push("0");
+  return `${prefix.join(":")}::/64`;
 }
 
 /** Device classes the feedback form may send; see FeedbackForm.tsx. */
@@ -103,7 +184,7 @@ export function usableSalt(env: Env): string | null {
 }
 
 async function ipHash(req: Request, salt: string): Promise<string> {
-  const ip = req.headers.get("CF-Connecting-IP") || "0.0.0.0";
+  const ip = rateKey(req.headers.get("CF-Connecting-IP") || "0.0.0.0");
   const data = new TextEncoder().encode(`${salt}:${ip}`);
   const digest = await crypto.subtle.digest("SHA-256", data);
   return [...new Uint8Array(digest)]
@@ -148,7 +229,10 @@ export default {
     const path = url.pathname.replace(/\/+$/, "");
 
     if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: cors });
+      return new Response(null, {
+        status: 204,
+        headers: { ...cors, "X-Content-Type-Options": "nosniff" },
+      });
     }
 
     try {
@@ -157,7 +241,10 @@ export default {
 
       // Every write hashes the IP, so every write needs a real salt.
       let salt: string | null = null;
+      let body: Record<string, unknown> | null = null;
       if (request.method === "POST") {
+        const refused = writeRefusal(request, env);
+        if (refused) return json({ error: refused.error }, refused.status, cors);
         salt = usableSalt(env);
         if (salt === null) {
           console.error(
@@ -166,6 +253,9 @@ export default {
           );
           return json({ error: "Writes are paused. Try again later." }, 503, cors);
         }
+        const parsed = await readJsonCapped(request);
+        if (parsed === "too_large") return json({ error: "Request too large." }, 413, cors);
+        body = parsed;
       }
 
       // ── GET /api/ship/requests ──
@@ -180,7 +270,6 @@ export default {
 
       // ── POST /api/ship/requests (submit) ──
       if (path === "/api/ship/requests" && request.method === "POST") {
-        const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
         if (!body) return json({ error: "Invalid JSON." }, 400, cors);
 
         const title = String(body.title ?? "").trim();
@@ -232,7 +321,6 @@ export default {
 
       // ── POST /api/ship/vote (parent check, cap, insert, recount) ──
       if (path === "/api/ship/vote" && request.method === "POST") {
-        const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
         const requestId = String(body?.request_id ?? "");
         if (!requestId) return json({ error: "request_id is required." }, 400, cors);
 
@@ -294,7 +382,6 @@ export default {
 
       // ── POST /api/ship/reply ──
       if (path === "/api/ship/reply" && request.method === "POST") {
-        const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
         const requestId = String(body?.request_id ?? "");
         const text = String(body?.body ?? "").trim();
         if (!requestId || !text)

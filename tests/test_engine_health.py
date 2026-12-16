@@ -386,6 +386,65 @@ check("/press points a journalist at the evidence on /standards",
 check("/press scopes the check: not every claim",
       "not on every claim" in _press_pub)
 
+# The /about demo (A8, 2026-12-16). DIVERGENT_HEADLINES printed five invented
+# headlines under five real mastheads (Reuters, The Guardian, Al Jazeera, Fox
+# News, New York Post), with nothing on the page saying no outlet wrote them,
+# and told the reader to "drag each headline to where its language actually
+# lands": the words placing the lean, against decision B. The chips now carry
+# generic labels, a visible "invented" label, and scores on the roster rungs.
+_film = (ROOT / "frontend" / "app" / "film" / "data.ts").read_text(encoding="utf-8")
+_ROSTER_NAMES = sorted({s["name"] for s in json.loads(
+    (ROOT / "data" / "sources.json").read_text(encoding="utf-8")) if s.get("name")})
+_RUNGS = {10, 20, 35, 50, 65, 80, 90}
+
+
+def demo_problems(src: str) -> list[str]:
+    m = re.search(r"export const DIVERGENT_HEADLINES\b[^=]*=\s*\[(.*?)\n\];", src, re.S)
+    if not m:
+        return ["DIVERGENT_HEADLINES not found"]
+    block = m.group(1)
+    out = [f"a roster outlet's name in the demo: {n!r}" for n in _ROSTER_NAMES
+           if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", block)]
+    out += [f"a chip score off the roster rungs: {s}" for s in
+            map(int, re.findall(r"leanScore:\s*(\d+)", block)) if s not in _RUNGS]
+    if not re.search(r"export const DIVERGENT_HEADLINES_LABEL\s*=\s*\n?\s*\"[^\"]*\binvented\b",
+                     src):
+        out.append("no visible label saying the headlines are invented")
+    pub = _public_text_str(src)
+    if re.search(r"\blanguage\b[^.]{0,80}\blands?\b|\bwords choose a side\b", pub, re.I):
+        out.append("a claim that the headline's language places the lean")
+    return out
+
+
+def _public_text_str(t: str) -> str:
+    t = re.sub(r"/\*[\s\S]*?\*/", "", t)
+    t = re.sub(r"(?m)^\s*//.*$", "", t)
+    return re.sub(r"\s+", " ", t.replace("&rsquo;", "'"))
+
+
+_demo = demo_problems(_film)
+check("/about demo: no roster masthead, rung scores, labelled invented, no 'language lands'",
+      not _demo, "; ".join(_demo))
+_beat_void = (ROOT / "frontend" / "app" / "components" / "about" / "beats"
+              / "BeatVoid.tsx").read_text(encoding="utf-8")
+check("BeatVoid renders the invented-headlines label",
+      "{DIVERGENT_HEADLINES_LABEL}" in _beat_void)
+check("BeatVoid makes no 'language lands' or 'words choose a side' claim",
+      not re.search(r"\blanguage\b[^.]{0,80}\blands?\b|\bwords choose a side\b",
+                    re.sub(r"\s+", " ", _beat_void), re.I))
+# Planted: the shipped demo is caught on every count.
+_PLANTED_DEMO = '''export const DIVERGENT_HEADLINES: DivergentHeadline[] = [
+  { outlet: "Reuters", lean: "Center", leanScore: 50, headline: "x" },
+  { outlet: "New York Post", lean: "Right", leanScore: 74, headline: "y" },
+];
+const B = "Drag each headline to where its language actually lands, and watch.";'''
+_pd = demo_problems(_PLANTED_DEMO)
+check("a planted demo with real mastheads is caught",
+      any("'Reuters'" in p for p in _pd) and any("'New York Post'" in p for p in _pd), str(_pd))
+check("a planted off-rung chip score is caught", any(": 74" in p for p in _pd), str(_pd))
+check("a planted 'language lands' claim is caught", any("language" in p for p in _pd), str(_pd))
+check("a planted demo with no invented label is caught", any("invented" in p for p in _pd), str(_pd))
+
 # --- 4b. The export the pipeline runs actually writes engine.json -------------
 check("a stale engine.json is refused by the floor",
       eh.stale({"run": {"newest_fetch": "2026-09-25 16:12:17"}}, "2026-09-26 15:17:45") != [])

@@ -149,9 +149,3 @@
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /about
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-/engineering.html
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-/engine-plan.html
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-/engine-evolution.html
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

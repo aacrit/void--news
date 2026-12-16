@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata, sectionTitle } from "../lib/siteMeta";
 import "../styles/prose-page.css";
 import "./privacy.css";
 import { ROSTER_SOURCES_TEXT } from "../lib/rosterConfig";
 
-export const metadata: Metadata = {
-  title: "Privacy | Void News",
+export const metadata: Metadata = pageMetadata({
+  title: sectionTitle("Privacy"),
   description:
     "Reading Void News stores nothing about you. Sending feedback stores your note, a coarse device class and a salted hash of your IP address. This page names every field.",
-};
+  path: "/privacy/",
+});
 
 /* Every column the Worker writes (worker/schema.sql plus worker/migrations/)
    is named below in a <code> tag, and frontend/test/privacy-facts.test.mjs
@@ -70,7 +72,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <code>ip_hash</code>: a SHA-256 hash of your IP address joined to
-            a secret salt. Your IP address itself is not stored. The hash lets
+            a secret salt. For an IPv6 address, only its first 64 bits (the
+            network a home or office connection is given) are hashed.
+            Your IP address itself is not stored. The hash lets
             us limit how many notes, votes and replies one connection can send
             in an hour. While the salt stays secret, the hash cannot be turned
             back into your address.

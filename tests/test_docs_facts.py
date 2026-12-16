@@ -90,6 +90,38 @@ for claimed in re.findall(r"\*\*([\d,]+) sources\*\*|^([\d,]+) sources", text, r
         f"roster says {sources}",
     )
 
+# ------------------------------- History audio served and the podcast feed size
+# CLAUDE.md said "78/78 rendered" and "podcast-history.xml (78)" while the feed
+# carried 74: four episodes are `audio_withdrawn` in the manifest, their MP3s
+# deleted (live audit 2026-12-16). Rendered and served are different counts,
+# so both are stated and both are checked.
+served = 0
+if manifest.exists():
+    _eps = json.loads(manifest.read_text()).get("episodes", {})
+    _eps = _eps.values() if isinstance(_eps, dict) else _eps
+    served = sum(1 for e in _eps if isinstance(e, dict) and not e.get("audio_withdrawn"))
+_feed = ROOT / "frontend/public/podcast-history.xml"
+feed_items = _feed.read_text().count("<item>") if _feed.exists() else 0
+check("podcast-history.xml carries every served History episode",
+      feed_items == served, f"feed {feed_items}, manifest serves {served}")
+_served_claims = re.findall(r"(\d+) served\*\*", text)
+check("CLAUDE.md states how many History episodes are served", bool(_served_claims))
+for claimed in _served_claims:
+    check(f"CLAUDE.md '{claimed} served'", int(claimed) == served,
+          f"manifest serves {served}")
+for claimed in re.findall(r"`podcast-history\.xml` \((\d+)", text):
+    check(f"CLAUDE.md 'podcast-history.xml ({claimed})'", int(claimed) == feed_items,
+          f"the feed carries {feed_items}")
+
+# ------------------------------------------------ the flash-lite cap, as measured
+# CLAUDE.md gave flash-lite "20 requests/DAY". The pipeline audit (2026-12-16)
+# counted 16 to 202 lite requests a run with no lite 429: the figure was the
+# flash cap copied onto the wrong row. It must not come back.
+_lite_row = next((ln for ln in text.splitlines() if ln.startswith("| `gemini-3.5-flash-lite`")), "")
+check("CLAUDE.md has a flash-lite budget row", bool(_lite_row))
+check("CLAUDE.md does not give flash-lite the flash cap of 20 a day",
+      not re.search(r"\b20 requests/DAY", _lite_row), _lite_row[:120])
+
 # ------------------------------------------ the voice bible describes the code
 # Rev 1 of VOICE-BRAND.md described six Gemini-TTS hosts on a four-runs-a-day
 # schedule for three months after the pipeline went to one Kokoro run a day,

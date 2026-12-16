@@ -385,6 +385,12 @@ PLANTED_STALE = [
     "The editorial triage is currently disabled.",
     "No human has returned to the Moon since December 1972.",
     "crewed lunar exploration was abandoned and has not resumed",
+    # Served on /history/treaty-of-waitangi until 2026-12-16, and the shape the
+    # audit then found in french-revolution's Haitian perspective.
+    "a textual divergence still unresolved after 186 years",
+    "The Black Jacobins (1938), still in print after nine decades",
+    "After twenty-five years, the case is still open.",
+    "a land claim now 170 years and counting",
 ]
 DURABLE = [
     "The question of whether it was a liberation has never been settled.",
@@ -405,6 +411,9 @@ DURABLE = [
     "2024 unemployment among black South Africans exceeded 40%.",
     "The last crew left the Moon in December 1972.",
     "the DRC supplied 70% of global cobalt as of 2023",
+    "a textual divergence unresolved since 1840",
+    "After 30 years of war, the treaty was signed in 1648.",
+    "The Black Jacobins (1938), translated into 14 languages",
 ]
 
 for line in PLANTED_STALE:
