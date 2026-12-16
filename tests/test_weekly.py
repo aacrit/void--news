@@ -753,6 +753,90 @@ def test_week_spread():
     check("undated rows do not crash", len(spread([{"id": "a"}, {"id": "b"}], 5)) == 2)
 
 
+def test_most_polarized():
+    """"Where the sources disagreed most" printed junk under a false label.
+
+    It sorted the raw cluster pool by divergence. Issue 38 printed a Chilean
+    lottery result, a price list with ONE source (a one-source story has no
+    sources to disagree) and an RSS headline calling a named anchor's
+    coverage "Smears" with no attribution (editorial audit F8, 2026-12-16).
+    The list is now drawn only from the week's printed stories with at least
+    five outlets, and the page renders only items that carry that count.
+    """
+    print("\nW-T10b  most polarized: printed stories with five or more sources")
+    src = (ROOT / "pipeline" / "briefing" / "weekly_digest_generator.py").read_text()
+    ns = {}
+    for start, end in (("def _one_per_thread", "# The Week in Bias prints `total_scored`"),
+                       ("#: \"Where the sources disagreed most\"", "# ── SECTION 6")):
+        if start not in src:
+            check(f"generator carries {start!r}", False)
+            return
+        i = src.index(start)
+        body = src[i:src.index(end, i)]
+        exec(compile(body, "weekly_digest_generator.py", "exec"), ns)
+    report = ns["_generate_bias_report"]
+    floor = ns.get("POLARIZED_MIN_SOURCES")
+    check("the floor is five outlets", floor == 5, str(floor))
+
+    raw = [  # the cluster pool: never printed, highest divergence of the week
+        {"id": "lottery", "title": "Sorteo Especial 319: resultados", "divergence_score": 99,
+         "source_count": 2},
+        {"id": "smear", "title": "Anchor Smears and Blames Party", "divergence_score": 95,
+         "source_count": 1},
+    ]
+    printed = [
+        {"id": "p1", "title": "Ceasefire talks stall", "divergence_score": 60,
+         "source_count": 12, "story_thread_id": "t1", "printed_on": "2026-12-08"},
+        {"id": "p1b", "title": "Ceasefire talks stall again", "divergence_score": 61,
+         "source_count": 14, "story_thread_id": "t1", "printed_on": "2026-12-09"},
+        {"id": "p2", "title": "Price list", "divergence_score": 90,
+         "source_count": 1, "story_thread_id": "t2", "printed_on": "2026-12-10"},
+        {"id": "p3", "title": "Budget vote", "divergence_score": 70,
+         "source_count": 5, "story_thread_id": "t3", "printed_on": "2026-12-11"},
+        {"id": "p4", "title": "Port strike", "divergence_score": 80,
+         "source_count": 4, "story_thread_id": "t4", "printed_on": "2026-12-12"},
+    ]
+    stats = {"total_scored": 100, "avg_lean": 50.0, "lean_std": 12.0,
+             "avg_rigor": 50.0, "avg_sensationalism": 10.0}
+    text, data = report(raw + printed, stats, "world", printed=printed)
+    mp = data.get("most_polarized") or []
+    titles = [m.get("title") for m in mp]
+    check("only printed stories, never the raw cluster pool",
+          not {"Sorteo Especial 319: resultados", "Anchor Smears and Blames Party"} & set(titles),
+          str(titles))
+    check("only stories with five or more sources",
+          titles == ["Budget vote", "Ceasefire talks stall again"], str(titles))
+    check("every item carries its source_count",
+          all(isinstance(m.get("source_count"), int) and m["source_count"] >= 5 for m in mp),
+          json.dumps(mp))
+    check("the text names only the same stories", "Sorteo" not in text and "Price list" not in text)
+    _, none = report(raw, stats, "world", printed=None)
+    check("no printed rows, no list", (none.get("most_polarized") or []) == [],
+          json.dumps(none.get("most_polarized")))
+
+    tsx = (ROOT / "frontend" / "app" / "weekly" / "components" / "BiasReport.tsx").read_text()
+    m = re.search(r"POLARIZED_MIN_SOURCES\s*=\s*(\d+)", tsx)
+    check("BiasReport.tsx carries the same floor", bool(m) and int(m.group(1)) == floor,
+          m.group(0) if m else "missing")
+    check("BiasReport.tsx renders only items carrying source_count at the floor",
+          bool(re.search(r'typeof p\.source_count === "number" && p\.source_count >= POLARIZED_MIN_SOURCES',
+                         tsx)))
+    # Mirror the page's filter on the committed issues: whatever it would
+    # render has the count, so an issue written before the fix renders none.
+    try:
+        issues = json.loads(ISSUES_JSON.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        issues = []
+    shown = [(i.get("issue_number"), p.get("title")) for i in issues
+             for p in ((i.get("bias_report_data") or {}).get("most_polarized") or [])
+             if isinstance(p.get("source_count"), int) and p["source_count"] >= 5]
+    legacy = [i.get("issue_number") for i in issues
+              if any("source_count" not in p
+                     for p in ((i.get("bias_report_data") or {}).get("most_polarized") or []))]
+    print(f"  committed issues: {len(shown)} item(s) would render; "
+          f"{len(legacy)} issue(s) predate the field and render no list")
+
+
 # ---------------------------------------------------------------------------
 # W-T11  End matter: the colophon, the delta, the corrections, the week rail
 # ---------------------------------------------------------------------------
@@ -1493,6 +1577,7 @@ def main():
     test_image_captions()
     test_cover_picture_is_the_leads()
     test_week_spread()
+    test_most_polarized()
     test_end_matter()
     test_end_matter_frontend()
     test_document_structure()

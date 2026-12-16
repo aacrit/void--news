@@ -103,7 +103,9 @@ export interface WeeklyDepartment {
 }
 
 export interface WeeklyBiasReportData {
-  most_polarized?: Array<{ title: string; divergence: number }>;
+  /* `source_count` since 2026-12-16; the page renders only items carrying it
+     at POLARIZED_MIN_SOURCES or more, so older issues render no list. */
+  most_polarized?: Array<{ title: string; divergence: number; source_count?: number }>;
   /* True only when the week's cluster read stopped short of the week. Issues
      #23 and #26 both published "500 story clusters", which was a query cap,
      not a count, and `total_articles` was summed from those same capped rows.

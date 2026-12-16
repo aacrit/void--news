@@ -45,6 +45,7 @@ state, for the reason set out above `record_daily`.
 from __future__ import annotations
 
 import collections
+import os
 import re
 import sqlite3
 
@@ -604,18 +605,48 @@ def _sample_key(row) -> str:
     return hashlib.sha1(key.encode("utf-8")).hexdigest()
 
 
+# Default OFF. Set PHRASE_RECORDING_PAUSED=1 (true/yes/on) and step 9e records
+# nothing, prunes nothing and reports `paused`, which engine_health reads as a
+# decision rather than a fault: the halt ceiling is a floor failure, a pause is
+# not. Prepared 2026-12-16 when the table stood at 15,982,390 rows against the
+# 16,000,000 ceiling with ~101,000 rows a day of net gain (pipeline audit F-2):
+# the lexicon programme is frozen and the words no longer move lean (decision
+# B), so stopping the recording is a one-line flip once the CEO decides it.
+PAUSE_ENV = "PHRASE_RECORDING_PAUSED"
+
+
+def recording_paused(env=None) -> bool:
+    """True when PHRASE_RECORDING_PAUSED is set to 1/true/yes/on."""
+    val = (os.environ if env is None else env).get(PAUSE_ENV, "")
+    return str(val).strip().lower() in ("1", "true", "yes", "on")
+
+
 def record_daily(conn: sqlite3.Connection, rows, now: str) -> dict:
     """The pipeline's entry point. `rows` carry source_id, url and full_text (title
     and summary are ignored here: the body is the point, and a headline counted
     beside it would weight the lead twice).
 
-    Returns a report dict; never raises on an empty day.
+    Returns a report dict; never raises on an empty day. With
+    PHRASE_RECORDING_PAUSED set it writes nothing and returns `paused: True`.
     """
+    if recording_paused():
+        try:
+            total = conn.execute("select count(*) from pc_count").fetchone()[0]
+        except sqlite3.Error:
+            total = 0
+        print(f"  PHRASE COUNTS PAUSED ({PAUSE_ENV}): nothing recorded or pruned this "
+              f"run; table holds {total:,} rows.")
+        return {"rows_before": total, "rows_after": total, "articles": 0, "outlets": 0,
+                "written": 0, "pruned": 0, "skipped_short": 0, "capped": 0,
+                "halted": False, "paused": True, "gated": 0, "gate_rotated": False,
+                "gate_fill": 0.0, "daily_gain": None, "days_to_ceiling": None,
+                "projection_warn": False}
     conn.executescript(DAILY_SCHEMA)
     total = conn.execute("select count(*) from pc_count").fetchone()[0]
     report = {"rows_before": total, "rows_after": total, "articles": 0, "outlets": 0,
               "written": 0, "pruned": 0, "skipped_short": 0, "capped": 0,
-              "halted": False, "gated": 0, "gate_rotated": False, "gate_fill": 0.0}
+              "halted": False, "paused": False, "gated": 0, "gate_rotated": False,
+              "gate_fill": 0.0}
     if total > DAILY_MAX_ROWS:
         # The retention rules still run on a halted day: they are the same rules
         # as any other day, not a prune to fit, and skipping them left the table

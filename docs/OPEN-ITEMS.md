@@ -451,8 +451,18 @@ FIXED IN THE TREE 2026-09-22, still in history.
 characters of source article text**, longest record 10,003 chars, because
 `grounding.py` stored the prose E-13 and E-14 read and the repo commits
 `build-data/`. The daily pipeline truncates `full_text` to 300 chars at
-`main.py` step 10 for exactly this reason, so the throwaway state DB was
-protected and the permanent public repo leaked.
+`main.py` step 10 for this reason, but the state DB was NOT protected either
+(corrected 2026-12-16): step 10 cut only that run's rows and skipped opinion
+rows, and the DB is uploaded every run, failed runs included, as the public
+`void-state-snapshot` artifact. The 2026-12-16 snapshot held 82,247 rows and
+19,736,652 characters of `full_text`, 558 bodies over 2,000 characters
+(security audit, finding 1). Step 10 is now one sweep over every row, opinion
+included (`scripts/scrub_state.py`, which also zeroes the freed bytes), and
+`tests/test_grounding.py` fails on a body over 300 characters when
+`VOID_SQLITE_PATH` points at the DB. Still open: running the scrub before the
+snapshot step and setting `VOID_SQLITE_PATH` on the gate step (both
+`.github`, hand-merged), and deleting the snapshot artifacts that already
+carry the text once a clean one exists (owner action).
 `docs/IP-COMPLIANCE.md` names this as its single highest-priority control.
 
 A record is now a verification index rather than prose: the set of numbers, and
