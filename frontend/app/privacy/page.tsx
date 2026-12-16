@@ -72,9 +72,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <code>ip_hash</code>: a SHA-256 hash of your IP address joined to
-            a secret salt. For an IPv6 address, only its first 64 bits (the
-            network a home or office connection is given) are hashed.
-            Your IP address itself is not stored. The hash lets
+            a secret salt. Your IP address itself is not stored. The hash lets
             us limit how many notes, votes and replies one connection can send
             in an hour. While the salt stays secret, the hash cannot be turned
             back into your address.

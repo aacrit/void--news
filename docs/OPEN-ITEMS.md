@@ -17,6 +17,12 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## Worker hardening merged, not deployed (2026-12-16)
+
+The Worker now refuses cross-site and non-JSON POSTs, caps bodies at 8 KB and rate-keys IPv6 at its /64 (`worker/src/index.ts`), but `deploy-worker.yml` has failed every run since 2026-10-03 (Cloudflare 7403: the API token lacks D1 edit rights), so none of it is live. Once the token is fixed and the Worker deploys, add to `/privacy` that only the first 64 bits of an IPv6 address are hashed; it was held back so the page does not describe a Worker that is not running. The same token blocks the 08:10 press-time dispatch.
+
+---
+
 ## Weekly: an issue can carry a day that never printed (2026-12-14)
 
 Issue #38 (and #31's October 4 before it) was written from the state DB's clusters for a day whose edition the F-1 gate held, so a brief, the rail's headline and three Opinion sentences came from an unpublished edition. Corrected by hand both times. Two fixes, both outside the freeze's frozen list (gates and fixes): the generator should read only `printed_stories` (what `archive.json` carries), and `weekly-digest.yml` pushes straight to main without W-T22, so the gate fires only on the NEXT branch's build-check (the `.github` half needs a hand merge).
