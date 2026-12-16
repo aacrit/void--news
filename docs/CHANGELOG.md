@@ -18,6 +18,30 @@ lives in this file.
 
 ---
 
+## Rule 1: the 2026-12-16 Gansu chain corrected; On Air withdrawn (2026-12-16)
+
+Found by the 2026-12-16 deep evaluation (five auditors, reviewed
+independently). The Gansu earthquake cluster (`c33064ee`) had swallowed two
+24.kg reports on separate Kyrgyz earthquakes (Irkeshtam 4.5, Ak-Chiy 3) and a
+phys.org piece on the 1960 Chilean earthquake. The card printed the Kyrgyz
+quakes as "subsequent seismic activity in the region"; the Opinion went
+further and wrote that the Gansu "shockwaves extended across the frontier",
+"prompting" President Japarov's condolences, then built two sentences on that
+reach. The Irkeshtam report is fully indexed and does not connect the tremor
+to Gansu; the condolences report is about the Gansu deaths, as the card says.
+Four entries in `corrections.json` (opinion, radio, card, deepdive); the
+episode, `latest.*` and its podcast item withdrawn as on 2026-11-20;
+`rigor.json` re-measured (F-1, F-2, F-3, F-5 pass).
+
+Deliberately NOT corrected: "unreinforced stone" and "level thousands of
+homes" in the Opinion (the index holds 300-character stubs for those sources,
+so they are "cannot confirm", never a cut); the BBC levy "twenty percent"
+(attributed to Burnham, and the index holds the span "a 20 percent cut": the
+auditor's proposed correction would have added unsourced arithmetic); the
+"MultiCancer" headline (a garble with no gate; the schema has no gateless
+entry). `archive.json` is written compact (61.5 MB to 51.8 MB), the
+exporter's own format.
+
 ## Rule 1 cut: a sentence that fails only in its card's context is cut (2026-12-14)
 
 The site served the 2026-12-12 edition for two days. Both 2026-12-13 runs
