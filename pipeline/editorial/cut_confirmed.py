@@ -18,6 +18,8 @@ before its silence counts as absence, so a cut never removes a sentence
 merely because the evidence for it was not kept.
 
   a summary sentence with a confirmed finding   the sentence is cut
+  a lede the cut leaves pointing back at the     consensus point 1 is prepended
+    sentence it removed (E-20)                    (derived_grounding.repair_lede)
   a point with a confirmed finding              the point is cut
   anything still failing after the cuts (a      nothing more: the gate holds
     head, a finding that needs the whole        the edition, as before
@@ -32,7 +34,11 @@ head is rare and is not a line a copy desk can cut, so it stays a stop.
 Every copy is cut: feed.json, the latest archive rows, and the state
 database (story_clusters, printed_stories), so the next export cannot put
 the line back. Each cut is recorded in build-data/cuts.json (Void's own card
-text, never publisher prose). Nothing is ever written in a cut line's place.
+text, never publisher prose). Nothing new is ever written in a cut line's
+place. The one move is E-20's (2026-12-16): when the cut leaves a lede that
+points back at the sentence it removed, consensus point 1, a line the card
+already carries and the Deep Dive already prints, is moved up as the lede,
+on every copy alike, and only when the gate confirms nothing more with it.
 
 The gate still runs afterwards and still fails on anything left, so a defect
 in this module cannot ship an error; it can only fail to save the edition.
@@ -209,11 +215,30 @@ def plan_card(c: dict, build: pathlib.Path, fresh: bool | None) -> dict | None:
         val = c.get(k) or []
         if isinstance(val, list):
             after[k] = [p for p in val if str(p) not in gone]
+    # The remainder is re-read (E-20): a lede the cut left pointing back at
+    # the sentence it removed ("However, the broadcaster declined ...") is
+    # repaired with consensus point 1, the same point the Deep Dive prints,
+    # and only when the gate confirms nothing more with it than without it.
+    lede = None
+    if cut_sents and new_summary.strip():
+        from pipeline.editorial.derived_grounding import repair_lede
+        trial_summary, lede = repair_lede(c.get("title") or "", new_summary,
+                                          after.get("consensus_points"))
+        if lede and any(s["text"] in lede or lede in s["text"] for s in cut_sents):
+            lede = None
+        if lede:
+            trial = dict(after, summary=trial_summary)
+            more = len(_confirmed(rigor.audit_cluster(trial, build, fresh)["findings"]))
+            less = len(_confirmed(rigor.audit_cluster(after, build, fresh)["findings"]))
+            if more > less:
+                lede = None
+            else:
+                new_summary, after = trial_summary, trial
     left = _confirmed(rigor.audit_cluster(after, build, fresh)["findings"])
     if not new_summary.strip():
         # Every sentence failed: there is no card left to print, and printing
         # an empty one is not a cut. Leave it for the gate to hold.
-        new_summary, cut_sents = summary, []
+        new_summary, cut_sents, lede = summary, [], None
     return {
         "id": c.get("id"),
         "title": c.get("title") or "",
@@ -222,6 +247,7 @@ def plan_card(c: dict, build: pathlib.Path, fresh: bool | None) -> dict | None:
         "divergence_points": after.get("divergence_points"),
         "sentences": cut_sents,
         "points": cut_points,
+        "lede": lede,
         "left": [f["message"] for f in left],
     }
 
@@ -244,6 +270,11 @@ def _apply_text(row: dict, p: dict) -> bool:
         t = remove_sentence(s, cut["text"])
         if t != s:
             s, changed = t, True
+    # The repaired lede goes on every copy the cut reached, so the feed, the
+    # archive row and the state rows stay one text.
+    lede = p.get("lede")
+    if changed and lede and s and not s.startswith(lede):
+        s = f"{lede} {s}"
     if "summary" in row:
         row["summary"] = s
     gone = {q["text"] for q in p["points"]}
@@ -275,8 +306,9 @@ def _write_cuts(build: pathlib.Path, plans: list[dict], built_at: str | None) ->
     _write_json(build / CUTS_NAME, {
         "builtAt": built_at,
         "rule": "a sentence or point the grounding gate confirms as wrong is cut; "
-                "nothing is written in its place",
-        "cards": [{k: p[k] for k in ("id", "title", "sentences", "points", "left")}
+                "nothing new is written in its place (an orphaned lede takes the "
+                "card's own consensus point 1)",
+        "cards": [{k: p.get(k) for k in ("id", "title", "sentences", "points", "lede", "left")}
                   for p in plans],
     })
 
@@ -385,6 +417,9 @@ def run(build: pathlib.Path, db: str | None = None) -> dict:
             print(f"  [rule 1 cut] {str(p['id'])[:8]} sentence ({s['rule']}): \"{s['text'][:100]}\"")
         for q in p["points"]:
             print(f"  [rule 1 cut] {str(p['id'])[:8]} point ({q['rule']}): \"{q['text'][:100]}\"")
+        if p.get("lede"):
+            print(f"  [rule 1 lede] {str(p['id'])[:8]} E-20, the cut orphaned the lede; consensus "
+                  f"point 1 moved up: \"{p['lede'][:100]}\"")
         for m in p["left"]:
             print(f"  [rule 1 NOT CUTTABLE] {str(p['id'])[:8]} the gate will hold the edition: {m[:120]}")
     done = apply(build, plans, db, feed.get("builtAt"))

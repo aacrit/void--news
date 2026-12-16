@@ -274,6 +274,42 @@ def memory_and_coverage(raw: str) -> None:
     check(div.startswith("Sources differ on the total number") and "personnel shifts" not in div,
           f"material_divergence keeps the disputed count and drops the difference of emphasis ({div!r})")
 
+# ---------------------------------------------------------------- the template passes its own grammar
+def planted_template() -> None:
+    """2026-12-16: the template edition shipped on 4 of 7 days failing C-05
+    ("did not significantly increase") and C-04 ("12:11 a.m."), and its desk
+    read orphan ledes ("The incident follows statements from ..."). Planted
+    into the desk stories; the template must come out repaired."""
+    import copy
+    from editorial import standard as std
+    top = copy.deepcopy(stories())
+    iran = top[3]
+    iran["summary"] = ("The incident follows statements from Iranian officials who said the country would "
+                       "respond to any attack. " + iran["summary"])
+    iran["consensus_points"] = ["President Donald Trump said he will decide soon whether to launch new "
+                                "military strikes against Iran."] + list(json.loads(iran["consensus_points"])
+                                                                         if isinstance(iran["consensus_points"], str)
+                                                                         else iran["consensus_points"] or [])
+    top[4]["summary"] = "The vote was scheduled for 12:11 a.m. on Tuesday. " + top[4]["summary"]
+    top[5]["summary"] = "Turnout did not significantly increase from the last election. " + top[5]["summary"]
+    top[7]["summary"] = "The Constitution bars a senator from holding a second office. " + top[7]["summary"]
+    show, rep, label = generate_show(top, date=DATE, generate_fn=lambda s, u: "nonsense")
+    check(show is not None and label == "template-after-gemini", f"the planted feed falls to the template ({label})")
+    bad = sorted({f.id for f in rep.failures if f.id in ("C-02", "C-04", "C-05", "C-12")})
+    check(not bad, f"the template edition carries no C-02, C-04, C-05 or C-12 failure ({bad})")
+    desk = show.seg("DESK")
+    items = [t.text for t in desk.turns if t.text != DESK_LEAD] if desk else []
+    flagged = [x[:60] for x, row in zip(items, top[2:]) if std.orphan_lede(row["title"], x)]
+    check(items and not flagged, f"no desk item opens on an orphan lede (E-20) ({flagged})")
+    check(any(x.startswith("President Donald Trump said he will decide soon") for x in items),
+          "the orphaned desk story is read from its repaired lede, consensus point 1")
+    check(any("eleven minutes past midnight" in x for x in items),
+          "a clock form is said as words, twelve a.m. as midnight (C-04)")
+    spoken = " ".join(t.text for sg in show.segments for t in sg.turns)
+    check("significantly" not in spoken and "The Constitution bars" not in spoken,
+          "a sentence still failing C-05 or C-12 is not read")
+
+
 # ---------------------------------------------------------------- template and prompt
 def template_and_prompt() -> None:
     show = template_show(stories(), DATE)
@@ -703,6 +739,8 @@ def main() -> int:
     memory_and_coverage(raw)
     print("--- the template edition and the prompt ---")
     template_and_prompt()
+    print("--- the template edition passes its own grammar (2026-12-16) ---")
+    planted_template()
     print("--- the score ---")
     score()
     print("--- the timeline ---")

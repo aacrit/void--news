@@ -60,6 +60,7 @@ them. `L-*` rules need the model in the loop and are wired in Block 2.
 | E-17 | A sourced number shares at least one word with a source sentence that carries it | ADVISORY, **GROUNDED** | The looser half of E-13's attachment check. Advisory because "Attack Kills 16" against "recovered 16 bodies" shares no word and is right. |
 | E-18 | No count that goes stale ("there are currently 841 ...") | ADVISORY | CLAUDE.md Rule 1: a number that changes with time is a future error, and a card is a permanent /story/ page. The fix is a dated formulation. |
 | E-19 | An ordinal (second to tenth, in words or digits) in the headline appears in its source articles | ADVISORY, **GROUNDED** | The 2026-11-24 card "Trump Hosts Third Meme Coin Gala": the summary never said third, and E-13 reads digits only, so nothing checked it. Headline only; "first" is out ("First Lady", "for the first time"). The index records `ordinals` from 2026-11-25; a record without the key cannot confirm and the rule is silent. Advisory until real editions show how often it fires: "second" is also a noun and a verb. |
+| E-20 | The first sentence does not point back at a sentence that is not there: it does not open on a connective ("However"), a pronoun or demonstrative ("It", "This", "His"), or "The" plus a lowercase noun phrase none of whose stems is in the headline | ADVISORY, **repair trigger** | 2026-12-16: four of the twenty opened mid-thought ("The security push follows the death of..." under "Hochul Announces New Subway Safety Investments"; "The incident follows statements from..." under an Iran tanker strike), and On Air read them aloud; 12-15 had "This legal limitation directly governs 382 of the 548 condemned inmates." A cut removes sentence 1 most often, because it carries the numbers. Not on "The X of ..." or "The X in ..." (the phrase names its referent: "The board of trustees of the World Economic Forum voted"), a capitalised appositive ("The medical humanitarian organization Doctors Without Borders"), "This week", or a lede that opens on a quotation. Over the 620 cards printed in the twenty from 2026-11-16 to 12-16 it fires on 12; about three are a synonym of the headline that no stem list can see ("The blast" under "Detonation", "The proposed agreement" under "Accord"), which is why it never holds a card. After any cut (Stage 2 8d.3, the export's cut-and-publish) `derived_grounding.repair_lede` prepends consensus point 1 when that point shares two headline stems, and changes nothing otherwise; the card is re-validated and the lede dropped if it adds an enforced finding. On Air's template desk reads the repaired lede. |
 
 **Where the index is built (rev 85).** It used to be built by the export,
 after `main.py` step 10 had cut every body to 300 characters, so the median
@@ -132,6 +133,20 @@ article text out, zero lost answers (501 of 501 numbers and 5,826 of 5,826
 within-article 8-word spans still verify; 700 of 700 shuffled spans still
 rejected). Prose committed before that conversion is still in git history;
 removing it is a history rewrite and a separate decision.
+
+**The kill list on cards (2026-12-16).** It was enforced on the Weekly and
+never on a card. After the grounded cut, Stage 2 cuts a summary sentence that
+carries a `prohibited_terms.find_prohibited` term (significance and AI slop)
+in Void's own voice, logs it with the other cuts (reason class `kill list`),
+and then runs E-20's lede repair. Never the wider `PROHIBITED_TERMS`, which
+holds words sources use ("crackdown", "historic"). Not cut: a term inside a
+quotation, a sentence of reported speech, the navigate family with a concrete
+object, and a card the cut would empty. Measured on the 620 cards printed in
+the twenty, 2026-11-16 to 12-16: the bare finder hit 11 sentences, 7 of them
+"navigate" used literally ("Three oil tankers struck naval mines while
+attempting to navigate out of the Strait of Hormuz"); with those exemptions
+it cuts 3 ("The exchange underscores strained relations ...", and two "paves
+the way").
 
 ### Feed level
 

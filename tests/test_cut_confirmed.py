@@ -255,6 +255,68 @@ def context_checks() -> None:
           str(hp))
 
 
+def lede_checks() -> None:
+    """E-20 after the cut (2026-12-16). The cut removed sentence 1 and left a
+    lede pointing back at it: "However, the broadcaster declined ..." on the
+    BBC card, "The incident follows statements from ..." under an Iran tanker
+    strike. Planted: the cut sentence is the lede, and what follows it opens on
+    "The incident". Consensus point 1 names the headline's subject and is
+    moved up, on every copy alike; a point that does not name it moves
+    nothing."""
+    d, db = build_tree(with_head=False)
+    orphan = "The incident follows days of rain in the hills."
+    point = "Officials evacuated 312 people from the flooded valley."
+    off = "The river crested before dawn."
+    lede_card = card("c-lede", f"{BAD} {orphan} {GOOD_1}", cons=[point])
+    twin_card = card("c-twin", f"{BAD} {orphan} {GOOD_1}", cons=[off])
+    feed = json.loads((d / "feed.json").read_text())
+    feed["clusters"] += [lede_card, twin_card]
+    (d / "feed.json").write_text(json.dumps(feed))
+    run = json.loads((d / rigor.RUN_NAME).read_text())
+    run["stage2"]["fresh_ids"] += ["c-lede", "c-twin"]
+    (d / rigor.RUN_NAME).write_text(json.dumps(run))
+    arch = json.loads((d / "archive.json").read_text())
+    arch += [dict(c, source_cluster_id=c["id"], printed_on="2026-10-04") for c in (lede_card, twin_card)]
+    (d / "archive.json").write_text(json.dumps(arch))
+    con = sqlite3.connect(db)
+    for c in (lede_card, twin_card):
+        rec = G.build_record(c["id"], [article(c["id"], i) for i in range(3)], stage=G.STAGE_PRE)
+        (d / G.DIRNAME / f"{c['id']}.json").write_text(json.dumps(rec))
+        con.execute("INSERT INTO story_clusters VALUES (?,?,?,?,?)",
+                    [c["id"], c["title"], c["summary"], json.dumps(c["consensus_points"]), "[]"])
+        con.execute("INSERT INTO printed_stories VALUES (?,?,?,?,?,?,?)",
+                    [f"p-{c['id']}", c["id"], "2026-10-04", c["title"], c["summary"],
+                     json.dumps(c["consensus_points"]), "[]"])
+    con.commit()
+    con.close()
+
+    cut_confirmed.run(d, db)
+    want = f"{point} {orphan} {GOOD_1}"
+    by = {c["id"]: c for c in json.loads((d / "feed.json").read_text())["clusters"]}
+    check("E-20: a lede the cut orphans takes consensus point 1 in the feed",
+          by["c-lede"]["summary"] == want, by["c-lede"]["summary"])
+    today = {r["source_cluster_id"]: r for r in json.loads((d / "archive.json").read_text())
+             if r["printed_on"] == "2026-10-04"}
+    con = sqlite3.connect(db)
+    sc = con.execute("SELECT summary FROM story_clusters WHERE id='c-lede'").fetchone()[0]
+    ps = con.execute("SELECT summary FROM printed_stories WHERE source_cluster_id='c-lede'").fetchone()[0]
+    twin_sc = con.execute("SELECT summary FROM story_clusters WHERE id='c-twin'").fetchone()[0]
+    con.close()
+    check("E-20: the archive row and both state rows carry the same repaired text",
+          today["c-lede"]["summary"] == want and sc == want and ps == want, f"{sc!r} / {ps!r}")
+    check("E-20: a point that does not name the headline's subject moves nothing (the cut alone)",
+          by["c-twin"]["summary"] == f"{orphan} {GOOD_1}" and twin_sc == f"{orphan} {GOOD_1}",
+          by["c-twin"]["summary"])
+    rec = {c["id"]: c for c in json.loads((d / cut_confirmed.CUTS_NAME).read_text())["cards"]}
+    check("E-20: cuts.json records the lede moved up", rec.get("c-lede", {}).get("lede") == point
+          and rec.get("c-twin", {}).get("lede") is None, json.dumps(rec.get("c-lede"))[:200])
+    audit = rigor.audit_feed(json.loads((d / "feed.json").read_text()), d,
+                             rigor.fresh_ids(rigor.run_counters(d, BUILT)))
+    left = [(c["id"], f["message"]) for c in audit["cards"]
+            for f in c["findings"] if f["status"] == "confirmed"]
+    check("E-20: after the repair the gate confirms nothing", not left, str(left))
+
+
 def main() -> int:
     d, db = build_tree()
     clean_before = next(c for c in json.loads((d / "feed.json").read_text())["clusters"]
@@ -376,6 +438,7 @@ def main() -> int:
 
     card_gate_checks()
     context_checks()
+    lede_checks()
 
     if failures:
         print(f"\n{len(failures)} check(s) failed")
