@@ -1,0 +1,55 @@
+diff -ru a/.github/workflows/auto-merge-claude.yml b/.github/workflows/auto-merge-claude.yml
+--- a/.github/workflows/auto-merge-claude.yml	2026-12-16 16:15:19.696647634 +0000
++++ b/.github/workflows/auto-merge-claude.yml	2026-12-16 16:15:19.716257195 +0000
+@@ -6,7 +6,7 @@
+       - 'claude/**'
+ 
+ permissions:
+-  contents: write
++  contents: read
+ 
+ # Queue runs per branch; never cancel a run that may be mid-merge.
+ concurrency:
+@@ -448,6 +448,8 @@
+     concurrency:
+       group: auto-merge-push-main
+       cancel-in-progress: false
++    permissions:
++      contents: write
+     steps:
+       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+         with:
+diff -ru a/.github/workflows/pipeline.yml b/.github/workflows/pipeline.yml
+--- a/.github/workflows/pipeline.yml	2026-12-16 16:15:19.696615913 +0000
++++ b/.github/workflows/pipeline.yml	2026-12-16 16:15:19.716008697 +0000
+@@ -303,6 +303,10 @@
+       # Kept narrow on purpose. This is the daily production path, so it runs
+       # the checks that read what THIS run just wrote, not the whole suite.
+       - name: Gate the emitted data before committing it
++        env:
++          # test_grounding's state-DB check (no article body over 300
++          # characters) runs only when this points at the run's database.
++          VOID_SQLITE_PATH: pipeline_state.db
+         run: |
+           set -e
+           python tests/test_grounding.py        # no publisher prose in build-data
+@@ -376,7 +380,7 @@
+             while IFS= read -r f; do
+               [ -n "$f" ] || continue
+               case "$f" in
+-                frontend/build-data/*|frontend/public/data/*|frontend/public/audio/*|docs/data/rigor-series.csv) ;;
++                frontend/build-data/*|frontend/public/data/*|frontend/public/audio/*|frontend/public/podcast-*.xml|docs/data/rigor-series.csv) ;;
+                 *) echo "conflict outside generated data: $f"; return 1 ;;
+               esac
+             done <<< "$conflicted"
+@@ -421,6 +425,10 @@
+         if: always()
+         run: |
+           if [ -f pipeline_state.db ]; then
++            # The artifact is downloadable from a public repo: no article body
++            # over 300 characters may be in it, held runs included (step 10
++            # never runs on those). secure_delete + VACUUM inside the script.
++            python scripts/scrub_state.py pipeline_state.db
+             gzip -c pipeline_state.db > pipeline_state.db.gz
+             ls -lh pipeline_state.db.gz
+             echo "gz=true" >> "$GITHUB_OUTPUT"
