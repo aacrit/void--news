@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Thursday 17 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 18.42
+  },
+  {
+   "startTime": 18.42,
+   "title": "Trump Vetoes Epstein Files Bill",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "fed8698f-7b60-4047-9295-9d01f65f5f58",
+   "endTime": 145.79
+  },
+  {
+   "startTime": 145.79,
+   "title": "Philippine Senate Convicts Sara Duterte",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "8b912d52-0682-4d17-abea-005490d95f79",
+   "endTime": 206.95
+  },
+  {
+   "startTime": 206.95,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 380.87
+  },
+  {
+   "startTime": 380.87,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Philippine Senate Convicts Vice President Sara Duterte in Impeachment Trial",
+   "endTime": 519.098
+  },
+  {
+   "startTime": 519.098,
+   "endTime": 533.299,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Void News",
+   "promo": "site-06-sources"
+  }
+ ]
+}
