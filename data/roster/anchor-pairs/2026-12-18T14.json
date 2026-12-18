@@ -1,0 +1,56 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 30,
+  "a": {
+   "title": "Spain: Real Madrid beat Real Ávila to reach Copa del Rey last 16",
+   "summary": "Thanks to goals from Denzel Dumfries, Carlos Espi and Vinicius Jr, Real Madrid secured a comfortable 3-1 victory over Real Ávila, a Spanish fourth-tier side, and progressed to round 16 of the Copa del Rey.",
+   "link": "https://www.france24.com/en/tv-shows/sports/20261218-spain-real-madrid-beat-real-%C3%A1vila-3-1-to-reach-copa-del-rey-last-16",
+   "published": "Fri, 18 Dec 2026 06:12:35 GMT"
+  },
+  "b": {
+   "title": "Coupe du Roi : le Real Madrid en huitièmes de finale après sa victoire facile face au Real Avila",
+   "summary": "Grâce à des buts de Denzel Dumfries, Carlos Espi et Vinicius Junior, le Real Madrid s'est imposé tranquillement jeudi face au Real Avila, club de quatrième division espagnole. Voilà trois saisons que la Coupe du Roi échappe aux Merengues, qui sont, cette année, plus que jamais en quête d'un trophée majeur.",
+   "link": "https://www.france24.com/fr/%C3%A9missions/sports/20261218-espagne-coupe-du-roi-lreal-madrid-en-huitiemes-de-finale-apres-sa-victoire-facile-face-au-real-avila",
+   "published": "Fri, 18 Dec 2026 07:24:04 GMT"
+  }
+ },
+ {
+  "newsroom": "Euronews",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 28,
+  "a": {
+   "title": "South Korea: Santa and Rudolph take Christmas underwater at Seoul aquarium",
+   "summary": "Santa Claus and Rudolph have swapped their sleigh for scuba gear in Seoul. The costumed divers performed an underwater Christmas routine at Lotte World Aquarium, delighting young spectators.",
+   "link": "https://www.euronews.com/video/2026/12/17/south-korea-santa-and-rudolph-take-christmas-underwater-at-seoul-aquarium",
+   "published": "Thu, 17 Dec 2026 13:01:23 +0100"
+  },
+  "b": {
+   "title": "Aquarium de la capitale : Père Noël et Rudolph plongent pour un spectacle de Noël sous l’eau",
+   "summary": "Santa Claus et Rudolph ont troqué leur traîneau contre un équipement de plongée à Séoul. Des plongeurs costumés ont offert un numéro de Noël sous-marin à l'aquarium Lotte World, ravissant les jeunes spectateurs.",
+   "link": "https://fr.euronews.com/video/2026/12/17/aquarium-de-la-capitale-pere-noel-et-rudolph-plongent-pour-un-spectacle-de-noel-sous-leau",
+   "published": "Thu, 17 Dec 2026 13:02:27 +0100"
+  }
+ }
+]
