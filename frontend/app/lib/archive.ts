@@ -60,6 +60,10 @@ export interface PrintedStoryRow {
   story_type: string | null;
   editorial_importance: number | null;
   summary_tier: string | null;
+  /** CEO 2026-12-17: "excerpt" | "headline_only" on a rule-based row
+   *  (lib/excerpt.ts); absent on a written one. */
+  summary_kind?: string | null;
+  excerpt_outlet?: string | null;
   rank_world: number;
   headline_rank: number | null;
   source_count: number;
@@ -168,6 +172,12 @@ export function archiveRowToStory(row: PrintedStoryRow): Story {
     id: row.id,
     title: row.title,
     summary: row.summary,
+    // The excerpt marking rides through the shared mapper, so a printed
+    // rule-based card renders as the same attributed excerpt (or headline
+    // only) on its /story/ page as it did on the front page.
+    summary_tier: row.summary_tier,
+    summary_kind: row.summary_kind ?? null,
+    excerpt_outlet: row.excerpt_outlet ?? null,
     category: row.category,
     section: "world",
     sections: ["world"],

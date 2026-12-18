@@ -4291,11 +4291,18 @@ def main():
         _brief_rows = supabase.table("story_clusters").select(
             "id,title,summary,category,sections,source_count,rank_world,"
             "headline_rank,consensus_points,divergence_points,divergence_score,"
-            "disaster_severity"
+            "disaster_severity,summary_tier"
         ).contains("sections", ["world"]).order(
             "rank_world", desc=True).limit(DISPLAYED).execute().data or []
         for _r in _brief_rows:
             _r["_db_id"] = _r["id"]
+            # CEO 2026-12-17: a rule-based card's summary is a source's own
+            # sentence (an attributed excerpt), never Void's. The TL;DR, the
+            # Opinion and On Air read `summary` as Void's line (the rule-based
+            # TL;DR and the template edition print it verbatim), so they get
+            # the headline only.
+            if (_r.get("summary_tier") or "") == "rule_based":
+                _r["summary"] = ""
         if _brief_rows:
             generate_and_store_briefs(_brief_rows, source_map, run_id)
         else:

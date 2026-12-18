@@ -161,7 +161,11 @@ CREATE TABLE IF NOT EXISTS story_clusters (
   is_headline                  INTEGER NOT NULL DEFAULT 0,
   headline_confidence          INTEGER,
   -- 077 disaster severity
-  disaster_severity            REAL DEFAULT 0
+  disaster_severity            REAL DEFAULT 0,
+  -- 2026-12-17 (CEO): a rule_based card is an attributed excerpt
+  -- ('excerpt' + excerpt_outlet) or 'headline_only'; NULL on written cards
+  summary_kind                 TEXT CHECK (summary_kind IS NULL OR summary_kind IN ('excerpt', 'headline_only')),
+  excerpt_outlet               TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_clusters_headline_rank        ON story_clusters(headline_rank DESC);
 CREATE INDEX IF NOT EXISTS idx_clusters_section_headline_rank ON story_clusters(section, headline_rank DESC);
@@ -1051,6 +1055,8 @@ CREATE TABLE IF NOT EXISTS printed_stories (
   story_thread_id      TEXT NOT NULL,
   continues_printed_id TEXT REFERENCES printed_stories(id),
   search_terms         TEXT,
+  summary_kind         TEXT,   -- 2026-12-17: 'excerpt' | 'headline_only' | NULL
+  excerpt_outlet       TEXT,
   -- DROPPED (generated tsvector search_tsv): SQLite has no tsvector. Use an
   -- FTS5 virtual table over (title, summary, search_terms) instead. See PORT_NOTES.md.
   created_at           TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,

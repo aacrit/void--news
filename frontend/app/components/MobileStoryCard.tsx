@@ -10,6 +10,8 @@ import { BASE_PATH } from "../lib/utils";
 import CardSummary from "./CardSummary";
 import { useInView } from "../lib/sharedObserver";
 import { withheldSummaryLine } from "../lib/summaryHygiene";
+import SourceExcerpt from "./SourceExcerpt";
+import { excerptView } from "../lib/excerpt";
 
 interface MobileStoryCardProps {
   story: Story;
@@ -154,7 +156,10 @@ export default function MobileStoryCard({
               </Head>
             );
           })()}
-          {story.summary?.trim() && <p className="msc__summary msc__summary--compact msc__summary--hero"><CardSummary text={story.summary} max={140} /></p>}
+          {story.summary?.trim() && excerptView(story) && (
+            <p className="msc__summary msc__summary--compact msc__summary--hero source-excerpt"><SourceExcerpt {...story} /></p>
+          )}
+          {story.summary?.trim() && !excerptView(story) && <p className="msc__summary msc__summary--compact msc__summary--hero"><CardSummary text={story.summary} max={140} /></p>}
           {!story.summary?.trim() && story.summaryWithheld && (
             <p className="msc__summary msc__summary--compact story-card__summary--withheld">
               {withheldSummaryLine(story.source.count)}
@@ -202,7 +207,10 @@ export default function MobileStoryCard({
                  removed in 2026-05-15 redesign — no client-side filtering.) */}
             </div>
           )}
-          {story.summary?.trim() && <p className="msc__summary msc__summary--compact"><CardSummary text={story.summary} max={95} /></p>}
+          {story.summary?.trim() && excerptView(story) && (
+            <p className="msc__summary msc__summary--compact source-excerpt"><SourceExcerpt {...story} /></p>
+          )}
+          {story.summary?.trim() && !excerptView(story) && <p className="msc__summary msc__summary--compact"><CardSummary text={story.summary} max={95} /></p>}
         </>
       )}
 

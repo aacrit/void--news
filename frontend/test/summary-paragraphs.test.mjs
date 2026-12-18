@@ -21,6 +21,7 @@ import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, readdirSy
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { createRequire } from "node:module";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const out = mkdtempSync(join(tmpdir(), "void-paras-"));
@@ -104,9 +105,84 @@ for (const s of summaries.slice(0, 400)) {
   if (rest) check("card shows whole sentences", /[.!?]["”’)]?$/.test(shown), shown.slice(-30));
 }
 
+// ---------------------------------------------------------------------------
+// The attributed excerpt (CEO 2026-12-17). A card no model wrote carries ONE
+// verbatim sentence from ONE source, and every surface must print it as that
+// outlet's words: "From <Outlet>" and the sentence in quotation marks. It is
+// rendered here, through the real component and React's server renderer, not
+// inferred from source text. Emitted under node_modules so the compiled
+// component resolves react from the frontend's own install.
+// ---------------------------------------------------------------------------
+const excOut = mkdtempSync(join(ROOT, "node_modules", ".void-excerpt-"));
+let excerptCards = 0;
+try {
+  execFileSync("npx", ["tsc", join(ROOT, "app/lib/excerpt.ts"), join(ROOT, "app/components/SourceExcerpt.tsx"),
+    "--outDir", excOut, "--module", "commonjs", "--target", "es2022", "--jsx", "react-jsx",
+    "--esModuleInterop", "--skipLibCheck", "--rootDir", join(ROOT, "app")], { stdio: "inherit" });
+  writeFileSync(join(excOut, "package.json"), '{"type":"commonjs"}');
+  const req = createRequire(join(excOut, "index.js"));
+  const { excerptView, excerptFieldsFromRow } = req("./lib/excerpt.js");
+  const SourceExcerpt = req("./components/SourceExcerpt.js").default;
+  const React = req("react");
+  const { renderToStaticMarkup } = req("react-dom/server");
+  const render = (p) => renderToStaticMarkup(React.createElement(SourceExcerpt, p));
+
+  const SENT = "Floodwaters forced the evacuation of about 40,000 residents from the river district on Tuesday, the governor said.";
+  const html = render({ summary: SENT, summaryKind: "excerpt", excerptOutlet: "The Daily Ledger" });
+  check("excerpt: the card names the outlet", html.includes("From The Daily Ledger"), html);
+  check("excerpt: the sentence is printed verbatim inside quotation marks", html.includes(`\u201C${SENT}\u201D`), html);
+  check("excerpt: the label and the sentence carry their classes",
+    html.includes('class="source-excerpt__from"') && html.includes('class="source-excerpt__text"'), html);
+  // Planted defects: none of these may print a source's sentence.
+  check("excerpt planted: no outlet prints nothing", render({ summary: SENT, summaryKind: "excerpt", excerptOutlet: "" }) === "");
+  check("excerpt planted: a written card is not an excerpt", render({ summary: SENT }) === "");
+  check("excerpt planted: over 30 words prints nothing",
+    render({ summary: `${"word ".repeat(31).trim()}.`, summaryKind: "excerpt", excerptOutlet: "AP" }) === "");
+  const legacy = excerptFieldsFromRow({ summary_tier: "rule_based", summary: SENT });
+  check("excerpt planted: rule-based text with no marking is headline only, never Void's summary",
+    legacy.summaryKind === "headline_only" && legacy.summary === "", JSON.stringify(legacy));
+  check("excerpt: a written row carries no excerpt fields",
+    Object.keys(excerptFieldsFromRow({ summary_tier: "flash", summary: SENT, summary_kind: "excerpt" })).length === 0);
+
+  // Every rule-based card in the committed feed renders with its attribution.
+  const feedPath = join(ROOT, "build-data/feed.json");
+  const feedRows = existsSync(feedPath) ? (JSON.parse(readFileSync(feedPath, "utf8")).clusters ?? []) : [];
+  for (const r of feedRows.filter((x) => x.summary_tier === "rule_based")) {
+    const f = excerptFieldsFromRow(r);
+    if (f.summaryKind !== "excerpt") continue;
+    excerptCards += 1;
+    const h = render({ summary: f.summary, summaryKind: f.summaryKind, excerptOutlet: f.excerptOutlet });
+    check(`excerpt in the feed: ${String(r.id).slice(0, 8)} names ${f.excerptOutlet}`, h.includes(`From ${f.excerptOutlet}`), h);
+  }
+  check("excerpt: view and fields agree", !!excerptView({ summary: SENT, summaryKind: "excerpt", excerptOutlet: "AP" }));
+} finally {
+  rmSync(excOut, { recursive: true, force: true });
+}
+
+// Every surface that prints a card's summary routes an excerpt through the
+// attribution: the three cards and Paper branch on excerptView, the Deep Dive
+// summary takes the marking, and its three shells hand it over.
+const src = (f) => readFileSync(join(ROOT, f), "utf8");
+for (const f of ["app/components/StoryCard.tsx", "app/components/LeadStory.tsx",
+                 "app/components/MobileStoryCard.tsx", "app/components/DeepDiveSummary.tsx",
+                 "app/paper/PaperContent.tsx"]) {
+  const t = src(f);
+  check(`${f} renders SourceExcerpt for an excerpt`, /<SourceExcerpt\b/.test(t) && /excerptView\(/.test(t));
+}
+for (const f of ["app/components/DeepDive.tsx", "app/components/InlineDeepDive.tsx",
+                 "app/components/StandaloneDeepDive.tsx"]) {
+  check(`${f} hands the Deep Dive summary its excerpt marking`,
+    /summaryKind=\{story\.summaryKind\}/.test(src(f)) && /excerptOutlet=\{story\.excerptOutlet\}/.test(src(f)));
+}
+// Two card bodies per mobile card; each CardSummary is the written branch.
+const msc = src("app/components/MobileStoryCard.tsx");
+check("every mobile CardSummary sits behind !excerptView",
+  (msc.match(/<CardSummary/g) ?? []).length === (msc.match(/!excerptView\(story\) && <p[^>]*><CardSummary/g) ?? []).length);
+
 rmSync(out, { recursive: true, force: true });
 if (failures) {
   console.log(`FAIL  summary paragraphs: ${failures} problem(s) over ${summaries.length} summaries`);
   process.exit(1);
 }
 console.log(`PASS  summary paragraphs: ${summaries.length} real summaries, text unchanged, ${split} split, no break inside an abbreviation, a quote or a mark`);
+console.log(`PASS  attributed excerpt: the card renders "From <Outlet>" and the quoted sentence; ${excerptCards} excerpt card(s) in the committed feed`);

@@ -178,6 +178,8 @@ export default function StandaloneDeepDive({
             <DeepDiveSummary
               summary={story.summary}
               withheld={story.summaryWithheld}
+              summaryKind={story.summaryKind}
+              excerptOutlet={story.excerptOutlet}
               sourceCount={story.source.count}
               disputed={claimConsensus?.disputed_details}
             />

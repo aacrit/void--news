@@ -205,8 +205,86 @@ def planted_after_cut() -> bool:
     return ok
 
 
+def planted_excerpt() -> bool:
+    """CEO 2026-12-17: a rule-based card is an attributed excerpt and ranks
+    after every written card. Pure, so it runs without the harness."""
+    from editorial import excerpt as ex
+    from utils.display_window import is_displayable, written_first, written_first_ranks
+    ok = True
+
+    def check(cond: bool, msg: str) -> None:
+        nonlocal ok
+        print(f"{'PASS' if cond else 'FAIL'}: {msg}")
+        ok = ok and cond
+
+    lede = ("Floodwaters forced the evacuation of about 40,000 residents from the "
+            "river district on Tuesday, the regional governor said.")
+    arts = [
+        # Off-topic, top tier, earliest: never chosen over an on-topic member.
+        {"id": "a0", "title": "Archaeologists find Roman coins", "source_name": "AP",
+         "tier": "us_major", "published_at": "2026-12-17T01:00:00Z", "url": "https://x/0",
+         "full_text": "Archaeologists working near the old harbour found a hoard of Roman "
+                      "coins buried under a collapsed wall, the museum said on Monday."},
+        # On-topic, but a dash in the lede, so the next source is tried.
+        {"id": "a1", "title": "Flood evacuation ordered in river district", "source_name": "Wire One",
+         "tier": "us_major", "published_at": "2026-12-17T02:00:00Z", "url": "https://x/1",
+         "full_text": "RIVERTON \u2014 Floodwaters forced tens of thousands of residents from "
+                      "their homes on Tuesday as the river rose past its record."},
+        {"id": "a2", "title": "Flood evacuation in river district", "source_name": "The Daily",
+         "tier": "international", "published_at": "2026-12-17T03:00:00Z", "url": "https://x/2",
+         "full_text": lede + " Schools were closed. More rain is due."},
+    ]
+    pick = ex.pick_attributed_excerpt(arts, "Flood Forces Evacuation of River District")
+    check(bool(pick) and pick["text"] == lede and pick["outlet"] == "The Daily",
+          f"excerpt: the first qualifying FIRST sentence, verbatim, with its outlet ({pick and pick['outlet']})")
+    check(ex.pick_attributed_excerpt(list(reversed(arts)), "Flood Forces Evacuation of River District") == pick,
+          "excerpt: the choice does not depend on fetch order")
+    for bad, why in (("Officials said it was notable that 40 homes flooded in the district overnight.", "kill list"),
+                     ("Flooding hit the town.", "under 12 words"),
+                     (" ".join(["Residents"] + ["waited"] * 30) + ".", "over 30 words"),
+                     ("Floodwaters forced the evacuation of thousands of residents from the river district on", "not a sentence")):
+        check(bool(ex.sentence_problems(bad)), f"excerpt refuses a planted sentence: {why}")
+    none = ex.floor_payload([{"id": "z", "title": "t", "source_name": "X", "full_text": "Too short."}], "t")
+    check(none == {"summary": "", "summary_tier": "rule_based", "summary_kind": "headline_only",
+                   "excerpt_outlet": None},
+          "excerpt: no qualifying sentence means headline and sources only")
+    check(ex.first_sentence("The U.S. Senate voted 52 to 48 on Tuesday to confirm the nominee "
+                            "after a long debate. Then it adjourned.")
+          .endswith("after a long debate."), "excerpt: an abbreviation does not end the sentence")
+
+    # Export normalization: legacy rule-based prose (no kind) is never served.
+    legacy = {"summary_tier": "rule_based", "summary": "A sentence lifted from a source."}
+    ex.normalize_card(legacy)
+    check(legacy["summary"] == "" and legacy["summary_kind"] == "headline_only",
+          "normalize: legacy rule-based prose becomes headline only")
+    stale = {"summary_tier": "flash", "summary": "Void's.", "summary_kind": "excerpt", "excerpt_outlet": "AP"}
+    ex.normalize_card(stale)
+    check("summary_kind" not in stale and "excerpt_outlet" not in stale,
+          "normalize: a written card loses a stale excerpt marking")
+    unattributed = {"summary_tier": "rule_based", "summary": lede, "summary_kind": "excerpt", "excerpt_outlet": ""}
+    check(bool(ex.card_problems(unattributed)), "normalize: an excerpt with no outlet is a breach")
+
+    # The order: one stable partition, values re-dealt, sentinel untouched.
+    rows = [{"id": "w1", "rank_world": 90.0, "summary_tier": "flash"},
+            {"id": "r1", "rank_world": 80.0, "summary_tier": "rule_based"},
+            {"id": "w2", "rank_world": 70.0, "summary_tier": "flash-lite"},
+            {"id": "r2", "rank_world": 60.0, "summary_tier": "rule_based"},
+            {"id": "w3", "rank_world": 50.0, "summary_tier": "flash"},
+            {"id": "dup", "rank_world": -1.0, "summary_tier": "flash"}]
+    check([r["id"] for r in written_first(rows)] == ["w1", "w2", "w3", "dup", "r1", "r2"],
+          "order: written_first is a stable partition")
+    moves = written_first_ranks(rows)
+    check(moves == {"w2": 80.0, "w3": 70.0, "r1": 60.0, "r2": 50.0},
+          f"order: rank values re-dealt so every written card ranks first ({moves})")
+    check(is_displayable({"source_count": 4, "title": "t", "summary": "",
+                          "summary_tier": "rule_based", "summary_kind": "headline_only"}),
+          "display window: a headline-only rule-based card is still a card")
+    return ok
+
+
 def main() -> int:
     ok = planted_after_cut()
+    ok = planted_excerpt() and ok
     tmp = Path(tempfile.mkdtemp(prefix="void-editorial-"))
     try:
         db = tmp / "state.db"
@@ -234,6 +312,23 @@ def main() -> int:
                 out.setdefault(r["cluster_id"], set()).add(r["article_id"])
             conn.close()
             return out
+
+        # CEO 2026-12-17, end to end: two bench cards lose their summary, so
+        # with no model the floor (8d.6) must write them as attributed
+        # excerpts (or headline only) and 8d.7 must rank them after every
+        # written card. Taken from ranks 2 and 4 so the planted defect (a
+        # rule-based card above written ones) is what the run has to undo.
+        _conn = sqlite3.connect(db)
+        _top = [r[0] for r in _conn.execute(
+            "SELECT id FROM story_clusters c WHERE source_count >= 3 AND "
+            "EXISTS (SELECT 1 FROM cluster_articles a WHERE a.cluster_id = c.id) "
+            "ORDER BY CAST(rank_world AS REAL) DESC LIMIT 4")]
+        planted_rb = [_top[1], _top[3]] if len(_top) >= 4 else []
+        for _cid in planted_rb:
+            _conn.execute("UPDATE story_clusters SET summary = NULL, summary_tier = NULL, "
+                          "summary_article_hash = NULL WHERE id = ?", (_cid,))
+        _conn.commit()
+        _conn.close()
 
         before = membership()
         stage = run([sys.executable, "pipeline/main.py", "--editorial-only"], env)
@@ -460,6 +555,46 @@ def main() -> int:
             ok = False
         else:
             print(f"PASS: all {len(displayed)} displayed cards carry a summary tier")
+
+        # 6c. CEO 2026-12-17: the planted rule-based cards were written as
+        #     attributed excerpts (or headline only) and rank after every
+        #     written card; the pre-commit gate agrees.
+        from test_feed_buildable import excerpt_problems
+        if "[8d.7] Written cards first" not in out:
+            print("FAIL: step 8d.7 (written cards first) did not run")
+            ok = False
+        by_id = {c["id"]: c for c in feed}
+        planted = [by_id.get(cid) for cid in planted_rb]
+        kinds = [(c or {}).get("summary_kind") for c in planted]
+        if not planted_rb or any(c is None for c in planted) or any(
+                (c.get("summary_tier") or "") != "rule_based" for c in planted):
+            print(f"FAIL: the planted cards did not come back rule-based ({kinds})")
+            ok = False
+        elif not all(k in ("excerpt", "headline_only") for k in kinds):
+            print(f"FAIL: a rule-based card shipped as Void's summary ({kinds})")
+            ok = False
+        else:
+            print(f"PASS: the floor wrote the planted cards as {kinds}"
+                  + "".join(f"; From {c['excerpt_outlet']}: {c['summary'][:60]!r}"
+                            for c in planted if c.get("summary_kind") == "excerpt"))
+        probs = excerpt_problems(feed, DISPLAYED)
+        if probs:
+            print(f"FAIL: rule-based order or shape in the export: {probs[:3]}")
+            ok = False
+        else:
+            print("PASS: no rule-based card ranks above a written card in the twenty")
+        # Over the bench itself (the export's rows above the first non-candidate
+        # cannot be told apart here, so the planted pair is judged directly):
+        # every written card the run examined sits above both planted cards.
+        pos = {c["id"]: i for i, c in enumerate(feed)}
+        rb_pos = [pos[c] for c in planted_rb if c in pos]
+        written_after = [c["title"][:40] for c in feed
+                         if (c.get("summary_tier") or "") not in ("", "rule_based")
+                         and rb_pos and pos[c["id"]] > min(rb_pos)
+                         and c["id"] in after]
+        if written_after:
+            print(f"FAIL: written cards rank below a planted rule-based card: {written_after[:3]}")
+            ok = False
 
         # 7. The export carries the fields the offline replay harness needs.
         for field in ("content_type", "disaster_severity"):
