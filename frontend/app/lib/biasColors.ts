@@ -416,6 +416,30 @@ export const SHAPE_MIN_TOTAL = 6;
 /** Share of the roster in the centre bucket that counts as everyone agreeing. */
 export const SHAPE_CONSENSUS_SHARE = 0.75;
 
+/** The CEO's floor for "Leans" (2026-12-17): one wing leads only when it
+ *  carries at least 1.4 times the other wing's outlets. "Leans" is never
+ *  printed on a lead of one outlet.
+ *
+ *  It is a NECESSARY condition beside LABEL_MIN_SHARE_TILT, not a
+ *  replacement for it. The tilt threshold (0.33 on the wing-only
+ *  denominator) already asks for about 1.99 to 1, which is stricter than
+ *  1.4, so while the tilt stands the floor cannot bind; it is here so that
+ *  lowering the tilt can never take "Leans" under the CEO's margin. The lead
+ *  must also be at least two outlets: 1.4 alone passes 3 against 2.
+ *
+ *  Read as the only test, 1.4 would LOOSEN the word: in the feed built
+ *  2026-12-17, four of the first twenty clusters (6 left of centre against
+ *  4 right twice, 15 against 9, 5 against 3) would move from Split to
+ *  Leans. That is a different decision from the one the floor was asked
+ *  for, so it is left to the CEO. */
+export const LEANS_MIN_RATIO = 1.4;
+
+function wingLeads(left: number, right: number): boolean {
+  const lead = Math.max(left, right);
+  const trail = Math.min(left, right);
+  return lead - trail >= 2 && lead >= LEANS_MIN_RATIO * trail;
+}
+
 export function leanShape(spread?: WingCounts | null): LeanShape {
   const left = spread?.leanLeftCount ?? 0;
   const center = spread?.leanCenterCount ?? 0;
@@ -428,7 +452,7 @@ export function leanShape(spread?: WingCounts | null): LeanShape {
   if (wings < SHAPE_MIN_WINGS) return "thin";
 
   const tilt = (right - left) / wings;
-  if (Math.abs(tilt) >= LABEL_MIN_SHARE_TILT) return "leans";
+  if (Math.abs(tilt) >= LABEL_MIN_SHARE_TILT && wingLeads(left, right)) return "leans";
   // Both wings genuinely present, so "even" is a reading rather than an
   // absence. Whether the centre holds the mass is what separates a story the
   // coverage agrees on from one it has divided over.
@@ -503,6 +527,56 @@ export function leanShapeLabel(spread?: WingCounts | null): string {
  *  Null for a thin roster, whose word ("6 placed") is already its count. */
 export interface LeanShapeCount { short: string; full: string }
 
+/* The rung names a count prints, in the house spelling of the count copy
+   ("centre", lower case, as in "right of centre"). The ladder's own labels
+   ("Center-Left") are the score's name on the Deep Dive and are not this. */
+const RUNG_COPY: Record<LeanCategory, string> = {
+  "far-left": "far left",
+  left: "left",
+  "center-left": "centre-left",
+  center: "centre",
+  "center-right": "centre-right",
+  right: "right",
+  "far-right": "far right",
+};
+
+/** The rungs one wing's outlets sit on, nearest the centre first, with their
+ *  counts: `[["centre-left", 9], ["left", 2]]`. Null when the seven bucket
+ *  counts are absent or do not add up to the wing's own count (an older
+ *  payload, or a Bench recount), so a rung is never named that the data does
+ *  not carry: the caller then says "left of centre", which is always true. */
+export function wingRungs(
+  spread: WingCounts | null | undefined,
+  side: "left" | "right",
+): Array<[string, number]> | null {
+  const b = spread?.leanBuckets;
+  if (!b || b.length !== 7) return null;
+  const order = side === "left" ? [2, 1, 0] : [4, 5, 6];
+  const want = side === "left" ? (spread?.leanLeftCount ?? 0) : (spread?.leanRightCount ?? 0);
+  const parts: Array<[string, number]> = [];
+  let sum = 0;
+  for (const i of order) {
+    const n = b[i];
+    if (!Number.isInteger(n) || n < 0) return null;
+    sum += n;
+    if (n > 0) parts.push([RUNG_COPY[LEAN_BASELINES[i][0]], n]);
+  }
+  return sum === want ? parts : null;
+}
+
+/** What one wing's outlets are called in a count (CEO 2026-12-17, "name the
+ *  rung"). All on one rung: that rung ("centre-left"). Across rungs, or
+ *  unknown: the wing, which is true of every rung on it ("left of centre"),
+ *  and the full sentence lists the rungs in parentheses. The short line never
+ *  says "left" for outlets that are centre-left. */
+function wingWords(spread: WingCounts | null | undefined, side: "left" | "right", full: boolean): string {
+  const rungs = wingRungs(spread, side);
+  if (rungs && rungs.length === 1) return rungs[0][0];
+  const wing = `${side} of centre`;
+  if (!full || !rungs || rungs.length === 0) return wing;
+  return `${wing} (${rungs.map(([name, n]) => `${n} ${name}`).join(", ")})`;
+}
+
 export function leanShapeCount(spread?: WingCounts | null): LeanShapeCount | null {
   const left = spread?.leanLeftCount ?? 0;
   const center = spread?.leanCenterCount ?? 0;
@@ -513,15 +587,18 @@ export function leanShapeCount(spread?: WingCounts | null): LeanShapeCount | nul
     case "leans": {
       const dir = leanShapeDirection(spread) > 0 ? "right" : "left";
       const n = dir === "right" ? right : left;
-      return { short: `${n} of ${total} ${dir}`, full: `${n} of ${total} ${outlets(total)} ${dir} of centre` };
+      return {
+        short: `${n} of ${total} ${wingWords(spread, dir, false)}`,
+        full: `${n} of ${total} ${outlets(total)} ${wingWords(spread, dir, true)}`,
+      };
     }
     case "consensus":
       return { short: `${center} of ${total} centre`, full: `${center} of ${total} ${outlets(total)} in the centre` };
     case "split":
     case "balanced":
       return {
-        short: `${left} left, ${right} right`,
-        full: `${left} left of centre, ${center} centre, ${right} right of centre, of ${total} ${outlets(total)}`,
+        short: `${left} ${wingWords(spread, "left", false)}, ${right} ${wingWords(spread, "right", false)}`,
+        full: `${left} ${wingWords(spread, "left", true)}, ${center} centre, ${right} ${wingWords(spread, "right", true)}, of ${total} ${outlets(total)}`,
       };
     default:
       return null;

@@ -611,6 +611,16 @@
 .lead-story__headline .sigil__tally,
 .msc__headline .sigil__tally {
   font-size: 10px;
+  /* The count names the rung (CEO 2026-12-17), so a split reads "10 left of
+     centre, 13 right of centre" and can be wider than its column. It wraps
+     at a space rather than running past the card. */
+  white-space: normal;
+}
+
+/* The lead's mark sits in a column beside the head; the count must not widen
+   that column into the headline. */
+.lead-story__headline .sigil__tally {
+  max-width: 11em;
 }
 
 /* A headline is never cut. It used to clamp at 3 (4 from 768px) lines and
@@ -3678,6 +3688,9 @@ button:focus-visible .sigil-word__beam {
 @media (min-width: 768px) and (max-width: 1023px) {
   .nav-sections .nav-page,
   .nav-pages .nav-page { padding-left: var(--space-2); padding-right: var(--space-2); }
+  /* Standards is a desktop link (NavBar PAGE_LINKS `wide`); the footer
+     carries it here. */
+  .nav-pages .nav-page--wide { display: none; }
 }
 
 /* The page the reader is on. An accent rule under the label, no arrow. */

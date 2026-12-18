@@ -20,7 +20,7 @@ import LogoIcon from "../components/LogoIcon";
 import { SOURCE_TIERS } from "../film/data";
 import ErrorBoundary from "../components/ErrorBoundary";
 import { FULL_TEXT_WORDS } from "../lib/leanBounds";
-import { type EngineStats, engineComplete, engineRunDate, googleNewsHeadlineOnly, pct } from "../lib/engineStats";
+import { type EngineStats, engineComplete, engineRunDate, engineReportingSources, googleNewsHeadlineOnly, pct } from "../lib/engineStats";
 import { useInView } from "../lib/sharedObserver";
 
 /* ---------------------------------------------------------------------------
@@ -816,6 +816,8 @@ function SourcesPageInner({ initialSources, engine }: { initialSources: Spectrum
   // revalidates from Supabase (live credibility notes / claim accuracy) but
   // never blanks the prerendered list on failure.
   const hasInitial = initialSources.length > 0;
+  const reporting = engineReportingSources(engine);
+  const runDate = engineRunDate(engine);
   const [sources, setSources] = useState<SpectrumSource[]>(initialSources);
   const [isLoading, setIsLoading] = useState(!hasInitial);
   const [error, setError] = useState<string | null>(null);
@@ -891,6 +893,18 @@ function SourcesPageInner({ initialSources, engine }: { initialSources: Spectrum
             <h1 className="sources-toolbar__title" title="Sources">
               <span className="sources-toolbar__count">{SOURCE_TIERS.total.toLocaleString()}</span> Sources
             </h1>
+            {/* The roster counts every outlet we follow, paused and
+                quarantined feeds included; this says how many actually
+                reported in the latest edition, from the pipeline's own
+                export (engine.json), never a number written here. */}
+            {reporting !== null && (
+              <p className="sources-toolbar__active">
+                <span className="sources-toolbar__count">{SOURCE_TIERS.total.toLocaleString("en-US")}</span>{" "}
+                on the roster;{" "}
+                <span className="sources-toolbar__count">{reporting.toLocaleString("en-US")}</span>{" "}
+                reported in the latest edition{runDate ? `, ${runDate}` : ""}.
+              </p>
+            )}
           </div>
         </div>
 

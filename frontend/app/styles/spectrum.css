@@ -54,6 +54,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The roster beside the outlets that reported in the latest edition. */
+.sources-toolbar__active {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-structural);
+  font-size: var(--text-sm);
+  color: var(--fg-secondary);
+}
+
 /* ---- Lean filter chips ------------------------------------------------- */
 
 

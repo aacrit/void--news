@@ -118,7 +118,7 @@ function sectionForPath(path) {
   }
 }
 /* Sections that have a link in the masthead (SECTION_LINKS + PAGE_LINKS). */
-const LINKED_SECTIONS = new Set(["audio", "onair", "history", "weekly", "games", "sources", "ship", "about"]);
+const LINKED_SECTIONS = new Set(["audio", "onair", "history", "weekly", "games", "sources", "standards", "ship", "about"]);
 /* Landings whose nameplate is the current page. */
 const NAMEPLATE_LANDINGS = new Set(["/history/", "/weekly/", "/paper/", "/audio/", "/games/"]);
 
