@@ -186,3 +186,254 @@ def scripts_speaking_withdrawn(scripts_dir: Path, events_dir: Path) -> dict[str,
         if n:
             out[slug] = n
     return out
+
+
+# --------------------------------------------------------------------------
+# The register and the ratchet (CEO, 2026-12-17: "Report, then ratchet").
+#
+# Two classes of quotation were outside the withdrawal above:
+#
+# - quotations inside a perspective's NARRATIVE prose. The page prints the
+#   narrative whole, and nothing compared the words between its double
+#   quotation marks with the ledger. A quotation here is a span between two
+#   straight double quotation marks; single quotation marks in the narratives
+#   are nested quotations or nicknames (11 spans on 2026-12-17), never a
+#   quotation of their own. A one-word span ("genocide") is registered too:
+#   telling a term from a quotation is a reading, not a rule, so every span
+#   is listed and its word count is a column.
+# - document-voice lines a History episode still SPEAKS after the page
+#   withdrew them (`filter_script_segments`). The audio is frozen, so these
+#   are listed, not re-rendered.
+#
+# `python3 -m pipeline.history.quote_ledger report` writes the register
+# (docs/data/history-quotes.csv). The baseline (docs/data/
+# history-quotes-baseline.json) holds the id of every unverified narrative
+# quotation and every withdrawn line still spoken, as they stood when it was
+# written; tests/test_history_quote_ledger.py fails when either set gains an
+# id the baseline does not carry. Shrinking is always allowed, and
+# `--lower-baseline` writes the smaller set (it refuses to add an id).
+# --------------------------------------------------------------------------
+import csv
+import hashlib
+import json
+from collections import Counter
+
+EVENTS = ROOT / "data" / "history" / "events"
+SCRIPTS = ROOT / "data" / "history" / "scripts"
+AUDIO_MANIFEST = ROOT / "frontend" / "public" / "data" / "history-audio.json"
+REGISTER = ROOT / "docs" / "data" / "history-quotes.csv"
+BASELINE = ROOT / "docs" / "data" / "history-quotes-baseline.json"
+
+NARRATIVE = "narrative_unverified"
+SPOKEN = "spoken_withdrawn"
+REGISTER_WORDS = 12
+
+_DOUBLE_QUOTED = re.compile(r'"([^"\n]+)"')
+
+
+@lru_cache(maxsize=None)
+def _extract_names(slug: str) -> tuple[str, ...]:
+    return tuple(f.name for f in sorted((EVIDENCE / slug / "extracts").glob("*.txt")))
+
+
+def extract_of(slug: str, text: str) -> str | None:
+    """The file name of the first stored extract that carries the quotation."""
+    words = norm_words(text or "")
+    if not words:
+        return None
+    for name, e in zip(_extract_names(slug), load_extracts(slug)):
+        if contains(e, words):
+            return name
+    return None
+
+
+def narrative_quotations(doc: dict) -> list[tuple[str, str]]:
+    """(perspective viewpoint, quoted span) for every double-quoted span in
+    every perspective narrative of an event."""
+    out = []
+    for p in doc.get("perspectives") or []:
+        for m in _DOUBLE_QUOTED.finditer(p.get("narrative") or ""):
+            if norm_words(m.group(1)):
+                out.append((str(p.get("viewpoint") or "?"), m.group(1).strip()))
+    return out
+
+
+def quote_id(slug: str, where: str, text: str) -> str:
+    """Stable across reordering and punctuation: event, place, words."""
+    key = f"{slug}|{where}|{' '.join(norm_words(text))}"
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()[:16]
+
+
+def _clip(text: str, n: int = REGISTER_WORDS) -> str:
+    words = " ".join(text.split()).split(" ")
+    return " ".join(words) if len(words) <= n else " ".join(words[:n]) + " ..."
+
+
+def _withdrawn_audio() -> frozenset[str]:
+    if not AUDIO_MANIFEST.exists():
+        return frozenset()
+    eps = json.loads(AUDIO_MANIFEST.read_text(encoding="utf-8")).get("episodes") or {}
+    return frozenset(s for s, e in eps.items() if e.get("audio_withdrawn"))
+
+
+def register_rows(events_dir: Path = EVENTS, scripts_dir: Path = SCRIPTS,
+                  audio_withdrawn: frozenset[str] | None = None) -> list[dict]:
+    """One row per quotation: every double-quoted span of every perspective
+    narrative, and every document-voice line of every episode script."""
+    import sys
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    from history.script_format import parse_script  # noqa: E402
+    if audio_withdrawn is None:
+        audio_withdrawn = _withdrawn_audio()
+    rows: list[dict] = []
+    for ev in sorted(events_dir.glob("*.yaml")):
+        doc = yaml.safe_load(ev.read_text(encoding="utf-8")) or {}
+        slug = doc.get("slug") or ev.stem
+        thesis = "yes" if not held_to_ledger(slug) else "no"
+        ledger = "yes" if load_extracts(slug) else "no"
+        for viewpoint, text in narrative_quotations(doc):
+            hit = extract_of(slug, text)
+            rows.append({
+                "slug": slug, "published_thesis": thesis, "ledger": ledger,
+                "where": f"perspective narrative: {viewpoint}",
+                "words": len(norm_words(text)), "quotation": _clip(text),
+                "status": "verified" if hit else "not in any held extract",
+                "extract": hit or "", "ratchet": NARRATIVE if not hit else "",
+                "id": quote_id(slug, "narrative", text),
+            })
+        script = scripts_dir / f"{slug}.txt"
+        if not script.exists():
+            continue
+        sc = parse_script(script.read_text(encoding="utf-8"), slug)
+        for seg in sc.segments:
+            for line in seg.lines:
+                if line.speaker == "N":
+                    continue
+                hit = extract_of(slug, line.text)
+                if hit:
+                    status, ratchet = "verified", ""
+                elif thesis == "yes":
+                    status, ratchet = "not in any held extract (published thesis, served)", ""
+                elif slug in audio_withdrawn:
+                    status, ratchet = "withdrawn from page, episode audio withdrawn", SPOKEN
+                else:
+                    status, ratchet = "withdrawn from page but still spoken", SPOKEN
+                rows.append({
+                    "slug": slug, "published_thesis": thesis, "ledger": ledger,
+                    "where": f"audio script line: {seg.kind}",
+                    "words": len(norm_words(line.text)), "quotation": _clip(line.text),
+                    "status": status, "extract": hit or "", "ratchet": ratchet,
+                    "id": quote_id(slug, "script", line.text),
+                })
+    return rows
+
+
+def ratchet_sets(rows: list[dict]) -> dict[str, Counter]:
+    """id -> occurrences, per ratcheted class."""
+    out = {NARRATIVE: Counter(), SPOKEN: Counter()}
+    for r in rows:
+        if r["ratchet"]:
+            out[r["ratchet"]][r["id"]] += 1
+    return out
+
+
+def load_baseline(path: Path = BASELINE) -> dict[str, Counter]:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return {k: Counter(raw.get(k) or {}) for k in (NARRATIVE, SPOKEN)}
+
+
+def ratchet(current: dict[str, Counter], baseline: dict[str, Counter],
+            labels: dict[str, str] | None = None) -> tuple[list[str], list[str]]:
+    """(failures, notes). A failure is an id, or an extra occurrence of one,
+    that the baseline does not carry, or a class total above its baseline.
+    A note says a class shrank and the baseline can be lowered."""
+    labels = labels or {}
+    fails, notes = [], []
+    for k in (NARRATIVE, SPOKEN):
+        cur, base = current.get(k, Counter()), baseline.get(k, Counter())
+        for qid, n in sorted(cur.items()):
+            if n > base.get(qid, 0):
+                fails.append(f"{k}: new {qid} {labels.get(qid, '')}".rstrip())
+        if sum(cur.values()) > sum(base.values()):
+            fails.append(f"{k}: {sum(cur.values())} above the baseline's {sum(base.values())}")
+        gone = sum((base - cur).values())
+        if gone:
+            notes.append(f"{k}: {gone} fewer than the baseline ({sum(cur.values())} of "
+                         f"{sum(base.values())}); lower it with "
+                         f"`python3 -m pipeline.history.quote_ledger report --lower-baseline`")
+    return fails, notes
+
+
+def write_register(rows: list[dict], path: Path = REGISTER) -> None:
+    cols = ["slug", "published_thesis", "ledger", "where", "words", "quotation",
+            "status", "extract", "ratchet", "id"]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols, lineterminator="\n")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def write_baseline(current: dict[str, Counter], path: Path = BASELINE,
+                   allow_growth: bool = False) -> dict[str, Counter]:
+    """Write the baseline. With one on disk, only ids it carries survive
+    (it can shrink, never grow) unless allow_growth."""
+    if path.exists() and not allow_growth:
+        base = load_baseline(path)
+        current = {k: current[k] & base[k] for k in (NARRATIVE, SPOKEN)}
+    blob = {
+        "_comment": "Ratchet for tests/test_history_quote_ledger.py. Shrink-only: "
+                    "python3 -m pipeline.history.quote_ledger report --lower-baseline",
+        **{k: dict(sorted(current[k].items())) for k in (NARRATIVE, SPOKEN)},
+        "totals": {k: sum(current[k].values()) for k in (NARRATIVE, SPOKEN)},
+    }
+    path.write_text(json.dumps(blob, indent=1) + "\n", encoding="utf-8")
+    return current
+
+
+def summarise(rows: list[dict]) -> dict[str, dict[str, int]]:
+    """slug -> counts per class, for the audit summary."""
+    out: dict[str, dict[str, int]] = {}
+    for r in rows:
+        s = out.setdefault(r["slug"], Counter())
+        kind = "narrative" if r["where"].startswith("perspective") else "script"
+        s[f"{kind}_total"] += 1
+        s[f"{kind}:{r['status']}"] += 1
+    return out
+
+
+def _main(argv: list[str]) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(prog="python3 -m pipeline.history.quote_ledger")
+    ap.add_argument("mode", choices=["report"])
+    ap.add_argument("--lower-baseline", action="store_true",
+                    help="rewrite the baseline to the current sets (shrink only)")
+    ap.add_argument("--init-baseline", action="store_true",
+                    help="write a baseline that may grow (only when there is none, or a CEO decision)")
+    a = ap.parse_args(argv)
+    rows = register_rows()
+    write_register(rows)
+    cur = ratchet_sets(rows)
+    nar = [r for r in rows if r["where"].startswith("perspective")]
+    scr = [r for r in rows if r["where"].startswith("audio")]
+    print(f"register: {REGISTER.relative_to(ROOT)}, {len(rows)} rows")
+    print(f"narrative quotations: {len(nar)}, verified {sum(r['status'] == 'verified' for r in nar)}, "
+          f"unverified {sum(cur[NARRATIVE].values())} in "
+          f"{len({r['slug'] for r in nar if r['ratchet']})} events")
+    for st, n in sorted(Counter(r["status"] for r in scr).items()):
+        print(f"script document-voice lines: {st}: {n}")
+    print(f"withdrawn but spoken (ratchet): {sum(cur[SPOKEN].values())} lines in "
+          f"{len({r['slug'] for r in scr if r['ratchet']})} episodes")
+    if a.init_baseline or a.lower_baseline:
+        if a.init_baseline and BASELINE.exists():
+            print("refused: a baseline exists; --lower-baseline can only shrink it")
+            return 1
+        kept = write_baseline(cur, allow_growth=a.init_baseline)
+        print(f"baseline: {BASELINE.relative_to(ROOT)}, "
+              + ", ".join(f"{k} {sum(v.values())}" for k, v in kept.items()))
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    raise SystemExit(_main(sys.argv[1:]))
