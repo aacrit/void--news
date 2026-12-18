@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import json
 import pathlib
 import sqlite3
 import sys
@@ -44,6 +45,10 @@ def load(name):
 
 
 pc = load("phrase_counts")
+# The committed decision file (data/phrase_recording.json) pauses the live run;
+# sections 1-8 test recording, so they read a file that does not exist.
+_REAL_PAUSE_FILE = pc.PAUSE_FILE
+pc.PAUSE_FILE = ROOT / "tests" / "_no_such_phrase_pause_file.json"
 ld = load("lexicon_derive")
 
 failures: list[str] = []
@@ -317,6 +322,30 @@ finally:
 check("paused on a file with no table yet, it creates nothing",
       rep_empty.get("paused") and not paused_db.execute(
           "select count(*) from sqlite_master").fetchone()[0])
+
+# --- 9b. the committed decision file pauses as the env var does (2026-12-17) --
+import tempfile as _tf
+with _tf.TemporaryDirectory() as _d:
+    _on = pathlib.Path(_d, "on.json"); _on.write_text('{"paused": true}')
+    _off = pathlib.Path(_d, "off.json"); _off.write_text('{"paused": false}')
+    _bad = pathlib.Path(_d, "bad.json"); _bad.write_text("not json")
+    check("a decision file saying paused pauses",
+          pc.recording_paused({}, pause_file=_on))
+    check("paused false, malformed or missing does not pause",
+          not pc.recording_paused({}, pause_file=_off)
+          and not pc.recording_paused({}, pause_file=_bad)
+          and not pc.recording_paused({}, pause_file=pathlib.Path(_d, "none.json")))
+    pc.PAUSE_FILE = _on
+    try:
+        rep_f = pc.record_daily(fresh(), [{"source_id": "f", "full_text": BODY}], day0)
+    finally:
+        pc.PAUSE_FILE = ROOT / "tests" / "_no_such_phrase_pause_file.json"
+    check("with the decision file, the run reports paused and writes nothing",
+          rep_f.get("paused") is True and rep_f["written"] == 0, str(rep_f))
+_live = json.loads(_REAL_PAUSE_FILE.read_text()) if _REAL_PAUSE_FILE.exists() else {}
+check("the committed decision file, when present, is well formed",
+      not _REAL_PAUSE_FILE.exists() or isinstance(_live.get("paused"), bool),
+      str(_live))
 
 _spec = importlib.util.spec_from_file_location(
     "engine_health", ROOT / "pipeline" / "validation" / "engine_health.py")

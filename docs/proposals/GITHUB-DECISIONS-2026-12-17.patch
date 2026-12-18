@@ -1,0 +1,94 @@
+diff --git a/.github/workflows/archive-phrase-corpus.yml b/.github/workflows/archive-phrase-corpus.yml
+new file mode 100644
+index 0000000..7dafc4d
+--- /dev/null
++++ b/.github/workflows/archive-phrase-corpus.yml
+@@ -0,0 +1,54 @@
++name: Archive phrase corpus
++
++# Manual, one-off: copies a pipeline run's void-phrase-snapshot artifact into a
++# GitHub Release, which does not expire (artifacts do, after 90 days). Made for
++# the CEO decision of 2026-12-17 to pause phrase recording for the freeze and
++# keep the corpus. A Claude session cannot create releases; this job can.
++on:
++  workflow_dispatch:
++    inputs:
++      run_id:
++        description: 'Pipeline run whose void-phrase-snapshot to archive (default: 50036386461, the 2026-12-17 run)'
++        required: false
++        default: '50036386461'
++      tag:
++        description: 'Release tag'
++        required: false
++        default: 'phrase-corpus-2026-12-17'
++
++permissions:
++  contents: write
++  actions: read
++
++jobs:
++  archive:
++    runs-on: ubuntu-latest
++    timeout-minutes: 20
++    env:
++      GH_TOKEN: ${{ github.token }}
++      RUN_ID: ${{ inputs.run_id }}
++      TAG: ${{ inputs.tag }}
++    steps:
++      - name: Download the snapshot and check it
++        run: |
++          set -euo pipefail
++          case "$RUN_ID" in (*[!0-9]*|'') echo "run_id must be digits"; exit 1;; esac
++          case "$TAG" in (*[!A-Za-z0-9._-]*|'') echo "tag has unsafe characters"; exit 1;; esac
++          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n void-phrase-snapshot --dir snap
++          gunzip -c snap/phrase_counts.db.gz > phrase_counts.db
++          python3 - <<'PY'
++          import sqlite3
++          c = sqlite3.connect("file:phrase_counts.db?mode=ro", uri=True)
++          assert c.execute("pragma integrity_check").fetchone()[0] == "ok"
++          assert c.execute("select max(words) from pc_phrase").fetchone()[0] <= 3
++          print("counts:", c.execute("select count(*) from pc_count").fetchone()[0])
++          PY
++          sha256sum snap/phrase_counts.db.gz | tee sha.txt
++
++      - name: Publish the release
++        run: |
++          set -euo pipefail
++          printf 'Lexicon phrase-count corpus from pipeline run %s, archived when recording was paused for the freeze (CEO, 2026-12-17). Counts only: phrases of 1 to 3 words per outlet, no article text, ids or URLs.\n\nSHA-256: %s\n' \
++            "$RUN_ID" "$(cut -d' ' -f1 sha.txt)" > notes.md
++          gh release create "$TAG" snap/phrase_counts.db.gz -R "$GITHUB_REPOSITORY" \
++            --title "Phrase corpus ($TAG)" --notes-file notes.md
+diff --git a/.github/workflows/weekly-digest.yml b/.github/workflows/weekly-digest.yml
+index 9da3062..f475888 100644
+--- a/.github/workflows/weekly-digest.yml
++++ b/.github/workflows/weekly-digest.yml
+@@ -220,6 +220,29 @@ jobs:
+           python -m pipeline.briefing.weekly_digest_generator \
+             --week-offset "${OFFSET:-0}"
+ 
++      # CEO 2026-12-17: The Argument stays paused through the freeze, but the
++      # job must SAY when an issue ships without it (Issues 33 to 37 did, and
++      # every run read "success"). A warning, not a failure: during the pause a
++      # missing recording is expected, and a red job every Sunday would read as
++      # a red main to every session. Annotated on the run and in its summary.
++      - name: Report whether The Argument was recorded
++        if: inputs.mode != 'audio-only' && inputs.mode != 'image-probe' && inputs.mode != 'backfill-images'
++        run: |
++          python3 - <<'PY'
++          import json, os
++          d = json.load(open("frontend/public/data/weekly.json"))
++          issue = d.get("issue_number") or d.get("week_label") or "this issue"
++          if d.get("audio_url"):
++              msg = f"The Argument recorded for {issue}: {d['audio_url']}"
++          else:
++              msg = (f"{issue} shipped WITHOUT The Argument: the script failed its W-checks "
++                     "(see the generator step's log). Paused through the freeze by CEO decision.")
++              print(f"::warning title=The Argument not recorded::{msg}")
++          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
++              f.write(msg + "\n")
++          print(msg)
++          PY
++
+       # ONLY the weekly snapshot. The restored state DB can be a day behind main
+       # (the daily pipeline commits its own export at ~13:00), so a full export
+       # here would rewrite feed.json and archive.json from stale rows and the

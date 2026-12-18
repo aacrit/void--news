@@ -44,10 +44,12 @@ state, for the reason set out above `record_daily`.
 """
 from __future__ import annotations
 
+import json
 import collections
 import os
 import re
 import sqlite3
+from pathlib import Path
 
 # The widest phrase the derivation uses (`lexicon_derive.NGRAM_SIZES`). A row wider
 # than this is refused rather than stored: the whole defence of this table is that a
@@ -614,11 +616,33 @@ def _sample_key(row) -> str:
 # B), so stopping the recording is a one-line flip once the CEO decides it.
 PAUSE_ENV = "PHRASE_RECORDING_PAUSED"
 
+# The CEO's pause decision, committed rather than set in a workflow, so it
+# takes effect through an ordinary branch (a .github change needs a hand merge,
+# and the 2026-12-17 run had already taken the table past the ceiling, so the
+# next run would have halted and failed the engine floor). CEO 2026-12-17:
+# pause for the freeze; the corpus is kept, and the daily run keeps re-uploading
+# it as the void-phrase-snapshot artifact. Either the env var or this file
+# pauses; delete the file (or set "paused": false) to resume.
+PAUSE_FILE = Path(__file__).resolve().parents[2] / "data" / "phrase_recording.json"
 
-def recording_paused(env=None) -> bool:
-    """True when PHRASE_RECORDING_PAUSED is set to 1/true/yes/on."""
+
+def _pause_file_says_paused(path) -> bool:
+    try:
+        return bool(json.loads(Path(path).read_text()).get("paused"))
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def recording_paused(env=None, pause_file=None) -> bool:
+    """True when PHRASE_RECORDING_PAUSED is set to 1/true/yes/on, or when the
+    committed decision file (`PAUSE_FILE`) says `"paused": true`. An explicit
+    `env` mapping is judged on its own (the unit tests use that form)."""
     val = (os.environ if env is None else env).get(PAUSE_ENV, "")
-    return str(val).strip().lower() in ("1", "true", "yes", "on")
+    if str(val).strip().lower() in ("1", "true", "yes", "on"):
+        return True
+    if env is not None and pause_file is None:
+        return False
+    return _pause_file_says_paused(pause_file or PAUSE_FILE)
 
 
 def record_daily(conn: sqlite3.Connection, rows, now: str) -> dict:
