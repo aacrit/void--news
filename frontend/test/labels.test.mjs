@@ -349,7 +349,7 @@ check("one wing article does NOT read a direction",
   check("the card's count reads the CEO's example",
     bias.leanShapeLabel(s) === "Leans right"
       && bias.leanShapeCount(s)?.full === "15 of 22 outlets right of centre"
-      && bias.leanShapeCount(s)?.short === "15 of 22 right",
+      && bias.leanShapeCount(s)?.short === "15 of 22 right of centre",
     JSON.stringify(bias.leanShapeCount(s)));
   check("a thin roster prints N placed, never N measured",
     bias.leanShapeLabel({ leanLeftCount: 1, leanCenterCount: 2, leanRightCount: 0 }) === "3 placed");
@@ -357,6 +357,97 @@ check("one wing article does NOT read a direction",
     && !bias.LEAN_SHAPE_LEGEND.some((t) => /measured/.test(t.term)));
   check("the Sigil prints the count from the same rule",
     /leanShapeCount\(data\.biasSpread\)/.test(readFileSync(join(ROOT, "app/components/Sigil.tsx"), "utf8")));
+}
+
+/* ---- CEO 2026-12-17: name the rung, and a margin for "Leans" ---------- */
+/*
+   The card printed "6 left" for six outlets that all sit centre-left, and
+   "left" is also the name of a rung two steps further out. The count now
+   names the rung the outlets sit on, or, when they span rungs, the wing
+   ("left of centre"), which is true of every rung on it, and the full
+   sentence lists the rungs. A rung is never named from counts that do not
+   add up.
+
+   "Leans" needs a lead of at least 1.4 times the trailing wing and at least
+   two outlets (LEANS_MIN_RATIO), as well as the 0.33 wing tilt it already
+   needed (about 2 to 1). The tilt is the stricter of the two, so 7 against 5
+   is NOT Leans: 1.4 read alone would move 7/5, 6/4 and 3/2 to Leans, the
+   opposite of what the floor was asked for.
+*/
+{
+  const sp = (buckets) => ({
+    leanBuckets: buckets,
+    leanLeftCount: buckets[0] + buckets[1] + buckets[2],
+    leanCenterCount: buckets[3],
+    leanRightCount: buckets[4] + buckets[5] + buckets[6],
+  });
+  for (const [L, C, R] of [[5, 3, 4], [4, 3, 5], [7, 3, 5], [5, 3, 7], [3, 3, 2], [2, 3, 3], [6, 5, 4], [15, 12, 9]]) {
+    const w = shape(L, C, R);
+    check(`${L} against ${R} is not Leans (under the margin)`, !w.startsWith("Leans"), w);
+  }
+  check("4 against 2 still Leans (2 to 1)", shape(4, 4, 2) === "Leans left", shape(4, 4, 2));
+  check("12 against 5 still Leans", shape(12, 3, 5) === "Leans left", shape(12, 3, 5));
+  /* Exhaustive: no roster reads Leans on a lead under the floor. */
+  for (let L = 0; L <= 30; L++) for (let R = 0; R <= 30; R++) for (const C of [0, 2, 7, 25]) {
+    if (!shape(L, C, R).startsWith("Leans")) continue;
+    const lead = Math.max(L, R), trail = Math.min(L, R);
+    check(`Leans at ${L}/${C}/${R} clears ${bias.LEANS_MIN_RATIO} times and two outlets`,
+      lead >= bias.LEANS_MIN_RATIO * trail && lead - trail >= 2, `${lead} against ${trail}`);
+    const colour = bias.leanShapeColor({ leanLeftCount: L, leanCenterCount: C, leanRightCount: R });
+    check(`Leans at ${L}/${C}/${R} carries a wing colour`,
+      colour === (R > L ? "var(--bias-right)" : "var(--bias-left)"), colour);
+  }
+  /* The word and its colour can never disagree under the margin. */
+  for (const [L, C, R] of [[7, 3, 5], [6, 5, 4], [3, 3, 2]]) {
+    const c = bias.leanShapeColor({ leanLeftCount: L, leanCenterCount: C, leanRightCount: R });
+    check(`${L}/${C}/${R} is not drawn in a wing colour`, c !== "var(--bias-left)" && c !== "var(--bias-right)", c);
+  }
+
+  /* Six centre-left outlets read centre-left, never "6 left". */
+  const six = sp([0, 0, 6, 1, 0, 0, 0]);
+  const t6 = bias.leanShapeCount(six);
+  check("six centre-left outlets read centre-left",
+    bias.leanShapeLabel(six) === "Leans left" && t6?.short === "6 of 7 centre-left"
+      && t6?.full === "6 of 7 outlets centre-left", JSON.stringify(t6));
+  /* Across rungs: the wing, and the rungs in the full sentence. */
+  const mixed = sp([0, 2, 9, 8, 1, 1, 0]);
+  const tm = bias.leanShapeCount(mixed);
+  check("a wing across rungs reads left of centre, rungs listed",
+    tm?.short === "11 of 21 left of centre"
+      && tm?.full === "11 of 21 outlets left of centre (9 centre-left, 2 left)", JSON.stringify(tm));
+  const split = sp([0, 0, 6, 8, 2, 5, 1]);
+  const ts = bias.leanShapeCount(split);
+  check("a split names each wing's rung",
+    bias.leanShapeLabel(split) === "Split"
+      && ts?.short === "6 centre-left, 8 right of centre"
+      && ts?.full === "6 centre-left, 8 centre, 8 right of centre (2 centre-right, 5 right, 1 far right), of 22 outlets",
+    JSON.stringify(ts));
+  /* Counts that do not add up name no rung. */
+  const bad = { ...sp([0, 0, 6, 1, 0, 0, 0]), leanLeftCount: 7 };
+  check("buckets that disagree with the wing name no rung",
+    bias.leanShapeCount(bad)?.short === "7 of 8 left of centre", JSON.stringify(bias.leanShapeCount(bad)));
+  /* Every rung a short line names is that rung's own count, and "of
+     centre" is used only where the wing really spans rungs. */
+  const RUNGS = ["far left", "left", "centre-left", "centre", "centre-right", "right", "far right"];
+  for (let i = 0; i < 400; i++) {
+    const b = Array.from({ length: 7 }, (_, k) => ((i * (k + 3) * 7919) >> k) % 6);
+    const s2 = sp(b);
+    const t = bias.leanShapeCount(s2);
+    if (!t || bias.leanShape(s2) === "consensus") continue;
+    for (const part of t.short.replace(/^\d+ of \d+ /, (m) => m.split(" ")[0] + " ").split(", ")) {
+      const m = part.match(/^(\d+) (.+)$/);
+      const n = Number(m[1]);
+      const ofCentre = m[2].match(/^(left|right) of centre$/);
+      if (ofCentre) {
+        const side = ofCentre[1];
+        const rungs = (side === "left" ? b.slice(0, 3) : b.slice(4)).filter((x) => x > 0).length;
+        check(`"${part}" spans rungs (${b.join("/")})`, rungs > 1, `${rungs} rung`);
+      } else {
+        const idx = RUNGS.indexOf(m[2]);
+        check(`"${part}" is the ${RUNGS[idx]} rung's count (${b.join("/")})`, idx >= 0 && b[idx] === n, t.short);
+      }
+    }
+  }
 }
 
 const KEYS = ["far_left", "left", "center_left", "center", "center_right", "right", "far_right"];
@@ -409,7 +500,15 @@ if (existsSync(FEED)) {
     const tally = bias.leanShapeCount(card);
     const T = card.leanLeftCount + card.leanCenterCount + card.leanRightCount;
     const word = bias.leanShapeLabel(card);
-    const nums = tally ? tally.full.match(/\d+/g).map(Number) : [];
+    /* The rungs in parentheses are checked against the buckets below. */
+    const nums = tally ? tally.full.replace(/\([^)]*\)/g, "").match(/\d+/g).map(Number) : [];
+    if (tally) {
+      for (const m of tally.full.matchAll(/(\d+) (far left|left|centre-left|centre-right|right|far right)(?=[,)])/g)) {
+        const idx = ["far left", "left", "centre-left", "centre", "centre-right", "right", "far right"].indexOf(m[2]);
+        check(`${c.id.slice(0, 8)}: "${m[0]}" is the ${KEYS[idx]} bucket`, card.leanBuckets[idx] === Number(m[1]),
+          `${m[0]} vs ${card.leanBuckets[idx]}`);
+      }
+    }
     const want = word === "Leans right" ? [card.leanRightCount, T]
       : word === "Leans left" ? [card.leanLeftCount, T]
       : word === "Consensus" ? [card.leanCenterCount, T]

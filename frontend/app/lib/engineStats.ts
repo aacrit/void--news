@@ -15,7 +15,9 @@
    --------------------------------------------------------------------------- */
 
 export interface EngineStats {
-  run: { newest_fetch: string; window_hours: number; articles: number } | null;
+  /** `sources` is written from 2026-12-18 (distinct outlets with an article
+   *  in the run's window); an older file lacks it. */
+  run: { newest_fetch: string; window_hours: number; articles: number; sources?: number } | null;
   feeds?: {
     direct: FeedClass;
     google_news: FeedClass;
@@ -67,4 +69,24 @@ export const googleNewsHeadlineOnly = (e: CompleteEngineStats): number =>
 export function engineComplete(e: EngineStats | null): e is CompleteEngineStats {
   return !!(e?.run && e.scoring && e.feeds && e.text_movement_rated?.mean_abs !== undefined
             && e.text_movement_rated.zero_share !== undefined);
+}
+
+/** Outlets that reported in the latest edition: distinct sources with at
+ *  least one article in the run's window (CEO 2026-12-17, printed on /sources
+ *  beside the roster size, which also counts paused and quarantined feeds).
+ *
+ *  Read from `run.sources` where the export carries it. A file written before
+ *  that field falls back to the two feed classes' source counts, which is the
+ *  same number: a source has one feed URL, so it is in exactly one class.
+ *  Null when neither is there, and the page then prints the roster alone
+ *  rather than a guess. */
+export function engineReportingSources(e: EngineStats | null): number | null {
+  const direct = e?.run?.sources;
+  if (typeof direct === "number" && Number.isInteger(direct) && direct >= 0) return direct;
+  const d = e?.feeds?.direct?.sources;
+  const g = e?.feeds?.google_news?.sources;
+  if (typeof d === "number" && typeof g === "number" && Number.isInteger(d) && Number.isInteger(g)) {
+    return d + g;
+  }
+  return null;
 }

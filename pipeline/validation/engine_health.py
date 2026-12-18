@@ -179,7 +179,12 @@ def compute(conn: sqlite3.Connection) -> dict:
             "max": max(shifts),
         })
     return {
-        "run": {"newest_fetch": newest, "window_hours": RUN_WINDOW_HOURS, "articles": n},
+        # `sources`: distinct outlets with at least one article in this run's
+        # window, i.e. how many of the roster actually reported in the edition
+        # (CEO 2026-12-17: /sources prints it beside the roster size, which
+        # counts paused and quarantined feeds too).
+        "run": {"newest_fetch": newest, "window_hours": RUN_WINDOW_HOURS, "articles": n,
+                "sources": len({sid for _, _, sid, _, _ in rows})},
         "thresholds": {"full_body_words": FULL_BODY_WORDS, "headline_words": HEADLINE_WORDS,
                        "direct_full_share_floor": FULL_SHARE_FLOOR},
         "feeds": {k: _class_stats(v) for k, v in by_class.items()},

@@ -11,20 +11,12 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
-## CEO decisions of 2026-12-17, to build (from the 2026-12-16 evaluation)
+## CEO decisions of 2026-12-17: built 2026-12-18, two hand steps left
 
-Each was put to the CEO with a recommendation; all ten are decided. None is built yet.
+Built and recorded in `docs/CHANGELOG.md`. Left for the owner:
 
-1. **Phrase counts:** archive the corpus as a GitHub Release asset (it does not expire, unlike the 90-day artifact), then pause step 9e (`PHRASE_RECORDING_PAUSED=1`, a hand-merged `pipeline.yml` line). The same-event pair and anchor-pair collection keeps running: that is the data a future lexicon has to pass, and raw counts alone scored at chance.
-2. **CSAM gate:** narrow the trigger to the cluster title, or at least a quarter of member titles and summaries. One passing mention blanked a 23-source story (the Comey card).
-3. **Rule-based cards:** they enter the twenty only when fewer than twenty written cards exist, and print as an attributed excerpt from the source, not as Void's summary. The top-20 lock stands.
-4. **Headline hold:** keep holding the edition on a wrong headline, and move the headline check into Stage 2 so it is caught and rewritten before export.
-5. **History quotations:** BUILT 2026-12-18. Report-only, plus a ratchet. Re-measured: 947 unverified quoted spans in the perspective narratives (430 of four words or more; the audit's "502" does not reproduce at any length threshold), and 449 withdrawn lines still spoken in 68 episodes (428 audible, in 64 served episodes). Register `docs/data/history-quotes.csv`, baseline `docs/data/history-quotes-baseline.json`, audit `docs/audits/HISTORY-QUOTES-2026-12-17.md`; `tests/test_history_quote_ledger.py` fails if either class rises (`python3 -m pipeline.history.quote_ledger report --lower-baseline` after a fix). No withdrawal or re-render during the freeze.
-6. **Lean copy:** name the rung ("6 centre-left", not "6 left"), and "Leans" needs a 40% margin, not one outlet.
-7. **Roster claim:** `/sources` keeps the roster size and adds the measured active count from the export.
-8. **Nav:** Standards joins the desktop nav. Search outside home waits for the freeze to end.
-9. **Weekly audio:** stays paused (see below); the Sunday job should report the script failure instead of success (a .github change).
-10. **History prose rewrite:** not during the freeze.
+1. **Apply `docs/proposals/GITHUB-DECISIONS-2026-12-17.patch`**, then run "Archive phrase corpus" once from the Actions tab: it copies the 2026-12-17 phrase snapshot (run 50036386461, SHA-256 `b588d20c...e9cb`) into a release that does not expire. The patch also adds the weekly step that warns when The Argument was not recorded. Recording itself is already paused by `data/phrase_recording.json`.
+2. **A publisher em dash on /sources:** the methodology picker renders a headline from `public/data/methodology.json` with an em dash (in "...Healthcare Layoff Tracker, Shuttered..." the comma is a dash in the data), so the full headless grid fails `no-dash` on `/sources/`. Pre-existing; the exporter should normalise dashes in headlines it writes there, as the feed does.
 
 ---
 
