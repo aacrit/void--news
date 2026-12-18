@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Thursday 17 December 2026",
+ "title": "On Air \u00b7 Friday 18 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 18.42
+   "endTime": 41.419
   },
   {
-   "startTime": 18.42,
-   "title": "Trump Vetoes Epstein Files Bill",
+   "startTime": 41.419,
+   "title": "Congress Overrides Presidential Veto",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "fed8698f-7b60-4047-9295-9d01f65f5f58",
-   "endTime": 145.79
+   "cluster_id": "c656b917-d0ac-4931-a5a1-419e1cf4d2f4",
+   "endTime": 192.699
   },
   {
-   "startTime": 145.79,
-   "title": "Philippine Senate Convicts Sara Duterte",
+   "startTime": 192.699,
+   "title": "Brooklyn Judge Releases Teenager",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "8b912d52-0682-4d17-abea-005490d95f79",
-   "endTime": 206.95
+   "cluster_id": "70422331-48fd-4532-b1ab-b97a0fb8666e",
+   "endTime": 272.849
   },
   {
-   "startTime": 206.95,
+   "startTime": 272.849,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 380.87
+   "endTime": 419.489
   },
   {
-   "startTime": 380.87,
+   "startTime": 419.489,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Philippine Senate Convicts Vice President Sara Duterte in Impeachment Trial",
-   "endTime": 519.098
+   "subtitle": "Congress Overrides Presidential Veto to Force Public Disclosure of Epstein Files",
+   "endTime": 628.166
   },
   {
-   "startTime": 519.098,
-   "endTime": 533.299,
+   "startTime": 628.166,
+   "endTime": 642.367,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "Void News",
-   "promo": "site-06-sources"
+   "subtitle": "Weekly",
+   "promo": "weekly-02-question"
   }
  ]
 }
