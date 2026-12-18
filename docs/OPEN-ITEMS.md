@@ -11,6 +11,23 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## CEO decisions of 2026-12-17, to build (from the 2026-12-16 evaluation)
+
+Each was put to the CEO with a recommendation; all ten are decided. None is built yet.
+
+1. **Phrase counts:** archive the corpus as a GitHub Release asset (it does not expire, unlike the 90-day artifact), then pause step 9e (`PHRASE_RECORDING_PAUSED=1`, a hand-merged `pipeline.yml` line). The same-event pair and anchor-pair collection keeps running: that is the data a future lexicon has to pass, and raw counts alone scored at chance.
+2. **CSAM gate:** narrow the trigger to the cluster title, or at least a quarter of member titles and summaries. One passing mention blanked a 23-source story (the Comey card).
+3. **Rule-based cards:** they enter the twenty only when fewer than twenty written cards exist, and print as an attributed excerpt from the source, not as Void's summary. The top-20 lock stands.
+4. **Headline hold:** keep holding the edition on a wrong headline, and move the headline check into Stage 2 so it is caught and rewritten before export.
+5. **History quotations:** report-only pass over the 502 perspective-narrative quotations, plus a ratchet so the 449 withdrawn lines still spoken in 68 episodes can only fall. No mass withdrawal or re-render during the freeze.
+6. **Lean copy:** name the rung ("6 centre-left", not "6 left"), and "Leans" needs a 40% margin, not one outlet.
+7. **Roster claim:** `/sources` keeps the roster size and adds the measured active count from the export.
+8. **Nav:** Standards joins the desktop nav. Search outside home waits for the freeze to end.
+9. **Weekly audio:** stays paused (see below); the Sunday job should report the script failure instead of success (a .github change).
+10. **History prose rewrite:** not during the freeze.
+
+---
+
 ## Axis pair test: sensationalism fails; opinion untested cleanly (2026-12-07, CEO approved: hide sensationalism after the freeze)
 
 `docs/audits/AXIS-PAIR-TEST-2026-12.md`, `docs/data/axis-pair-test-2026-12.json`, `scripts/roster/axis_pair_test.py`. Pre-registered before any score was read. Sensationalism, tabloid against broadsheet on the same event: AUC 0.464 over 278 stories (95% CI 0.408 to 0.523) against the 0.65 stop line; 0.473 with its tier floor removed. The first opinion result (0.994) was circular, because `opinion_detector.py` floors any URL carrying "opinion" at 70 and the label was that URL path; it is withdrawn. Rebuilt from the seven text signals alone it is 0.863, which shows agreement with publisher section labels only. A clean opinion test needs a pipeline-side run with the URL floor off. Factual rigor and framing are untested for want of an external label. The Sun contributes nothing: all 198 of its articles are default-scored. CEO 2026-12-07: approved, once the freeze allows (after 2027-03-07): stop presenting sensationalism as a measurement of the article (hide it from cards and the Deep Dive, keep computing it). A hand-labelled set for rigor and framing is a separate decision.
