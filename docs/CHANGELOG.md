@@ -18,6 +18,23 @@ lives in this file.
 
 ---
 
+## The CEO decisions of 2026-12-17, built (2026-12-18)
+
+Ten decisions from the 2026-12-16 evaluation, each put to the CEO with a recommendation. Built:
+
+- **Phrase recording paused** by a committed decision file, `data/phrase_recording.json`, read by `phrase_counts.recording_paused()` beside the env var. The 2026-12-17 run had taken `pc_count` to 16,197,920 against the 16,000,000 ceiling, so the next run would have halted step 9e and failed the engine floor; a workflow env change needs a hand merge and could not land first. The corpus is kept (the daily run re-uploads the snapshot); a permanent release copy waits on `archive-phrase-corpus.yml` in `docs/proposals/GITHUB-DECISIONS-2026-12-17.patch`, because this session type may not create releases.
+- **CSAM gate narrowed:** the cluster title, or at least a quarter of members on their own title or summary (`_csam_member_quorum`); a body mention no longer counts. One passing mention had blanked the 23-source Comey card. First test this gate ever had, in `tests/test_editorial_standard.py`.
+- **Stage 2 headline audit (8f.1):** a head F-1 would hold the edition on is rewritten before export with F-1's own evidence and audit: one regeneration, then the clause cut, then the pre-Stage 2 title; unresolved, the export hold stays the backstop. It found the cause of the 2026-12-11 hold: `house_case` wrote "Seven Million" as "7,000,000", a figure no source carries. Whole millions now read "7 million" (`tests/test_summary_hygiene_parity.py`).
+- **Rule-based cards:** they rank after every written card (`display_window.written_first`, step 8d.7), so they reach the twenty only when fewer than twenty written cards exist, and print as an attributed excerpt (`editorial/excerpt.py`: one verbatim first sentence of 12 to 30 words, "From <Outlet>", `summary_kind`/`excerpt_outlet` in the data), or headline only. The export applies it to the archive too: 314 old rule-based rows with no recorded outlet become headline and sources only, because their text was publisher prose printed as Void's summary. The Brief, Opinion and On Air no longer read a rule-based summary. Gated in `tests/test_feed_buildable.py` and `frontend/test/summary-paragraphs.test.mjs`.
+- **Lean copy:** the count names the rung ("4 of 10 centre-left"; "left of centre" when a wing spans rungs). The "Leans" premise did not hold: Leans already needed a wing tilt of 0.33 (about 2 to 1), so a one-outlet lead could never earn it, and a 1.4 ratio alone would have loosened the rule. `LEANS_MIN_RATIO = 1.4` with a lead of two outlets is added as a floor beside the tilt; it changes no label today.
+- **/sources** prints "1,061 on the roster; N reported in the latest edition", N from `engine.json` `run.sources` (written every run by `engine_health.compute`), never hand-written.
+- **Standards** in the desktop nav from 1024px (hidden 768 to 1023 px, where it overflowed the masthead; the footer carries it everywhere).
+- **History quotations:** register `docs/data/history-quotes.csv` and a ratchet in `tests/test_history_quote_ledger.py`. Re-measured: 947 unverified narrative quotations (the audit's 502 does not reproduce), 449 withdrawn lines still spoken in 68 episodes (428 audible in 64 served).
+
+Not built, by decision: Weekly audio stays paused (the warning step is in the patch), search outside home, the History prose rewrite.
+
+---
+
 ## Rule 1: the 2026-12-16 Gansu chain corrected; On Air withdrawn (2026-12-16)
 
 Found by the 2026-12-16 deep evaluation (five auditors, reviewed
