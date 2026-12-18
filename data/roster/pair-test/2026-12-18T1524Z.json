@@ -1,0 +1,140 @@
+{
+ "collected_at": "2026-12-18T15:24:19Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16379631/Marcus-Rashford-hauled-talks-boss-Mauricio-Pochettino-3-30am-nightclub-partying-hours-Man-United-lost-again.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Marcus Rashford hauled in for talks with boss Mauricio Pochettino after Man United star hit the SAME Mayfair nightclub as Cole Palmer and Morgan Rogers for 3.30am party just hours after Crystal Palace defeat",
+      "published": "Fri, 18 Dec 2026 12:37:01 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/news/mauricio-pochettino-shuts-down-100m-37992445",
+      "title": "Mauricio Pochettino shuts down £100m question with hint on Man Utd's transfer window plans",
+      "published": "Fri, 18 Dec 2026 13:54:38 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16379895/Josie-Gibson-pregnant-Morning-presenter-41-makes-surprise-announcement-expecting-baby-girl-April-Fools-Day.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Josie Gibson is pregnant: This Morning presenter, 41, makes surprise announcement she is expecting a baby girl and is due on April Fools' Day",
+      "published": "Fri, 18 Dec 2026 14:45:11 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/josie-gibson-being-single-mum-37992317",
+      "title": "Josie Gibson on being a single mum after star reveals pregnancy live on This Morning",
+      "published": "Fri, 18 Dec 2026 14:49:31 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16379017/nicky-hilton-regrets-lobster-salad-kyle-richards.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Nicky Hilton regrets telling lobster salad story that sparked fan fury as aunt Kyle Richards rushes to her defense",
+      "published": "Fri, 18 Dec 2026 06:01:39 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/nicky-hilton-regrets-lobster-salad-37992045",
+      "title": "Nicky Hilton regrets lobster salad drama as aunt Kyle Richards jumps to her defence",
+      "published": "Fri, 18 Dec 2026 15:04:40 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 147,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/defense-news/article-918639",
+      "title": "Foreign photojournalist says Israel Police did not fully investigate West Bank settler attack",
+      "published": "Fri, 18 Dec 2026 11:40:59 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-17/ty-article/.premium/police-eye-charging-two-far-right-politicians-with-west-bank-assault-on-officers/000001a2-83a8-d3e4-adb3-f7e943ca0000",
+      "title": "Israel Police eye charging two far-right politicians with assaulting officers in West Bank",
+      "published": "Thu, 17 Dec 2026 15:26:28 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/greek-lobby-in-us-seeks-to-block-turkiyes-return-to-f-35-program/news",
+      "title": "Greek lobby in US seeks to block Türkiye's return to F-35 program",
+      "published": "Fri, 18 Dec 2026 15:30:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogans-inner-circle-questions-turkeys-need-for-f-35-as-trump-opens-door-to-jet-sale/",
+      "title": "Erdogan’s inner circle questions Turkey’s need for F-35s as Trump opens door to jet sale",
+      "published": "Mon, 07 Dec 2026 23:01:26 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 316,
+    "left": 10
+   }
+  }
+ }
+}
