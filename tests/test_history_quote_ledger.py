@@ -17,6 +17,10 @@ the stored extracts:
 - not found and nothing close: reported as unpinned, not failed, because the
   ledger may simply not hold that document yet.
 
+And the ratchet (CEO, 2026-12-17): unverified quotations in perspective
+narratives, and withdrawn lines an episode still speaks, may only shrink
+against docs/data/history-quotes-baseline.json.
+
 Run: python tests/test_history_quote_ledger.py
 """
 from __future__ import annotations
@@ -210,9 +214,114 @@ def withdrawal_gate() -> int:
     return 0
 
 
+# --------------------------------------------------------------------------
+# The ratchet (CEO, 2026-12-17: "Report, then ratchet").
+#
+# Two classes the withdrawal above does not reach are frozen at their
+# 2026-12-17 size and may only shrink: quotations in perspective NARRATIVE
+# prose that no stored extract carries, and document-voice lines an episode
+# still SPEAKS after the page withdrew them. The baseline is
+# docs/data/history-quotes-baseline.json; the register beside it,
+# docs/data/history-quotes.csv, lists every quotation with its status.
+# A new id in either class fails, and so does a class total above the
+# baseline. A shrink passes with a note to lower the baseline.
+# --------------------------------------------------------------------------
+def ratchet_self_test() -> list[str]:
+    """Both directions must be able to fail, and a shrink must pass."""
+    from collections import Counter
+    out = []
+    nar, spk = QL.NARRATIVE, QL.SPOKEN
+    base = {nar: Counter({"aaaa": 1, "bbbb": 1}), spk: Counter({"cccc": 2, "dddd": 1})}
+    # (i) a new unverified narrative quotation, from a real narrative row
+    # built the way the register builds it.
+    planted_doc = {"slug": "planted-hearing", "perspectives": [
+        {"viewpoint": "Planted", "narrative": 'The envoy wrote that "nobody holds a copy of these words" and left.'}]}
+    q = QL.narrative_quotations(planted_doc)
+    if q != [("Planted", "nobody holds a copy of these words")]:
+        out.append(f"planted: a double-quoted narrative span must be found ({q})")
+    new_id = QL.quote_id("planted-hearing", "narrative", q[0][1] if q else "")
+    f, _ = QL.ratchet({nar: base[nar] + Counter({new_id: 1}), spk: base[spk]}, base)
+    if not any(new_id in x for x in f):
+        out.append(f"planted: a new unverified narrative quotation must fail the ratchet ({f})")
+    # (ii) one more withdrawn line spoken, both as a new id and as a repeat.
+    f, _ = QL.ratchet({nar: base[nar], spk: base[spk] + Counter({"eeee": 1})}, base)
+    if not any("eeee" in x for x in f) or not any("above the baseline" in x for x in f):
+        out.append(f"planted: a new withdrawn-but-spoken line must fail the ratchet ({f})")
+    f, _ = QL.ratchet({nar: base[nar], spk: base[spk] + Counter({"dddd": 1})}, base)
+    if not f:
+        out.append("planted: a withdrawn line spoken once more than the baseline must fail")
+    # A shrink in both classes passes, and says the baseline can be lowered.
+    f, notes = QL.ratchet({nar: Counter({"aaaa": 1}), spk: Counter({"cccc": 1})}, base)
+    if f or len(notes) != 2:
+        out.append(f"planted: a shrink must pass with two notes ({f}, {notes})")
+    return out
+
+
+def ratchet_end_to_end(baseline: dict) -> list[str]:
+    """The same two defects planted in a copy of a real event and script,
+    run through the register exactly as the gate runs it."""
+    import shutil
+    import tempfile
+    out = []
+    slug = "alexanders-conquests"
+    if not (EVENTS / f"{slug}.yaml").exists() or not (SCRIPTS / f"{slug}.txt").exists():
+        return out
+    with tempfile.TemporaryDirectory() as tmp:
+        ev_dir, sc_dir = Path(tmp) / "events", Path(tmp) / "scripts"
+        ev_dir.mkdir()
+        sc_dir.mkdir()
+        shutil.copy(SCRIPTS / f"{slug}.txt", sc_dir)
+        doc = yaml.safe_load((EVENTS / f"{slug}.yaml").read_text(encoding="utf-8"))
+        (ev_dir / f"{slug}.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True), encoding="utf-8")
+        base = QL.ratchet_sets(QL.register_rows(ev_dir, sc_dir))
+        if base[QL.NARRATIVE] - baseline[QL.NARRATIVE] or base[QL.SPOKEN] - baseline[QL.SPOKEN]:
+            out.append(f"end-to-end: the unplanted copy of {slug} already exceeds the baseline")
+        clean_yaml = (ev_dir / f"{slug}.yaml").read_text(encoding="utf-8")
+        doc["perspectives"][0]["narrative"] += ' A courtier said "the river remembers every king who crossed it."'
+        (ev_dir / f"{slug}.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True), encoding="utf-8")
+        f, _ = QL.ratchet(QL.ratchet_sets(QL.register_rows(ev_dir, sc_dir)), base)
+        if not f:
+            out.append("end-to-end: a quotation added to a real narrative passed the ratchet")
+        (ev_dir / f"{slug}.yaml").write_text(clean_yaml, encoding="utf-8")
+        script = (SCRIPTS / f"{slug}.txt").read_text(encoding="utf-8")
+        line = "M: If I were not Alexander, I would wish to be Diogenes."
+        (sc_dir / f"{slug}.txt").write_text(script.replace(line, line + "\n\n" + line.replace(
+            "Diogenes", "Diogenes, and I said so twice"), 1), encoding="utf-8")
+        f, _ = QL.ratchet(QL.ratchet_sets(QL.register_rows(ev_dir, sc_dir)), base)
+        if not any(QL.SPOKEN in x for x in f):
+            out.append("end-to-end: an unverified line added to a real script passed the ratchet")
+    return out
+
+
+def ratchet_gate() -> int:
+    fails = ratchet_self_test()
+    if not QL.BASELINE.exists():
+        fails.append(f"no baseline at {QL.BASELINE.relative_to(ROOT)}")
+    else:
+        fails += ratchet_end_to_end(QL.load_baseline())
+        rows = QL.register_rows()
+        labels = {r["id"]: f"{r['slug']}: {r['where']}: {r['quotation']}" for r in rows}
+        cur = QL.ratchet_sets(rows)
+        f, notes = QL.ratchet(cur, QL.load_baseline(), labels)
+        fails += f
+    if fails:
+        for f in fails:
+            print("FAIL ", f)
+        print("      verify the quotation against a stored extract "
+              "(data/history/evidence/<slug>/extracts/) or take it out; the baseline does not grow")
+        return 1
+    print(f"PASS  ratchet: {sum(cur[QL.NARRATIVE].values())} unverified narrative quotation(s), "
+          f"{sum(cur[QL.SPOKEN].values())} withdrawn line(s) still spoken, none above the baseline")
+    for n in notes:
+        print("note ", n)
+    return 0
+
+
 def main() -> int:
     self_test()
     if withdrawal_gate():
+        return 1
+    if ratchet_gate():
         return 1
     failures, unpinned, checked = [], [], 0
     for ledger_dir in sorted(p for p in EVIDENCE.glob("*") if (p / "extracts").is_dir()):
