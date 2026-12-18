@@ -205,8 +205,117 @@ def planted_after_cut() -> bool:
     return ok
 
 
+def planted_headline_audit() -> bool:
+    """CEO decision 4 (2026-12-17): a head F-1 would hold the edition on is
+    caught in Stage 2 (8f.1) and rewritten before export, with F-1's own
+    evidence and audit, so the two cannot disagree. A grounded head is left."""
+    import tempfile
+    from editorial import stage2
+    from editorial import grounding as G
+    from validation import rigor
+    ok = True
+
+    def check(cond: bool, msg: str) -> None:
+        nonlocal ok
+        print(f"{'PASS' if cond else 'FAIL'}: {msg}")
+        ok = ok and cond
+
+    body = ("The central bank raised its benchmark rate by half a point on Tuesday, the "
+            "third increase this quarter. Governor Adeyemi said the decision was "
+            "unanimous and that the committee would meet again in November. Mortgage "
+            "applications fell 12 percent in the week after the announcement, according "
+            "to the national lenders association. ") * 2
+    summary = ("The central bank raised its benchmark rate by half a point on Tuesday. "
+               "Mortgage applications fell 12 percent in the week after the announcement.")
+    build = Path(tempfile.mkdtemp(prefix="void-heads-"))
+    cards, arts = {}, {}
+    heads = {
+        "regen": "Central Bank Raises Benchmark Rate, Hitting 7,000,000 Savers",
+        "cut": "Central Bank Raises Benchmark Rate, Hitting 7,000,000 Savers",
+        "pre": "7,000,000 Savers Hit by Rate Rise",
+        "stuck": "7,000,000 Savers Hit by Rate Rise",
+        "clean": "Central Bank Raises Rate as Mortgage Applications Fall 12 Percent",
+        "norecord": "Central Bank Raises Benchmark Rate, Hitting 7,000,000 Savers",
+    }
+    for cid, head in heads.items():
+        rows = [{"id": f"{cid}-a{i}", "title": f"Central bank raises rate ({i})",
+                 "summary": "", "full_text": body} for i in range(3)]
+        arts[cid] = rows
+        cards[cid] = {"id": cid, "title": head, "summary": summary}
+        if cid != "norecord":
+            G.write_record(build, G.build_record(cid, rows, stage=G.STAGE_PRE))
+    pre_titles = {"pre": "Central Bank Raises Rate Half a Point",
+                  "stuck": "Bank Lifts Rate, 7,000,000 Affected"}
+
+    def f1_heads(cid: str) -> list:
+        """What the export's F-1 gate says about this card's head."""
+        r = rigor.audit_cluster(cards[cid], build, False)
+        return [f for f in r["findings"] if f["status"] == "confirmed"
+                and f["message"].startswith("headline ")]
+
+    check(all(f1_heads(c) for c in ("regen", "cut", "pre", "stuck")),
+          "F-1 confirms every planted head (headline states 7000000)")
+    check(not f1_heads("clean"), "F-1 is quiet on the grounded head")
+
+    calls = []
+
+    def regenerate(rows, cluster_title=None, revision_notes=None):
+        calls.append((rows[0]["id"].split("-")[0], tuple(revision_notes or ())))
+        cid = rows[0]["id"].split("-")[0]
+        if cid == "regen":
+            return {"headline": "Central Bank Raises Rate Half a Point in Third Increase",
+                    "summary": "ignored"}
+        # The house style writes "Seven Million" as 7,000,000: still wrong.
+        return {"headline": "Seven Million Savers Face Higher Payments", "summary": "ignored"}
+
+    store = _Store()
+    out = stage2.audit_headlines(store, list(heads), fresh_ids=set(), build_dir=build,
+                                 pre_titles=pre_titles, regenerate=regenerate,
+                                 cards=cards, articles=arts)
+    written = dict(store.writes)
+    check(cards["regen"]["title"] == "Central Bank Raises Rate Half a Point in Third Increase"
+          and written.get("regen") == {"title": cards["regen"]["title"]},
+          f"a failing head is regenerated once and stored ({cards['regen']['title']!r})")
+    check(cards["cut"]["title"] == "Central Bank Raises Benchmark Rate",
+          f"a regeneration that fails the audit falls back to the clause cut "
+          f"({cards['cut']['title']!r})")
+    check(cards["pre"]["title"] == pre_titles["pre"],
+          f"no clause to cut: the pre-Stage 2 title that passes is used ({cards['pre']['title']!r})")
+    check(cards["stuck"]["title"] == heads["stuck"] and "stuck" not in written,
+          "no grounded candidate: the head is left for the export gate to hold")
+    check(cards["clean"]["title"] == heads["clean"] and "clean" not in written,
+          "a grounded head is untouched")
+    check(cards["norecord"]["title"] == heads["norecord"] and "norecord" not in written,
+          "a head F-1 cannot confirm (no record) is untouched")
+    check(sorted(c for c, _ in calls) == ["cut", "pre", "regen", "stuck"]
+          and all(n and n[0].startswith("E-13: headline states 7000000") for _, n in calls),
+          f"one regeneration per failing card, told what was wrong ({len(calls)} calls)")
+    check((out["checked"], out["failing"], out["rewritten"], out["regenerated"],
+           out["clause_cut"], out["pre_stage2_title"], out["unresolved"],
+           out["unconfirmable"]) == (6, 4, 3, 1, 1, 1, 1, 1),
+          f"counters: {dict((k, v) for k, v in out.items() if k != 'rewrites')}")
+    check(not any(f1_heads(c) for c in ("regen", "cut", "pre", "clean")),
+          "F-1 is quiet on every rewritten head: Stage 2 and the export gate agree")
+    check(bool(f1_heads("stuck")), "the unresolved head still fails F-1: the hold stays the backstop")
+
+    # No model: the deterministic path alone.
+    cards["cut"]["title"] = heads["cut"]
+    store = _Store()
+    out = stage2.audit_headlines(store, ["cut"], fresh_ids=set(), build_dir=build,
+                                 regenerate=None, cards=cards, articles=arts)
+    check(cards["cut"]["title"] == "Central Bank Raises Benchmark Rate" and out["clause_cut"] == 1,
+          "with no model the clause cut alone repairs the head")
+    # A cut that leaves under four words or a joining word is not a head.
+    bad = [{"rule": "E-13", "message": "headline states 7000000, which appears in none"}]
+    check(stage2._cut_offending_clause("Rate Rises, 7,000,000 Hit", bad) is None
+          and stage2._cut_offending_clause("Bank Raises the Rate for, 7,000,000 Hit", bad) is None,
+          "the clause cut refuses a stub or a head ending on a joining word")
+    return ok
+
+
 def main() -> int:
     ok = planted_after_cut()
+    ok = planted_headline_audit() and ok
     tmp = Path(tempfile.mkdtemp(prefix="void-editorial-"))
     try:
         db = tmp / "state.db"
@@ -391,6 +500,18 @@ def main() -> int:
             ok = False
         else:
             print(f"PASS: Stage 2 wrote {m.group(1)} grounding records at 8f")
+        # CEO decision 4 (2026-12-17): the headline audit runs in Stage 2, after
+        # 8f's record and before the print, end to end (the planted cases are
+        # in planted_headline_audit; the harness heads are not judged here).
+        m = re.search(r"Headline audit: (\d+) heads read, (\d+) failing, (\d+) rewritten", out)
+        if not m or int(m.group(1)) == 0:
+            print("FAIL: Stage 2 did not run the 8f.1 headline audit")
+            ok = False
+        else:
+            print(f"PASS: Stage 2 ran the headline audit ({m.group(0)})")
+        if out.find("[8f.1] Headline audit") > out.find("Printed ") >= 0:
+            print("FAIL: the headline audit ran after the print archive")
+            ok = False
         m = re.search(r"grounding/: (\d+) cluster files .*?; (\d+) kept", export.stdout)
         if not m or int(m.group(2)) == 0:
             print("FAIL: the export rebuilt every grounding record instead of "
