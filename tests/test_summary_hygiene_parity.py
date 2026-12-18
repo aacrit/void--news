@@ -161,6 +161,14 @@ def rule_based_cases() -> list[tuple[str, bool]]:
         ("a sentence-case head is left as written",
          house_case("Israel's opposition wins in a landslide")
          == "Israel's opposition wins in a landslide"),
+        # 2026-12-11: "Seven Million" became "7,000,000", a figure no source
+        # carried, and E-13 held the whole edition on it.
+        ("whole millions stay in millions, as the sources write them",
+         house_case("Seven Million Flee Floods") == "7 Million Flee Floods"
+         and house_case("Police Recover Over Two Hundred Million Dollars")
+         == "Police Recover Over 200 Million Dollars"),
+        ("a figure that is not whole millions is still written in full",
+         house_case("Two Million Five Hundred Thousand Vote") == "2,500,000 Vote"),
     ]
 
 

@@ -117,6 +117,113 @@ def size_gate() -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Rule-based cards (CEO 2026-12-17)
+# ---------------------------------------------------------------------------
+# When the summary quota ran out, the floor printed source sentences verbatim
+# as Void's summary (cluster 0f05aef4, rank 15; 13 such cards in the twenty in
+# 30 days). Now a rule-based card (a) ranks after every written card, so it
+# enters the twenty only when fewer than twenty written cards exist, and (b)
+# prints as an attributed excerpt: one sentence, at most 30 words, the outlet
+# named, carried as `summary_kind: "excerpt"` + `excerpt_outlet`; or headline
+# only (`summary_kind: "headline_only"`, no summary). The order is set in ONE
+# place (pipeline/utils/display_window.py `written_first`, step 8d.7) and the
+# shape at export (pipeline/editorial/excerpt.py `normalize_card`). This gate
+# reads what is about to be committed.
+
+RULE_BASED = "rule_based"
+EXCERPT_MAX_WORDS = 30
+
+
+def _rule_based(c: dict) -> bool:
+    return (c.get("summary_tier") or "").strip() == RULE_BASED
+
+
+def excerpt_problems(clusters: list[dict], twenty: int) -> list[str]:
+    """Every breach of the rule among the displayed cards, as readable lines."""
+    shown = [c for c in clusters if displayable(c)]
+    out: list[str] = []
+    for i, c in enumerate(shown[:twenty], 1):
+        tag = f"#{i} {str(c.get('id'))[:8]} \"{(c.get('title') or '')[:50]}\""
+        kind = c.get("summary_kind")
+        if not _rule_based(c):
+            if kind or c.get("excerpt_outlet"):
+                out.append(f"{tag}: a written card marked summary_kind={kind!r}")
+            continue
+        # Within the twenty, as decided. Below it the export also carries
+        # non-candidates (never examined by Stage 2, so 8d.7 deliberately does
+        # not lift them over a rule-based survivor); judging those would hold
+        # an edition for keeping the "displayed is examined" invariant.
+        later = [j for j, d in enumerate(shown[i:twenty], i + 1) if not _rule_based(d)]
+        if later:
+            out.append(f"{tag}: rule-based, ranked above {len(later)} written "
+                       f"card(s) (first at #{later[0]})")
+        summary = (c.get("summary") or "").strip()
+        outlet = (c.get("excerpt_outlet") or "").strip()
+        if kind == "excerpt":
+            n = len(summary.split())
+            if not summary:
+                out.append(f"{tag}: an excerpt with no sentence")
+            if n > EXCERPT_MAX_WORDS:
+                out.append(f"{tag}: an excerpt of {n} words (max {EXCERPT_MAX_WORDS})")
+            if not outlet:
+                out.append(f"{tag}: an excerpt with no outlet named")
+        elif kind == "headline_only":
+            if summary:
+                out.append(f"{tag}: headline only, yet a summary is printed")
+        else:
+            out.append(f"{tag}: rule-based text with summary_kind={kind!r}, "
+                       f"which prints a source's prose as Void's summary")
+    return out
+
+
+def _excerpt_gate_self_test() -> bool:
+    """Each planted defect is caught, and the honest fill is not."""
+    def card(cid, tier, **kw):
+        c = {"id": cid, "title": f"Story {cid}", "source_count": 5,
+             "summary_tier": tier, "summary": "Void's own summary."}
+        c.update(kw)
+        return c
+
+    ex = dict(summary="The ministry said 40 people were evacuated from the "
+                      "flooded district overnight, and schools will stay shut.",
+              summary_kind="excerpt", excerpt_outlet="Reuters")
+    written = [card(f"w{i}", "flash") for i in range(3)]
+    honest = written + [card("r1", RULE_BASED, **ex),
+                        card("r2", RULE_BASED, summary="", summary_kind="headline_only")]
+    if excerpt_problems(honest, 5):
+        return False
+    planted = {
+        "above a written card": written[:1] + [card("r1", RULE_BASED, **ex)] + written[1:],
+        "no outlet": written + [card("r1", RULE_BASED, **{**ex, "excerpt_outlet": ""})],
+        "over 30 words": written + [card("r1", RULE_BASED, **{
+            **ex, "summary": " ".join(["word"] * 31) + "."})],
+        "prose in Void's voice": written + [card("r1", RULE_BASED)],
+        "headline only with text": written + [card("r1", RULE_BASED, summary_kind="headline_only")],
+        "written card marked excerpt": [card("w0", "flash", summary_kind="excerpt",
+                                             excerpt_outlet="AP")],
+    }
+    return all(excerpt_problems(rows, 5) for rows in planted.values())
+
+
+def excerpt_gate(clusters: list[dict], twenty: int) -> int:
+    if not _excerpt_gate_self_test():
+        print("FAIL  the rule-based card gate misses a planted defect")
+        return 1
+    problems = excerpt_problems(clusters, twenty)
+    rb = sum(1 for c in [c for c in clusters if displayable(c)][:twenty] if _rule_based(c))
+    if problems:
+        for p in problems:
+            print(f"FAIL  {p}")
+        print("      CEO 2026-12-17: a rule-based card ranks after every written card\n"
+              "      and prints as an attributed excerpt (at most 30 words, the\n"
+              "      outlet named) or headline only. Never as Void's summary.")
+        return 1
+    print(f"PASS  rule-based cards: {rb} in the twenty, each after every written "
+          f"card and attributed (or headline only)")
+    return 0
+
+
 def main(path: str | None = None) -> int:
     rc = size_gate()
     return feed_check(path) or rc
@@ -142,6 +249,12 @@ def feed_check(path: str | None = None) -> int:
     print(f"  displayable ({MIN_SOURCES}+ sources, real summary): {len(ok)}")
     print(f"  required by frontend/config/feed.json: {minimum}")
 
+    try:
+        twenty = int(json.loads(CONFIG.read_text(encoding="utf-8"))["displayed"])
+    except Exception:
+        twenty = minimum
+    excerpt_rc = excerpt_gate(clusters, twenty)
+
     if len(ok) < minimum:
         untiered = sum(1 for c in clusters
                        if (c.get("source_count") or 0) >= MIN_SOURCES
@@ -159,7 +272,7 @@ def feed_check(path: str | None = None) -> int:
         return 1
 
     print("\nPASS  the emitted feed can fill the front page")
-    return 0
+    return excerpt_rc
 
 
 if __name__ == "__main__":

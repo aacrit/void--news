@@ -8,6 +8,8 @@ import { hapticLight } from "../lib/haptics";
 import { BASE_PATH } from "../lib/utils";
 import CardSummary from "./CardSummary";
 import { withheldSummaryLine } from "../lib/summaryHygiene";
+import SourceExcerpt from "./SourceExcerpt";
+import { excerptView } from "../lib/excerpt";
 
 interface LeadStoryProps {
   story: Story;
@@ -72,7 +74,10 @@ export default function LeadStory({ story, rank = 0, onStoryClick, kbdFocused, t
         />
       </HeadingTag>
 
-      {story.summary?.trim() && (
+      {story.summary?.trim() && excerptView(story) && (
+        <p className={`${useSplit ? "lead-summary" : "lead-story__summary"} source-excerpt`}><SourceExcerpt {...story} /></p>
+      )}
+      {story.summary?.trim() && !excerptView(story) && (
         <p className={useSplit ? "lead-summary" : "lead-story__summary"}><CardSummary text={story.summary} max={useSplit ? 240 : 400} /></p>
       )}
       {!story.summary?.trim() && story.summaryWithheld && (

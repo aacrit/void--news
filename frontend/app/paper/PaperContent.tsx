@@ -9,6 +9,8 @@ import {
   splitDecks,
 } from "./paperUtils";
 import { withheldSummaryLine } from "../lib/summaryHygiene";
+import { excerptView } from "../lib/excerpt";
+import SourceExcerpt from "../components/SourceExcerpt";
 import PrintButton from "./PrintButton";
 import "./paper.css";
 
@@ -43,7 +45,11 @@ export interface PaperContentProps {
 /* --- One article ---------------------------------------------------------- */
 
 function Article({ story, tier }: { story: Story; tier: ArticleTier }) {
-  const { decks, body } = splitDecks(story.summary, tier);
+  // CEO 2026-12-17: a story no model wrote prints one source's sentence as
+  // that outlet's words, the same attribution as the front page, and never
+  // as decks or body copy in Void's voice.
+  const excerpt = excerptView(story);
+  const { decks, body } = excerpt ? { decks: [] as string[], body: "" } : splitDecks(story.summary, tier);
   const sigil = story.sigilData;
   // The front page's own word for this story (storyShapeLabel), so the
   // printed twenty cannot caption a story differently from its card.
@@ -72,7 +78,15 @@ function Article({ story, tier }: { story: Story; tier: ArticleTier }) {
         {count} {count === 1 ? "source": "sources"}
       </p>
 
-      {story.summaryWithheld && !body?.trim() ? (
+      {excerpt ? (
+        <p className="np-article__summary source-excerpt">
+          <SourceExcerpt
+            summary={story.summary}
+            summaryKind={story.summaryKind}
+            excerptOutlet={story.excerptOutlet}
+          />
+        </p>
+      ) : story.summaryWithheld && !body?.trim() ? (
         <p className="np-article__summary np-article__summary--withheld">
           {withheldSummaryLine(count)}
         </p>

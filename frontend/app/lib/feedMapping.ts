@@ -25,6 +25,7 @@ import type {
 } from "./types";
 import { isUnscoredTilt } from "./biasColors";
 import { cleanFeedSummary, isCSAMTopic } from "./summaryHygiene";
+import { excerptFieldsFromRow } from "./excerpt";
 
 /** Map pipeline category slugs (both fine-grained and desk) to display names. */
 /** bias_diversity.lean_buckets, in ladder order. Far left first, so the
@@ -86,7 +87,7 @@ export function deriveCoverageScore(sourceCount: number, factualRigor: number, c
 
 /** Field sets for the story_clusters feed query. Shared with serverFeed. */
 export const FEED_ENRICHED_FIELDS =
-  "id,title,summary,summary_tier,category,section,sections,importance_score,source_count,first_published,last_updated,divergence_score,headline_rank,coverage_velocity,bias_diversity,consensus_points,divergence_points,rank_world,claim_consensus,cached_image_url,is_international,is_headline,headline_confidence";
+  "id,title,summary,summary_tier,summary_kind,excerpt_outlet,category,section,sections,importance_score,source_count,first_published,last_updated,divergence_score,headline_rank,coverage_velocity,bias_diversity,consensus_points,divergence_points,rank_world,claim_consensus,cached_image_url,is_international,is_headline,headline_confidence";
 export const FEED_BASE_FIELDS =
   "id,title,summary,category,section,sections,importance_score,source_count,first_published,last_updated";
 
@@ -116,6 +117,11 @@ export function clusterHasRealSummary(
   // the mapper). They stay in the feed for news value, so keep the card even
   // when its summary is raw/unsummarized -- we never emit its body regardless.
   if (isCSAMTopic(`${title} ${rawSummary}`)) return true;
+  // CEO 2026-12-17: a rule-based card is always a card. It prints as an
+  // attributed excerpt (the outlet's own sentence, named) or as headline and
+  // sources, never as Void's summary (lib/excerpt.ts). Mirrors
+  // pipeline/utils/display_window.py is_displayable.
+  if (usingEnriched && cluster.summary_tier === "rule_based") return true;
   // Empty after hygiene = raw excerpt or genuinely blank -> not a real summary.
   if (cleanFeedSummary(rawSummary, title).trim().length === 0) return false;
   if (usingEnriched) {
@@ -250,15 +256,22 @@ export function mapClustersToStories(
     // CSAM gate: a child-sexual-abuse story renders headline + sources only. The
     // body (generated OR scraped) is never emitted, so blank it entirely here.
     const summaryWithheld = isCSAMTopic(`${safeTitle} ${rawSummaryText}`);
+    // A rule-based row: the excerpt, verbatim, with its outlet, or nothing.
+    // Read from the data (summary_kind, excerpt_outlet), never from the text.
+    const excerpt = excerptFieldsFromRow(cluster);
     const safeSummary = summaryWithheld
       ? ""
-      : cleanFeedSummary(rawSummaryText, safeTitle);
+      : excerpt.summaryKind
+        ? excerpt.summary ?? ""
+        : cleanFeedSummary(rawSummaryText, safeTitle);
 
     return {
       id: cluster.id,
       title: safeTitle,
       summary: safeSummary,
       summaryWithheld,
+      ...(excerpt.summaryKind ? { summaryKind: excerpt.summaryKind } : {}),
+      ...(excerpt.excerptOutlet ? { excerptOutlet: excerpt.excerptOutlet } : {}),
       source: {
         name: "Multiple Sources",
         count: sourceCount,

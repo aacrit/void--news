@@ -205,8 +205,195 @@ def planted_after_cut() -> bool:
     return ok
 
 
+def planted_headline_audit() -> bool:
+    """CEO decision 4 (2026-12-17): a head F-1 would hold the edition on is
+    caught in Stage 2 (8f.1) and rewritten before export, with F-1's own
+    evidence and audit, so the two cannot disagree. A grounded head is left."""
+    import tempfile
+    from editorial import stage2
+    from editorial import grounding as G
+    from validation import rigor
+    ok = True
+
+    def check(cond: bool, msg: str) -> None:
+        nonlocal ok
+        print(f"{'PASS' if cond else 'FAIL'}: {msg}")
+        ok = ok and cond
+
+    body = ("The central bank raised its benchmark rate by half a point on Tuesday, the "
+            "third increase this quarter. Governor Adeyemi said the decision was "
+            "unanimous and that the committee would meet again in November. Mortgage "
+            "applications fell 12 percent in the week after the announcement, according "
+            "to the national lenders association. ") * 2
+    summary = ("The central bank raised its benchmark rate by half a point on Tuesday. "
+               "Mortgage applications fell 12 percent in the week after the announcement.")
+    build = Path(tempfile.mkdtemp(prefix="void-heads-"))
+    cards, arts = {}, {}
+    heads = {
+        "regen": "Central Bank Raises Benchmark Rate, Hitting 7,000,000 Savers",
+        "cut": "Central Bank Raises Benchmark Rate, Hitting 7,000,000 Savers",
+        "pre": "7,000,000 Savers Hit by Rate Rise",
+        "stuck": "7,000,000 Savers Hit by Rate Rise",
+        "clean": "Central Bank Raises Rate as Mortgage Applications Fall 12 Percent",
+        "norecord": "Central Bank Raises Benchmark Rate, Hitting 7,000,000 Savers",
+    }
+    for cid, head in heads.items():
+        rows = [{"id": f"{cid}-a{i}", "title": f"Central bank raises rate ({i})",
+                 "summary": "", "full_text": body} for i in range(3)]
+        arts[cid] = rows
+        cards[cid] = {"id": cid, "title": head, "summary": summary}
+        if cid != "norecord":
+            G.write_record(build, G.build_record(cid, rows, stage=G.STAGE_PRE))
+    pre_titles = {"pre": "Central Bank Raises Rate Half a Point",
+                  "stuck": "Bank Lifts Rate, 7,000,000 Affected"}
+
+    def f1_heads(cid: str) -> list:
+        """What the export's F-1 gate says about this card's head."""
+        r = rigor.audit_cluster(cards[cid], build, False)
+        return [f for f in r["findings"] if f["status"] == "confirmed"
+                and f["message"].startswith("headline ")]
+
+    check(all(f1_heads(c) for c in ("regen", "cut", "pre", "stuck")),
+          "F-1 confirms every planted head (headline states 7000000)")
+    check(not f1_heads("clean"), "F-1 is quiet on the grounded head")
+
+    calls = []
+
+    def regenerate(rows, cluster_title=None, revision_notes=None):
+        calls.append((rows[0]["id"].split("-")[0], tuple(revision_notes or ())))
+        cid = rows[0]["id"].split("-")[0]
+        if cid == "regen":
+            return {"headline": "Central Bank Raises Rate Half a Point in Third Increase",
+                    "summary": "ignored"}
+        # A regenerated head that is still wrong: 700,000 is in no source.
+        return {"headline": "Seven Hundred Thousand Savers Face Higher Payments", "summary": "ignored"}
+
+    store = _Store()
+    out = stage2.audit_headlines(store, list(heads), fresh_ids=set(), build_dir=build,
+                                 pre_titles=pre_titles, regenerate=regenerate,
+                                 cards=cards, articles=arts)
+    written = dict(store.writes)
+    check(cards["regen"]["title"] == "Central Bank Raises Rate Half a Point in Third Increase"
+          and written.get("regen") == {"title": cards["regen"]["title"]},
+          f"a failing head is regenerated once and stored ({cards['regen']['title']!r})")
+    check(cards["cut"]["title"] == "Central Bank Raises Benchmark Rate",
+          f"a regeneration that fails the audit falls back to the clause cut "
+          f"({cards['cut']['title']!r})")
+    check(cards["pre"]["title"] == pre_titles["pre"],
+          f"no clause to cut: the pre-Stage 2 title that passes is used ({cards['pre']['title']!r})")
+    check(cards["stuck"]["title"] == heads["stuck"] and "stuck" not in written,
+          "no grounded candidate: the head is left for the export gate to hold")
+    check(cards["clean"]["title"] == heads["clean"] and "clean" not in written,
+          "a grounded head is untouched")
+    check(cards["norecord"]["title"] == heads["norecord"] and "norecord" not in written,
+          "a head F-1 cannot confirm (no record) is untouched")
+    check(sorted(c for c, _ in calls) == ["cut", "pre", "regen", "stuck"]
+          and all(n and n[0].startswith("E-13: headline states 7000000") for _, n in calls),
+          f"one regeneration per failing card, told what was wrong ({len(calls)} calls)")
+    check((out["checked"], out["failing"], out["rewritten"], out["regenerated"],
+           out["clause_cut"], out["pre_stage2_title"], out["unresolved"],
+           out["unconfirmable"]) == (6, 4, 3, 1, 1, 1, 1, 1),
+          f"counters: {dict((k, v) for k, v in out.items() if k != 'rewrites')}")
+    check(not any(f1_heads(c) for c in ("regen", "cut", "pre", "clean")),
+          "F-1 is quiet on every rewritten head: Stage 2 and the export gate agree")
+    check(bool(f1_heads("stuck")), "the unresolved head still fails F-1: the hold stays the backstop")
+
+    # No model: the deterministic path alone.
+    cards["cut"]["title"] = heads["cut"]
+    store = _Store()
+    out = stage2.audit_headlines(store, ["cut"], fresh_ids=set(), build_dir=build,
+                                 regenerate=None, cards=cards, articles=arts)
+    check(cards["cut"]["title"] == "Central Bank Raises Benchmark Rate" and out["clause_cut"] == 1,
+          "with no model the clause cut alone repairs the head")
+    # A cut that leaves under four words or a joining word is not a head.
+    bad = [{"rule": "E-13", "message": "headline states 7000000, which appears in none"}]
+    check(stage2._cut_offending_clause("Rate Rises, 7,000,000 Hit", bad) is None
+          and stage2._cut_offending_clause("Bank Raises the Rate for, 7,000,000 Hit", bad) is None,
+          "the clause cut refuses a stub or a head ending on a joining word")
+    return ok
+
+
+def planted_excerpt() -> bool:
+    """CEO 2026-12-17: a rule-based card is an attributed excerpt and ranks
+    after every written card. Pure, so it runs without the harness."""
+    from editorial import excerpt as ex
+    from utils.display_window import is_displayable, written_first, written_first_ranks
+    ok = True
+
+    def check(cond: bool, msg: str) -> None:
+        nonlocal ok
+        print(f"{'PASS' if cond else 'FAIL'}: {msg}")
+        ok = ok and cond
+
+    lede = ("Floodwaters forced the evacuation of about 40,000 residents from the "
+            "river district on Tuesday, the regional governor said.")
+    arts = [
+        # Off-topic, top tier, earliest: never chosen over an on-topic member.
+        {"id": "a0", "title": "Archaeologists find Roman coins", "source_name": "AP",
+         "tier": "us_major", "published_at": "2026-12-17T01:00:00Z", "url": "https://x/0",
+         "full_text": "Archaeologists working near the old harbour found a hoard of Roman "
+                      "coins buried under a collapsed wall, the museum said on Monday."},
+        # On-topic, but a dash in the lede, so the next source is tried.
+        {"id": "a1", "title": "Flood evacuation ordered in river district", "source_name": "Wire One",
+         "tier": "us_major", "published_at": "2026-12-17T02:00:00Z", "url": "https://x/1",
+         "full_text": "RIVERTON \u2014 Floodwaters forced tens of thousands of residents from "
+                      "their homes on Tuesday as the river rose past its record."},
+        {"id": "a2", "title": "Flood evacuation in river district", "source_name": "The Daily",
+         "tier": "international", "published_at": "2026-12-17T03:00:00Z", "url": "https://x/2",
+         "full_text": lede + " Schools were closed. More rain is due."},
+    ]
+    pick = ex.pick_attributed_excerpt(arts, "Flood Forces Evacuation of River District")
+    check(bool(pick) and pick["text"] == lede and pick["outlet"] == "The Daily",
+          f"excerpt: the first qualifying FIRST sentence, verbatim, with its outlet ({pick and pick['outlet']})")
+    check(ex.pick_attributed_excerpt(list(reversed(arts)), "Flood Forces Evacuation of River District") == pick,
+          "excerpt: the choice does not depend on fetch order")
+    for bad, why in (("Officials said it was notable that 40 homes flooded in the district overnight.", "kill list"),
+                     ("Flooding hit the town.", "under 12 words"),
+                     (" ".join(["Residents"] + ["waited"] * 30) + ".", "over 30 words"),
+                     ("Floodwaters forced the evacuation of thousands of residents from the river district on", "not a sentence")):
+        check(bool(ex.sentence_problems(bad)), f"excerpt refuses a planted sentence: {why}")
+    none = ex.floor_payload([{"id": "z", "title": "t", "source_name": "X", "full_text": "Too short."}], "t")
+    check(none == {"summary": "", "summary_tier": "rule_based", "summary_kind": "headline_only",
+                   "excerpt_outlet": None},
+          "excerpt: no qualifying sentence means headline and sources only")
+    check(ex.first_sentence("The U.S. Senate voted 52 to 48 on Tuesday to confirm the nominee "
+                            "after a long debate. Then it adjourned.")
+          .endswith("after a long debate."), "excerpt: an abbreviation does not end the sentence")
+
+    # Export normalization: legacy rule-based prose (no kind) is never served.
+    legacy = {"summary_tier": "rule_based", "summary": "A sentence lifted from a source."}
+    ex.normalize_card(legacy)
+    check(legacy["summary"] == "" and legacy["summary_kind"] == "headline_only",
+          "normalize: legacy rule-based prose becomes headline only")
+    stale = {"summary_tier": "flash", "summary": "Void's.", "summary_kind": "excerpt", "excerpt_outlet": "AP"}
+    ex.normalize_card(stale)
+    check("summary_kind" not in stale and "excerpt_outlet" not in stale,
+          "normalize: a written card loses a stale excerpt marking")
+    unattributed = {"summary_tier": "rule_based", "summary": lede, "summary_kind": "excerpt", "excerpt_outlet": ""}
+    check(bool(ex.card_problems(unattributed)), "normalize: an excerpt with no outlet is a breach")
+
+    # The order: one stable partition, values re-dealt, sentinel untouched.
+    rows = [{"id": "w1", "rank_world": 90.0, "summary_tier": "flash"},
+            {"id": "r1", "rank_world": 80.0, "summary_tier": "rule_based"},
+            {"id": "w2", "rank_world": 70.0, "summary_tier": "flash-lite"},
+            {"id": "r2", "rank_world": 60.0, "summary_tier": "rule_based"},
+            {"id": "w3", "rank_world": 50.0, "summary_tier": "flash"},
+            {"id": "dup", "rank_world": -1.0, "summary_tier": "flash"}]
+    check([r["id"] for r in written_first(rows)] == ["w1", "w2", "w3", "dup", "r1", "r2"],
+          "order: written_first is a stable partition")
+    moves = written_first_ranks(rows)
+    check(moves == {"w2": 80.0, "w3": 70.0, "r1": 60.0, "r2": 50.0},
+          f"order: rank values re-dealt so every written card ranks first ({moves})")
+    check(is_displayable({"source_count": 4, "title": "t", "summary": "",
+                          "summary_tier": "rule_based", "summary_kind": "headline_only"}),
+          "display window: a headline-only rule-based card is still a card")
+    return ok
+
+
 def main() -> int:
     ok = planted_after_cut()
+    ok = planted_headline_audit() and ok
+    ok = planted_excerpt() and ok
     tmp = Path(tempfile.mkdtemp(prefix="void-editorial-"))
     try:
         db = tmp / "state.db"
@@ -234,6 +421,23 @@ def main() -> int:
                 out.setdefault(r["cluster_id"], set()).add(r["article_id"])
             conn.close()
             return out
+
+        # CEO 2026-12-17, end to end: two bench cards lose their summary, so
+        # with no model the floor (8d.6) must write them as attributed
+        # excerpts (or headline only) and 8d.7 must rank them after every
+        # written card. Taken from ranks 2 and 4 so the planted defect (a
+        # rule-based card above written ones) is what the run has to undo.
+        _conn = sqlite3.connect(db)
+        _top = [r[0] for r in _conn.execute(
+            "SELECT id FROM story_clusters c WHERE source_count >= 3 AND "
+            "EXISTS (SELECT 1 FROM cluster_articles a WHERE a.cluster_id = c.id) "
+            "ORDER BY CAST(rank_world AS REAL) DESC LIMIT 4")]
+        planted_rb = [_top[1], _top[3]] if len(_top) >= 4 else []
+        for _cid in planted_rb:
+            _conn.execute("UPDATE story_clusters SET summary = NULL, summary_tier = NULL, "
+                          "summary_article_hash = NULL WHERE id = ?", (_cid,))
+        _conn.commit()
+        _conn.close()
 
         before = membership()
         stage = run([sys.executable, "pipeline/main.py", "--editorial-only"], env)
@@ -391,6 +595,18 @@ def main() -> int:
             ok = False
         else:
             print(f"PASS: Stage 2 wrote {m.group(1)} grounding records at 8f")
+        # CEO decision 4 (2026-12-17): the headline audit runs in Stage 2, after
+        # 8f's record and before the print, end to end (the planted cases are
+        # in planted_headline_audit; the harness heads are not judged here).
+        m = re.search(r"Headline audit: (\d+) heads read, (\d+) failing, (\d+) rewritten", out)
+        if not m or int(m.group(1)) == 0:
+            print("FAIL: Stage 2 did not run the 8f.1 headline audit")
+            ok = False
+        else:
+            print(f"PASS: Stage 2 ran the headline audit ({m.group(0)})")
+        if out.find("[8f.1] Headline audit") > out.find("Printed ") >= 0:
+            print("FAIL: the headline audit ran after the print archive")
+            ok = False
         m = re.search(r"grounding/: (\d+) cluster files .*?; (\d+) kept", export.stdout)
         if not m or int(m.group(2)) == 0:
             print("FAIL: the export rebuilt every grounding record instead of "
@@ -460,6 +676,46 @@ def main() -> int:
             ok = False
         else:
             print(f"PASS: all {len(displayed)} displayed cards carry a summary tier")
+
+        # 6c. CEO 2026-12-17: the planted rule-based cards were written as
+        #     attributed excerpts (or headline only) and rank after every
+        #     written card; the pre-commit gate agrees.
+        from test_feed_buildable import excerpt_problems
+        if "[8d.7] Written cards first" not in out:
+            print("FAIL: step 8d.7 (written cards first) did not run")
+            ok = False
+        by_id = {c["id"]: c for c in feed}
+        planted = [by_id.get(cid) for cid in planted_rb]
+        kinds = [(c or {}).get("summary_kind") for c in planted]
+        if not planted_rb or any(c is None for c in planted) or any(
+                (c.get("summary_tier") or "") != "rule_based" for c in planted):
+            print(f"FAIL: the planted cards did not come back rule-based ({kinds})")
+            ok = False
+        elif not all(k in ("excerpt", "headline_only") for k in kinds):
+            print(f"FAIL: a rule-based card shipped as Void's summary ({kinds})")
+            ok = False
+        else:
+            print(f"PASS: the floor wrote the planted cards as {kinds}"
+                  + "".join(f"; From {c['excerpt_outlet']}: {c['summary'][:60]!r}"
+                            for c in planted if c.get("summary_kind") == "excerpt"))
+        probs = excerpt_problems(feed, DISPLAYED)
+        if probs:
+            print(f"FAIL: rule-based order or shape in the export: {probs[:3]}")
+            ok = False
+        else:
+            print("PASS: no rule-based card ranks above a written card in the twenty")
+        # Over the bench itself (the export's rows above the first non-candidate
+        # cannot be told apart here, so the planted pair is judged directly):
+        # every written card the run examined sits above both planted cards.
+        pos = {c["id"]: i for i, c in enumerate(feed)}
+        rb_pos = [pos[c] for c in planted_rb if c in pos]
+        written_after = [c["title"][:40] for c in feed
+                         if (c.get("summary_tier") or "") not in ("", "rule_based")
+                         and rb_pos and pos[c["id"]] > min(rb_pos)
+                         and c["id"] in after]
+        if written_after:
+            print(f"FAIL: written cards rank below a planted rule-based card: {written_after[:3]}")
+            ok = False
 
         # 7. The export carries the fields the offline replay harness needs.
         for field in ("content_type", "disaster_severity"):

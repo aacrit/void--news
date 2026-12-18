@@ -45,6 +45,17 @@ if _SQLITE_PATH:
         # pipeline_state.db already has, so additive columns are applied here
         # with a guarded ALTER (SQLite has no ADD COLUMN IF NOT EXISTS).
         _ADDITIVE_COLUMNS = {
+            # CEO 2026-12-17: a rule-based card prints as an attributed
+            # excerpt ('excerpt' + the outlet) or headline only, carried
+            # explicitly (pipeline/editorial/excerpt.py).
+            "story_clusters": {
+                "summary_kind": "TEXT",
+                "excerpt_outlet": "TEXT",
+            },
+            "printed_stories": {
+                "summary_kind": "TEXT",
+                "excerpt_outlet": "TEXT",
+            },
             "daily_briefs": {
                 "audio_chapters": "TEXT",       # radio show chapters (JSON), 2026-09-18
                 "news_start_seconds": "REAL",   # where STORY 1 begins, 2026-09-18

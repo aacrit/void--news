@@ -734,6 +734,23 @@
   opacity: 0.5;
 }
 
+/* The attributed excerpt (CEO 2026-12-17, lib/excerpt.ts): a card no model
+   wrote prints one source's sentence as that outlet's words. The label is
+   the meta voice, small and plain; the sentence keeps the surface's own
+   type and sits in quotation marks. Full secondary ink on both so the
+   attribution clears AA in both schemes; it is a statement, not a hint. */
+.source-excerpt__from {
+  font-family: var(--font-meta);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-secondary);
+}
+
+.source-excerpt__text {
+  color: var(--fg-secondary);
+}
+
 /* CSAM gate: the summary is withheld on purpose, and the card says so.
    Full secondary ink, not the pending line's half opacity: this is a
    statement to read, and it has to clear AA in both schemes. */

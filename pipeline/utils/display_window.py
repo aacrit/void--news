@@ -14,6 +14,12 @@ Mirror of the TypeScript, in order:
   2. CSAM topic -> keep (headline + sources)     (clusterHasRealSummary)
   3. clean_feed_summary(summary) empty -> drop   (raw excerpt, or nothing left)
   4. summary_tier null/blank -> drop             (never summarized)
+  (2b. summary_tier rule_based -> keep: an attributed excerpt, or headline
+       plus sources. CEO 2026-12-17, see editorial/excerpt.py)
+
+The ORDER rule lives here too (`written_first`): a rule-based card ranks after
+every written (LLM-tier) card, so it reaches the top twenty only when fewer
+than twenty written cards exist.
 
 The pre-summary passes (8d, 8d.6) deliberately do NOT use this predicate for
 their window: they are the passes that create the summary, so they count
@@ -39,12 +45,56 @@ def is_displayable(row: dict) -> bool:
     summary = row.get("summary") or ""
     if is_csam_topic(f"{title} {summary}"):
         return True
+    tier = (row.get("summary_tier") or "").strip()
+    if tier == RULE_BASED_TIER:
+        # Always a card: the export (editorial/excerpt.normalize_card) prints
+        # it as an attributed excerpt when it is a valid one, and as headline
+        # plus sources otherwise. Its text is never Void's summary.
+        return True
     if not clean_feed_summary(summary, title).strip():
         return False
-    tier = (row.get("summary_tier") or "").strip()
     if not tier:
         return False
     return True
+
+
+RULE_BASED_TIER = "rule_based"
+
+
+def is_rule_based(row: dict) -> bool:
+    return (row.get("summary_tier") or "").strip() == RULE_BASED_TIER
+
+
+def written_first(rows: Iterable[dict]) -> list[dict]:
+    """`rows` (in rank order) with every rule-based card moved after every
+    written card, each group keeping its own order.
+
+    That one stable partition IS the CEO rule of 2026-12-17: a rule-based card
+    enters the top twenty only when fewer than twenty written cards exist,
+    and otherwise ranks after all of them (it can still land in the "More
+    stories" band, ranks 21-30, which prints headlines only).
+    """
+    rows = list(rows)
+    return [r for r in rows if not is_rule_based(r)] + [r for r in rows if is_rule_based(r)]
+
+
+def written_first_ranks(rows: Iterable[dict]) -> dict:
+    """{id: rank_world} that puts `rows` in `written_first` order.
+
+    The rows' own rank values are re-dealt in the new order (highest value to
+    the first row), so the SET of values is unchanged: the bench stays exactly
+    as far above every non-candidate as step 8d.5 lifted it. Rows at a negative
+    sentinel (a removed near-duplicate) are left out and keep their value.
+    Returns only the ids whose value changes.
+    """
+    live = [r for r in rows if (r.get("rank_world") or 0) >= 0]
+    live.sort(key=lambda r: r.get("rank_world") or 0, reverse=True)
+    values = [r.get("rank_world") or 0 for r in live]
+    out = {}
+    for r, v in zip(written_first(live), values):
+        if abs((r.get("rank_world") or 0) - v) > 1e-9:
+            out[r["id"]] = v
+    return out
 
 
 def filter_displayable(rows: Iterable[dict], limit: int,

@@ -498,6 +498,8 @@ export default function DeepDive({
             <DeepDiveSummary
               summary={story.summary}
               withheld={story.summaryWithheld}
+              summaryKind={story.summaryKind}
+              excerptOutlet={story.excerptOutlet}
               sourceCount={story.source.count}
               disputed={deepDive?.claimConsensus?.disputed_details}
             />

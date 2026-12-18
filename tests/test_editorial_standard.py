@@ -948,7 +948,76 @@ def test_e13_title_case_head_is_not_one_long_name() -> None:
     print("PASS  E-13 reads names, not Title Case, in a head, and still catches a moved number")
 
 
+def test_csam_gate_reads_the_cluster_not_one_passing_mention() -> None:
+    """CEO 2026-12-17: the CSAM gate (P0 legal) fires on the cluster's title, or
+    on a quarter of its members' titles or summaries (ceil(n/4), minimum 1). One
+    passing mention in one member's BODY blanked a 23-source story on
+    2026-12-16 (the Comey card, `[csam-gate] story 53354f13 blocked`)."""
+    import importlib
+    pipeline = str(ROOT / "pipeline")
+    if pipeline not in sys.path:
+        sys.path.insert(0, pipeline)
+    cs = importlib.import_module("summarizer.cluster_summarizer")
+    topic = "Prosecutors charged the suspect with possessing child sexual abuse material."
+    assert cs.is_csam_topic(topic), "the planted topic sentence must match the regex"
+
+    def members(n, *, title_hits=0, summary_hits=0, body_hits=0):
+        out = []
+        for i in range(n):
+            out.append({
+                "title": (f"Suspect charged over child sexual abuse material ({i})"
+                          if i < title_hits else f"Former FBI director indicted ({i})"),
+                "summary": topic if i < summary_hits else "A grand jury returned the charges.",
+                "full_text": ("The indictment runs to two pages. " +
+                              (topic if i < body_hits else "")),
+            })
+        return out
+
+    comey = "Former FBI Director James Comey Indicted by Federal Grand Jury"
+    # The Comey shape: 23 members, one body mentions the topic in passing.
+    assert not cs._cluster_is_csam(comey, members(23, body_hits=1)), \
+        "one body mention still blocks a 23-source story"
+    # Even every body mentioning it is not the cluster's subject: bodies are not read.
+    assert not cs._cluster_is_csam(comey, members(23, body_hits=23))
+    # The cluster title names the topic: blocks whatever the members say.
+    assert cs._cluster_is_csam("Man Charged With Possessing Child Sexual Abuse Material",
+                               members(23))
+    # 6 of 23 member titles (ceil(23/4) = 6): blocks; 5 of 23: does not.
+    assert cs._cluster_is_csam(comey, members(23, title_hits=6)), "6 of 23 titles must block"
+    assert not cs._cluster_is_csam(comey, members(23, title_hits=5))
+    # Titles and summaries count together, one per member.
+    mixed = members(23, title_hits=3)
+    for a in mixed[3:6]:
+        a["summary"] = topic
+    assert cs._cluster_is_csam(comey, mixed), "3 titles + 3 summaries of 23 must block"
+    # A 1-member cluster with a matching summary blocks (the quorum never falls to 0).
+    assert cs._cluster_is_csam("Court Hearing Set", members(1, summary_hits=1))
+    # Up to four members, one match blocks; five need two.
+    assert [cs._csam_member_quorum(n) for n in (1, 2, 3, 4, 5, 8, 9, 23)] == \
+        [1, 1, 1, 1, 2, 2, 3, 6]
+    assert cs._cluster_is_csam("Court Hearing Set", members(4, title_hits=1))
+    assert not cs._cluster_is_csam("Court Hearing Set", members(5, title_hits=1))
+    # No members, no title match: nothing to block on.
+    assert not cs._cluster_is_csam("Court Hearing Set", [])
+    # The single-cluster chokepoint returns the blocked result for a CSAM cluster
+    # and never calls the model (is_available is forced True; a call would raise).
+    saved = (cs.is_available, cs._smart_generate_json)
+    try:
+        cs.is_available = lambda: True
+
+        def _no_call(*_a, **_k):
+            raise AssertionError("a CSAM cluster reached the model")
+        cs._smart_generate_json = _no_call
+        res = cs.summarize_cluster(members(1, summary_hits=1), cluster_title="Court Hearing Set")
+        assert res and res.get("_csam_blocked") and res["summary"] == "", res
+    finally:
+        cs.is_available, cs._smart_generate_json = saved
+    print("PASS  CSAM gate: title or a quarter of member titles/summaries blocks; "
+          "one body mention in 23 does not")
+
+
 ALL_TESTS = (
+    test_csam_gate_reads_the_cluster_not_one_passing_mention,
     test_e13_catches_a_fabricated_number,
     test_e13_appositive_age_is_attached_to_its_name,
     test_e13_title_case_head_is_not_one_long_name,

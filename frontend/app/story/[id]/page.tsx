@@ -122,7 +122,10 @@ export async function generateMetadata(
   }
   const title = `${row.title} | Void News`;
   const description = clip(
-    row.summary || `Cross-source bias analysis of "${row.title}" across ${row.source_count} outlets.`,
+    // An excerpt is an outlet's sentence, not Void's: never this page's own
+    // description (CEO 2026-12-17).
+    (row.summary_tier !== "rule_based" && row.summary) ||
+      `Cross-source bias analysis of "${row.title}" across ${row.source_count} outlets.`,
     160,
   );
   const url = `${SITE_URL}${storyHref(row.id)}`;
@@ -222,7 +225,8 @@ export default async function StoryPage(
     "@type": "NewsArticle",
     headline: row.title,
     description: clip(
-      row.summary || `Cross-source bias analysis of "${row.title}".`,
+      (row.summary_tier !== "rule_based" && row.summary) ||
+        `Cross-source bias analysis of "${row.title}".`,
       200,
     ),
     datePublished: iso,

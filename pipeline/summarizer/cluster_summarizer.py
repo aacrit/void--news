@@ -1489,16 +1489,34 @@ def is_csam_topic(text: str) -> bool:
     return bool(_CSAM_TOPIC_RE.search(text))
 
 
+def _csam_member_quorum(n_members: int) -> int:
+    """How many members must be about the topic for the cluster to be: a
+    quarter, rounded up, and never fewer than one (so a cluster of one to four
+    articles blocks on a single matching member)."""
+    return max(1, -(-int(n_members) // 4))
+
+
 def _cluster_is_csam(cluster_title: str | None, articles: list[dict]) -> bool:
-    """A cluster is CSAM-topic when its title OR any member article's title /
-    summary / full_text matches is_csam_topic."""
+    """A cluster is CSAM-topic when its title matches is_csam_topic, OR at
+    least a quarter of its members (ceil(n/4), minimum 1) match on their own
+    title or summary.
+
+    CEO 2026-12-17. Until then ANY member's title, summary or full_text was
+    enough, and on 2026-12-16 one passing mention in one member's body blanked
+    a 23-source story (the Comey card). A body is no longer read: what a
+    member is ABOUT is its headline and its standfirst. A cluster genuinely
+    about the topic still blocks: its own title says so, or its members' do
+    (one member of a cluster of up to four, 6 of 23).
+    """
     if is_csam_topic(cluster_title or ""):
         return True
-    for a in articles or []:
-        for k in ("title", "summary", "full_text"):
-            if is_csam_topic(str(a.get(k) or "")):
-                return True
-    return False
+    members = [a for a in (articles or []) if a]
+    if not members:
+        return False
+    hits = sum(1 for a in members
+               if is_csam_topic(str(a.get("title") or ""))
+               or is_csam_topic(str(a.get("summary") or "")))
+    return hits >= _csam_member_quorum(len(members))
 
 
 def _csam_blocked_result(cluster_title: str | None, articles: list[dict]) -> dict:
@@ -3390,13 +3408,14 @@ def ensure_top50_summary_floor(supabase, edition: str = "world", limit: int = _F
     applying the same source_count>=3 window as the homepage), skipping op-eds and
     cards that already carry a summary_tier:
 
-      Pass 1 (fast, NO LLM): for EVERY still-null card, immediately write a clean,
-        on-topic rule-based summary from the member articles (clustering's
-        _generate_cluster_summary, which selects an on-topic member and runs the
-        CMS/byline/dateline/truncation sanitizer) + a normalized headline, stamped
-        tier='rule_based' (migration 071). When no usable article text exists it
-        falls back to the normalized headline itself, so the card NEVER renders a
-        raw excerpt. This pass completes in seconds and guarantees non-null
+      Pass 1 (fast, NO LLM): for EVERY still-null card, immediately write an
+        ATTRIBUTED EXCERPT (CEO 2026-12-17, editorial/excerpt.py): one verbatim
+        first sentence of one source, 12 to 30 words, with the outlet named
+        (summary_kind='excerpt', excerpt_outlet), or headline and sources only
+        (summary_kind='headline_only', empty summary) when no source sentence
+        qualifies; plus a normalized headline, stamped tier='rule_based'. It is
+        never printed as Void's summary, and step 8d.7 ranks it after every
+        written card. This pass completes in seconds and guarantees non-null
         coverage for the whole top-50 BEFORE any slow work — so the "100%
         coverage" guarantee no longer depends on the run finishing inside its
         wall-clock budget (a mid-pass-2 watchdog kill leaves every card with its
@@ -3457,9 +3476,9 @@ def ensure_top50_summary_floor(supabase, edition: str = "world", limit: int = _F
         def _clean_feed_summary(t, _title=None):  # type: ignore
             return t or ""
     try:
-        from clustering.story_cluster import _generate_cluster_summary
-    except ImportError:
-        _generate_cluster_summary = None  # type: ignore
+        from editorial.excerpt import floor_payload as _excerpt_floor_payload
+    except ImportError:  # imported as pipeline.summarizer.cluster_summarizer
+        from pipeline.editorial.excerpt import floor_payload as _excerpt_floor_payload
 
     _COLS = "id, content_type, source_count, summary, title, summary_tier"
     rows: list[dict] = []
@@ -3634,75 +3653,40 @@ def ensure_top50_summary_floor(supabase, edition: str = "world", limit: int = _F
 
         clean_title = (normalize_headline(title) or title).strip()
         cleaned_title_by_id[cid] = clean_title or title
-        if _generate_cluster_summary is not None and articles:
-            clean_summary = _generate_cluster_summary(articles, clean_title or title)
-        else:
-            clean_summary = sanitize_summary(row.get("summary", "") or "")
-        clean_summary = (clean_summary or "").strip()
 
-        # Phase-3 hygiene on the rule-based text too (same chain as the LLM path):
-        # near-dup / unknown-padding / ungrounded-age / terminal-restatement drops
-        # then a hard <= 90-word trim. Ages are grounded against the member text.
-        if clean_summary:
-            clean_summary = _apply_summary_postchecks(
-                clean_summary, _concat_source_text(articles)
-            ).strip()
-            # P0 defamation guard on the rule-based text too: drop an
-            # unattributed reputational-harm / criminal claim a member excerpt
-            # may carry, so the deterministic floor never surfaces one either.
-            clean_summary, _floor_defam = _strip_unattributed_reputational_claims(
-                clean_summary)
-            if _floor_defam:
-                print(f"  [defamation-guard] floor dropped unattributed "
-                      f"reputational claim(s) for {cid}: {_floor_defam}")
-            clean_summary = clean_summary.strip()
-
-        # POST-CHECK: the (re)generated text must not ITSELF be a raw excerpt the
-        # frontend would blank (a broken member excerpt can survive the rule-based
-        # picker). clean_feed_summary returns "" when the text still looks raw.
-        if clean_summary and _is_raw_excerpt(clean_summary):
-            clean_summary = _clean_feed_summary(clean_summary).strip()
-        if not clean_summary:
-            # No usable / non-raw article text. Fall back to the normalized
-            # headline as a clean, on-topic line. still_null is thus impossible
-            # whenever the cluster has a title that is not itself raw.
-            clean_summary = (clean_title or title or "").strip()
-            if clean_summary and _is_raw_excerpt(clean_summary):
-                clean_summary = _clean_feed_summary(clean_summary).strip()
-        if not clean_summary or _is_raw_excerpt(clean_summary):
-            # Truly nothing clean to work with (no articles, and the title is
-            # empty or itself a raw signature) — degenerate row. Never write a
-            # raw summary: leave it for the frontend guard to blank to the neutral
-            # pending line and count it. The invariant (no displayed card's stored
-            # summary satisfies is_raw_excerpt) holds because we did NOT write.
-            metrics["still_null"] += 1
-            continue
-
-        text_payload = {"summary": clean_summary}
+        # CEO 2026-12-17: no rule-based text is ever printed as Void's
+        # summary. The card carries ONE verbatim first sentence of one source
+        # (12 to 30 words, no dash, clear of the kill list), named as that
+        # outlet's, or nothing but its headline and sources. The excerpt is
+        # the source's own words, so it is never run through the summary
+        # sanitizers (one that changed a word would turn a quotation into a
+        # misquotation). editorial/excerpt.py.
+        payload = _excerpt_floor_payload(articles, clean_title or title)
         if clean_title:
-            text_payload["title"] = clean_title[:500]
+            payload["title"] = clean_title[:500]
+        if payload.get("summary_kind") == "excerpt":
+            print(f"  [floor] {cid}: attributed excerpt from "
+                  f"{payload.get('excerpt_outlet')}")
+        else:
+            print(f"  [floor] {cid}: no source sentence qualifies; headline "
+                  f"and sources only")
 
         wrote = False
         if _RULE_BASED_TIER_SUPPORTED:
             try:
-                supabase.table("story_clusters").update(
-                    {**text_payload, "summary_tier": "rule_based"}
-                ).eq("id", cid).execute()
+                supabase.table("story_clusters").update(payload).eq("id", cid).execute()
                 wrote = True
             except Exception as e:
-                # Most likely the summary_tier CHECK does not yet include
-                # 'rule_based' (migration proposed separately). Degrade to a
-                # text-only write and stop attempting the tier this run.
+                # The summary_tier CHECK may not include 'rule_based', or the
+                # summary_kind column may be missing. Never write the excerpt
+                # without its attribution: leave the card untiered (it is not
+                # displayed) and stop attempting the tier this run.
                 _RULE_BASED_TIER_SUPPORTED = False
-                print(f"  [info] ensure_top50_summary_floor: 'rule_based' tier not "
-                      f"accepted ({e}); writing cleaned text without a tier stamp")
+                print(f"  [info] ensure_top50_summary_floor: rule-based excerpt "
+                      f"not accepted ({e}); card left without a summary")
         if not wrote:
-            try:
-                supabase.table("story_clusters").update(text_payload).eq("id", cid).execute()
-            except Exception as e:
-                print(f"  [warn] ensure_top50_summary_floor: sanitize write failed for {cid}: {e}")
-                metrics["still_null"] += 1
-                continue
+            metrics["still_null"] += 1
+            continue
 
         metrics["sanitized"] += 1
         if prior_was_raw:
@@ -3747,6 +3731,9 @@ def ensure_top50_summary_floor(supabase, edition: str = "world", limit: int = _F
             "summary": result["summary"],
             "summary_article_hash": _content_hash(articles),
             "summary_tier": _tier_for_label(result.get("_generator") or ""),
+            # A written summary replaces the excerpt: it is Void's again.
+            "summary_kind": None,
+            "excerpt_outlet": None,
         }
         if result.get("consensus"):
             payload["consensus_points"] = result["consensus"]

@@ -16,6 +16,10 @@ reading that summary, a validator sweep, a regeneration.
     8d.3  validate   deterministic rules; regenerate once; drop on a second fail
     8d.5  order      the final feed ordering, over the bench, lifted clear
     8d.6  floor      last resort, so no displayed card is ever a raw excerpt
+    8d.7  written    rule-based cards (attributed excerpts) rank after every
+                     written card (CEO 2026-12-17)
+    8f    index      the grounding record, from whole bodies
+    8f.1  heads      F-1's headline audit; a failing head is rewritten
     8f    print      the permanent archive of what was published
 
 Before this module the sequence existed TWICE, in run_pipeline and in
@@ -39,6 +43,7 @@ from utils.display_window import (
     fetch_cluster_membership,
     fetch_display_pool,
     select_candidates,
+    written_first_ranks,
 )
 from editorial import standard as std
 from editorial import grounding
@@ -822,6 +827,227 @@ def review_bench(supabase, candidate_ids: list[str],
 
 
 # ---------------------------------------------------------------------------
+# 8f.1: the headline audit (CEO decision 4, 2026-12-17)
+# ---------------------------------------------------------------------------
+# The F-1 gate (validation/rigor.py) holds the whole edition on a headline
+# that states a number or a quotation no source carries, and cut_confirmed
+# never cuts a head, so until this pass one wrong head held a day's edition
+# (2026-12-11: "headline states 7000000, which appears in none of the source
+# articles"). 8d.3 reads the head too, but not always against what F-1 reads:
+# a cached card whose index could not judge it at 8d.3 is judged by F-1
+# against the record 8f writes afterwards, and the floor (8d.6) and a
+# regeneration store a head through `guard_headline`, whose house style can
+# write "Seven Million" as 7,000,000, after 8d.3 has read the unguarded one.
+#
+# So the head of every bench card is audited here, after 8f has written the
+# record F-1 will read, with F-1's own functions (`rigor.load_record`,
+# `rigor.evidence_state`, `rigor.audit_text`): the two cannot disagree. A head
+# with a CONFIRMED headline finding is rewritten, in this order, and the first
+# candidate that passes the same audit is stored:
+#
+#   1. one regeneration (at most one model request per card, only with budget
+#      and three or more articles to write from), told what was wrong; only
+#      its HEAD is taken, through the same `guard_headline` the store uses,
+#      because the rest of the card has already passed 8d.3;
+#   2. the head with the clause holding the unsupported number or quotation
+#      cut, kept only when four words or more are left and the head does not
+#      end on a joining word (the rule `guard_headline` already cuts by);
+#   3. the cluster's title as it stood before Stage 2 wrote it.
+#
+# Nothing is invented: every candidate is model text audited against the
+# sources, a prefix of the head, or a title the cluster already carried. When
+# none passes, the head is left and logged, and the export gate still holds
+# the edition: the hold stays as the final backstop.
+
+_HEAD_JOINERS = frozenset({
+    "a", "an", "the", "and", "but", "or", "nor", "for", "as", "at", "by", "in",
+    "of", "on", "to", "via", "vs", "per", "with", "from", "into", "over",
+    "after", "amid", "while", "than", "that", "who", "which", "says", "say",
+    "said", "is", "are", "was", "were", "be", "its", "his", "her", "their",
+})
+_HEAD_DASHES = ("\u2014", "\u2013")
+
+
+def _rigor_module():
+    """validation/rigor.py as the export imports it (`pipeline.` package
+    paths), so this pass and the F-1 gate run the same code."""
+    import sys
+    from pathlib import Path
+    root = str(Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from pipeline.validation import rigor
+    return rigor
+
+
+def headline_evidence(build_dir, cid: str, fresh: bool):
+    """(Verifier or None, state) for one card, exactly as F-1 builds them."""
+    rigor = _rigor_module()
+    G = rigor._mods()[0]
+    rec = rigor.load_record(build_dir, cid)
+    return (G.Verifier(rec) if rec else None), rigor.evidence_state(rec, fresh)
+
+
+def headline_findings(title: str, summary: str, verifier, state: str) -> list[dict]:
+    """F-1's confirmed findings on the head alone (E-13, E-14)."""
+    rigor = _rigor_module()
+    return [f for f in rigor.audit_text(title or "", summary or "", verifier,
+                                        where="card", state=state)
+            if f["status"] == "confirmed" and f["rule"] in ("E-13", "E-14")
+            and f["message"].startswith("headline ")]
+
+
+def _head_is_usable(head: str) -> bool:
+    """House rules a replacement head must meet before it is audited."""
+    head = (head or "").strip()
+    if len(head.split()) < 3 or any(d in head for d in _HEAD_DASHES):
+        return False
+    try:
+        from utils.prohibited_terms import find_prohibited
+    except ImportError:  # pragma: no cover
+        from pipeline.utils.prohibited_terms import find_prohibited  # type: ignore
+    return not find_prohibited(head)
+
+
+def _offending_position(head: str, findings: list[dict]) -> int | None:
+    """Where in the head the first unsupported number or quotation starts."""
+    import re
+    bad_numbers = set()
+    for f in findings:
+        m = re.match(r"headline (?:states|puts) ([\d.]+)", f["message"])
+        if m:
+            bad_numbers.add(m.group(1))
+    starts = []
+    for m in grounding._NUM_RE.finditer(head):
+        if grounding.norm_number(m.group(0)) in bad_numbers:
+            starts.append(m.start())
+    if any(f["rule"] == "E-14" for f in findings):
+        starts += [m.start() for m in std._QUOTE_RE.finditer(head)]
+    return min(starts) if starts else None
+
+
+def _cut_offending_clause(head: str, findings: list[dict]) -> str | None:
+    """The head up to the clause boundary before the first unsupported number
+    or quotation, when what is left is still a head; else None."""
+    from editorial.headline_guard import _CLAUSE_SPLIT
+    pos = _offending_position(head, findings)
+    if pos is None:
+        return None
+    cuts = [m.start() for m in _CLAUSE_SPLIT.finditer(head) if m.start() < pos]
+    if not cuts:
+        return None
+    kept = head[:cuts[-1]].rstrip(" ,;:")
+    words = kept.split()
+    if len(words) < 4 or words[-1].lower().strip("'\"\u2018\u2019\u201c\u201d") in _HEAD_JOINERS:
+        return None
+    if kept.count('"') % 2 or kept.count("\u201c") != kept.count("\u201d"):
+        return None
+    return kept
+
+
+def audit_headlines(supabase, cluster_ids: list[str], *,
+                    fresh_ids: Optional[set] = None,
+                    build_dir=None,
+                    pre_titles: Optional[dict] = None,
+                    regenerate: Optional[Callable] = None,
+                    cards: Optional[dict] = None,
+                    articles: Optional[dict] = None) -> dict:
+    """8f.1: audit every bench head as F-1 will, and rewrite one that fails.
+
+    `regenerate(articles, cluster_title=..., revision_notes=[...])` is the
+    summarizer's single-card path (or None: no model). `pre_titles` maps a
+    cluster id to its title before Stage 2. Returns counters and, per
+    rewritten card, the path that fixed it.
+    """
+    from editorial.headline_guard import guard_headline
+    out = {"checked": 0, "failing": 0, "rewritten": 0, "regenerated": 0,
+           "clause_cut": 0, "pre_stage2_title": 0, "unresolved": 0,
+           "regen_requests": 0, "unconfirmable": 0, "rewrites": []}
+    ids = [c for c in dict.fromkeys(cluster_ids or []) if c]
+    if not ids:
+        return out
+    build_dir = build_dir or _default_build_dir()
+    cards = cards if cards is not None else _fetch_cards(supabase, ids)
+    fresh_ids = fresh_ids or set()
+    pre_titles = pre_titles or {}
+    need_articles = []
+    failing: dict[str, tuple] = {}
+    for cid in ids:
+        card = cards.get(cid)
+        if not card or not (card.get("title") or "").strip():
+            continue
+        out["checked"] += 1
+        rigor = _rigor_module()
+        v, state = headline_evidence(build_dir, cid, cid in fresh_ids)
+        if state != rigor.CONFIRMABLE:
+            out["unconfirmable"] += 1
+            continue
+        found = headline_findings(card["title"], card.get("summary") or "", v, state)
+        if found:
+            failing[cid] = (v, state, found)
+            need_articles.append(cid)
+    out["failing"] = len(failing)
+    if not failing:
+        return out
+    if articles is None:
+        articles = _fetch_articles_for(supabase, need_articles) if regenerate else {}
+
+    for cid, (v, state, found) in failing.items():
+        card = cards[cid]
+        head = card["title"]
+        summary = card.get("summary") or ""
+        why = "; ".join(f["message"] for f in found)
+        print(f"  [headline-audit] {cid[:8]} \"{head[:80]}\": {why[:160]}")
+
+        def passes(cand: str) -> bool:
+            return (bool(cand) and cand.strip() != head.strip()
+                    and _head_is_usable(cand)
+                    and not headline_findings(cand, summary, v, state))
+
+        new, path = None, None
+        arts = (articles or {}).get(cid) or []
+        if regenerate is not None and len(arts) >= 3:
+            out["regen_requests"] += 1
+            result = None
+            try:
+                result = regenerate(arts, cluster_title=head,
+                                    revision_notes=[f"{f['rule']}: {f['message']}"
+                                                    for f in found])
+            except Exception as e:
+                print(f"    [warn] headline regeneration raised: {e}")
+            if result and not result.get("_csam_blocked") and result.get("headline"):
+                cand = guard_headline(str(result["headline"]), summary)
+                if passes(cand):
+                    new, path = cand, "regenerated"
+        if new is None:
+            cand = _cut_offending_clause(head, found)
+            if cand and passes(cand):
+                new, path = cand, "clause_cut"
+        if new is None:
+            cand = (pre_titles.get(cid) or "").strip()
+            if cand and passes(cand):
+                new, path = cand, "pre_stage2_title"
+        if new is None:
+            out["unresolved"] += 1
+            print("    [headline-audit] no grounded head found; left as it is, "
+                  "and the export gate holds the edition on it")
+            continue
+        try:
+            supabase.table("story_clusters").update({"title": new}).eq("id", cid).execute()
+        except Exception as e:
+            out["unresolved"] += 1
+            print(f"    [warn] rewritten headline write failed for {cid[:8]}: {e}")
+            continue
+        card["title"] = new
+        out["rewritten"] += 1
+        out[path] += 1
+        out["rewrites"].append({"id": cid, "path": path,
+                                "rules": sorted({f["rule"] for f in found})})
+        print(f"    [headline-audit] rewritten ({path}): \"{new[:90]}\"")
+    return out
+
+
+# ---------------------------------------------------------------------------
 # 8d.5: the final ordering, over the bench
 # ---------------------------------------------------------------------------
 
@@ -913,6 +1139,35 @@ def order_feed(supabase, sources, survivors: list[str], verbose: bool = True) ->
     return changed
 
 
+def order_written_first(supabase, survivors: list[str], verbose: bool = True) -> int:
+    """8d.7: every rule-based card ranks after every written card.
+
+    CEO 2026-12-17. It runs after the floor (8d.6) because the floor is what
+    makes a card rule-based. The survivors' own rank_world values are re-dealt
+    in `written_first` order (utils/display_window.py, the one definition), so
+    the bench stays exactly as far above every non-candidate as 8d.5 put it,
+    and every reader of rank_world after this (the brief, the print archive,
+    the export, the page) sees one order. Returns the number of rows moved.
+    """
+    ids = [c for c in (survivors or []) if c]
+    if not ids:
+        return 0
+    rows: list[dict] = []
+    for i in range(0, len(ids), 100):
+        res = supabase.table("story_clusters").select(
+            "id,title,rank_world,summary_tier").in_("id", ids[i:i + 100]).execute()
+        rows.extend(res.data or [])
+    moves = written_first_ranks(rows)
+    for cid, rank in moves.items():
+        supabase.table("story_clusters").update(
+            {"rank_world": rank}).eq("id", cid).execute()
+    if verbose:
+        rb = sum(1 for r in rows if (r.get("summary_tier") or "") == "rule_based")
+        print(f"  {rb} rule-based card(s) of {len(rows)}; {len(moves)} rank_world "
+              f"value(s) re-dealt so every written card ranks first")
+    return len(moves)
+
+
 # ---------------------------------------------------------------------------
 # The sequence
 # ---------------------------------------------------------------------------
@@ -930,6 +1185,7 @@ def run_stage2(supabase, sources, *,
     """
     from summarizer.cluster_summarizer import (
         ensure_top50_summary_floor,
+        summarize_cluster,
         summarize_top50_after_rerank,
         is_available as llm_available,
         calls_remaining,
@@ -939,6 +1195,12 @@ def run_stage2(supabase, sources, *,
     metrics: dict = {"summary": {}, "editorial": {}, "printed": 0}
     _rigor("start_run")
     candidate_ids = select_bench(supabase)
+    # The titles as they stand before 8d writes any head: the last fallback
+    # of the 8f.1 headline audit.
+    pre_titles: dict = {}
+    if candidate_ids:
+        pre_titles = {cid: (r.get("title") or "")
+                      for cid, r in _fetch_cards(supabase, candidate_ids).items()}
 
     # 8c.6: candidate coherence. It runs BEFORE the merge, not after. Run the
     # other way round, the merge widens a cluster on purpose and the coherence
@@ -1090,6 +1352,15 @@ def run_stage2(supabase, sources, *,
     except Exception as e:
         print(f"  [warn] Final-order summary floor failed: {e}")
 
+    # 8d.7: written cards first. tests/test_feed_buildable.py refuses the data
+    # commit if this did not hold, so a failure here stops the edition rather
+    # than shipping a rule-based card above a written one.
+    print("\n[8d.7] Written cards first (rule-based excerpts after them)...")
+    try:
+        order_written_first(supabase, survivors or bench or [])
+    except Exception as e:
+        print(f"  [warn] Written-first ordering failed: {e}")
+
     # 8f, first half: the grounding index, from whole bodies, before main.py
     # step 10 truncates them (rev 85, P1-4).
     try:
@@ -1100,6 +1371,31 @@ def run_stage2(supabase, sources, *,
     except Exception as e:
         print(f"\n[8f] [warn] grounding index failed (the export will build "
               f"one from what remains): {e}")
+
+    # 8f.1: the headline audit, against the record 8f just wrote, with the
+    # F-1 gate's own functions, before the record is printed or exported.
+    def _regen_head(arts, **kw):
+        if not (llm_available() and calls_remaining() > 0):
+            return None
+        return summarize_cluster(arts, prefer_provider="gemini", **kw)
+    try:
+        print("\n[8f.1] Headline audit (F-1's check, before export)...")
+        ha = audit_headlines(
+            supabase, list(dict.fromkeys(list(survivors or []) + list(candidate_ids or []))),
+            fresh_ids=fresh_ids, pre_titles=pre_titles, regenerate=_regen_head)
+        metrics["headline_audit"] = {k: v for k, v in ha.items() if k != "rewrites"}
+        print(f"  Headline audit: {ha['checked']} heads read, {ha['failing']} failing, "
+              f"{ha['rewritten']} rewritten ({ha['regenerated']} regenerated, "
+              f"{ha['clause_cut']} clause cut, {ha['pre_stage2_title']} pre-Stage 2 "
+              f"title), {ha['unresolved']} unresolved, {ha['unconfirmable']} "
+              f"could not be judged")
+        _rigor("note_run", "headline_audit", {
+            k: ha[k] for k in ("checked", "failing", "rewritten", "regenerated",
+                               "clause_cut", "pre_stage2_title", "unresolved",
+                               "regen_requests", "unconfirmable")})
+    except Exception as e:
+        print(f"  [warn] Headline audit failed (the export gate still holds "
+              f"a wrong head): {e}")
 
     # 8f: the record.
     try:
