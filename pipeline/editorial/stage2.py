@@ -16,6 +16,8 @@ reading that summary, a validator sweep, a regeneration.
     8d.3  validate   deterministic rules; regenerate once; drop on a second fail
     8d.5  order      the final feed ordering, over the bench, lifted clear
     8d.6  floor      last resort, so no displayed card is ever a raw excerpt
+    8d.7  written    rule-based cards (attributed excerpts) rank after every
+                     written card (CEO 2026-12-17)
     8f    index      the grounding record, from whole bodies
     8f.1  heads      F-1's headline audit; a failing head is rewritten
     8f    print      the permanent archive of what was published
@@ -41,6 +43,7 @@ from utils.display_window import (
     fetch_cluster_membership,
     fetch_display_pool,
     select_candidates,
+    written_first_ranks,
 )
 from editorial import standard as std
 from editorial import grounding
@@ -1136,6 +1139,35 @@ def order_feed(supabase, sources, survivors: list[str], verbose: bool = True) ->
     return changed
 
 
+def order_written_first(supabase, survivors: list[str], verbose: bool = True) -> int:
+    """8d.7: every rule-based card ranks after every written card.
+
+    CEO 2026-12-17. It runs after the floor (8d.6) because the floor is what
+    makes a card rule-based. The survivors' own rank_world values are re-dealt
+    in `written_first` order (utils/display_window.py, the one definition), so
+    the bench stays exactly as far above every non-candidate as 8d.5 put it,
+    and every reader of rank_world after this (the brief, the print archive,
+    the export, the page) sees one order. Returns the number of rows moved.
+    """
+    ids = [c for c in (survivors or []) if c]
+    if not ids:
+        return 0
+    rows: list[dict] = []
+    for i in range(0, len(ids), 100):
+        res = supabase.table("story_clusters").select(
+            "id,title,rank_world,summary_tier").in_("id", ids[i:i + 100]).execute()
+        rows.extend(res.data or [])
+    moves = written_first_ranks(rows)
+    for cid, rank in moves.items():
+        supabase.table("story_clusters").update(
+            {"rank_world": rank}).eq("id", cid).execute()
+    if verbose:
+        rb = sum(1 for r in rows if (r.get("summary_tier") or "") == "rule_based")
+        print(f"  {rb} rule-based card(s) of {len(rows)}; {len(moves)} rank_world "
+              f"value(s) re-dealt so every written card ranks first")
+    return len(moves)
+
+
 # ---------------------------------------------------------------------------
 # The sequence
 # ---------------------------------------------------------------------------
@@ -1319,6 +1351,15 @@ def run_stage2(supabase, sources, *,
               f"{floor['still_null']} still without a summary")
     except Exception as e:
         print(f"  [warn] Final-order summary floor failed: {e}")
+
+    # 8d.7: written cards first. tests/test_feed_buildable.py refuses the data
+    # commit if this did not hold, so a failure here stops the edition rather
+    # than shipping a rule-based card above a written one.
+    print("\n[8d.7] Written cards first (rule-based excerpts after them)...")
+    try:
+        order_written_first(supabase, survivors or bench or [])
+    except Exception as e:
+        print(f"  [warn] Written-first ordering failed: {e}")
 
     # 8f, first half: the grounding index, from whole bodies, before main.py
     # step 10 truncates them (rev 85, P1-4).

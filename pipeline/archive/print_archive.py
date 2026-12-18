@@ -44,7 +44,7 @@ _CLUSTER_COLS = (
     "id,title,summary,category,content_type,story_type,editorial_importance,"
     "summary_tier,rank_world,headline_rank,source_count,divergence_score,"
     "first_published,consensus_points,divergence_points,claim_consensus,"
-    "bias_diversity"
+    "bias_diversity,summary_kind,excerpt_outlet"
 )
 
 
@@ -423,6 +423,10 @@ def archive_printed_edition(supabase, sources_by_id: dict, edition_date,
             "story_type": row.get("story_type"),
             "editorial_importance": row.get("editorial_importance"),
             "summary_tier": row.get("summary_tier"),
+            # CEO 2026-12-17: a rule-based card is an attributed excerpt (the
+            # outlet named) or headline only; the archive keeps the marking.
+            "summary_kind": row.get("summary_kind"),
+            "excerpt_outlet": row.get("excerpt_outlet"),
             "rank_world": row.get("rank_world") or 0,
             "headline_rank": row.get("headline_rank"),
             "source_count": row.get("source_count") or 0,

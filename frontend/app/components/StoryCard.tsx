@@ -9,6 +9,8 @@ import { BASE_PATH } from "../lib/utils";
 import CardSummary from "./CardSummary";
 import { useInView } from "../lib/sharedObserver";
 import { withheldSummaryLine } from "../lib/summaryHygiene";
+import SourceExcerpt from "./SourceExcerpt";
+import { excerptView } from "../lib/excerpt";
 
 interface StoryCardProps {
   story: Story;
@@ -127,7 +129,12 @@ export default function StoryCard({ story, index, onStoryClick, globalIndex, kbd
       </h3>
 
       {/* Summary — hidden when empty (Gemini pending or failed) */}
-      {story.summary?.trim() && <p className="story-card__summary"><CardSummary text={story.summary} max={170} /></p>}
+      {/* CEO 2026-12-17: a card no model wrote prints one source's sentence
+          as that outlet's words, never as Void's summary (lib/excerpt.ts). */}
+      {story.summary?.trim() && excerptView(story) && (
+        <p className="story-card__summary source-excerpt"><SourceExcerpt {...story} /></p>
+      )}
+      {story.summary?.trim() && !excerptView(story) && <p className="story-card__summary"><CardSummary text={story.summary} max={170} /></p>}
       {!story.summary?.trim() && story.summaryWithheld && (
         <p className="story-card__summary story-card__summary--withheld">
           {withheldSummaryLine(story.source.count)}

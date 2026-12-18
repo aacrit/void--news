@@ -35,6 +35,7 @@ from utils.display_window import is_displayable  # noqa: E402
 from editorial import grounding  # noqa: E402
 from editorial import corrections  # noqa: E402
 from editorial.corrections import cap_summary  # noqa: E402
+from editorial.excerpt import normalize_card as _normalize_excerpt  # noqa: E402
 DB = (
     sys.argv[1]
     if len(sys.argv) > 1
@@ -151,6 +152,9 @@ if want("feed"):
         # self-contained input for evals/replay_ordering.py (apply_feed_ordering
         # reads both; without them an offline replay guesses).
         "content_type", "disaster_severity",
+        # CEO 2026-12-17: a rule-based card is an attributed excerpt (or
+        # headline only), carried explicitly, never parsed out of the text.
+        "summary_kind", "excerpt_outlet",
     ]
     # The bench, not the pool. Stage 2 summarizes, critiques and validates exactly
     # CANDIDATES clusters and step 8d.5 lifts them clear of everything below, so
@@ -183,6 +187,11 @@ if want("feed"):
     # writes, so a database that still holds the wrong text cannot put it back.
     for _line in corrections.apply_all(clusters, key="id"):
         print(f"  [correction] feed {_line}")
+    # A rule-based card is never Void's summary: a valid attributed excerpt
+    # or headline only (editorial/excerpt.py). Applied after the corrections
+    # so a correction cannot hand Void's voice back to a source's sentence.
+    for _cl in clusters:
+        _normalize_excerpt(_cl)
 
     built = c.execute(
         "SELECT completed_at FROM pipeline_runs WHERE status='completed' "
@@ -320,6 +329,11 @@ if want("archive"):
         archive.append(d)
     for _line in corrections.apply_all(archive, key="source_cluster_id"):
         print(f"  [correction] archive {_line}")
+    # The same rule over the permanent archive: a printed rule-based card from
+    # before 2026-12-17 was source text in Void's voice and has no recorded
+    # outlet, so it is served as headline and sources only.
+    for _ar in archive:
+        _normalize_excerpt(_ar)
     # Deep Dive membership corrections: the members go, and source_count,
     # member_count and the one-vote-per-outlet histogram are recomputed.
     from utils.bias_aggregation import state_affiliated_names as _san  # noqa: E402

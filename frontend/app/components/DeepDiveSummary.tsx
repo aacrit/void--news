@@ -4,6 +4,8 @@ import type { DisputedClaim } from "../lib/types";
 import { summaryParagraphs } from "../lib/summaryParagraphs";
 import { findDisputeMatches, markRange } from "./SummaryWithContradictions";
 import { withheldSummaryLine } from "../lib/summaryHygiene";
+import SourceExcerpt from "./SourceExcerpt";
+import { excerptView } from "../lib/excerpt";
 
 /* ---------------------------------------------------------------------------
    DeepDiveSummary: "The Story", set as a lede and paragraphs at a reading
@@ -18,13 +20,28 @@ export default function DeepDiveSummary({
   disputed,
   withheld,
   sourceCount = 0,
+  summaryKind,
+  excerptOutlet,
 }: {
   summary: string;
   disputed?: DisputedClaim[];
   /** The CSAM gate blanked the summary on purpose: say so, once. */
   withheld?: boolean;
   sourceCount?: number;
+  /** CEO 2026-12-17: an excerpt is one source's sentence, printed as that
+   *  outlet's words, never as Void's story (lib/excerpt.ts). */
+  summaryKind?: "excerpt" | "headline_only";
+  excerptOutlet?: string;
 }) {
+  if (excerptView({ summary, summaryKind, excerptOutlet })) {
+    return (
+      <div className="dd-summary">
+        <p className="dd-summary__lede source-excerpt">
+          <SourceExcerpt summary={summary} summaryKind={summaryKind} excerptOutlet={excerptOutlet} />
+        </p>
+      </div>
+    );
+  }
   if (withheld && !summary?.trim()) {
     return (
       <div className="dd-summary">

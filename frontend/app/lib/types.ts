@@ -276,6 +276,13 @@ export interface Story {
   /** True when the CSAM gate blanked the summary on purpose (headline and
    *  sources only). The card says so instead of the "N sources" fallback. */
   summaryWithheld?: boolean;
+  /** CEO 2026-12-17. "excerpt": no model wrote this card, and `summary` is
+   *  ONE verbatim sentence from ONE source, rendered as that outlet's words
+   *  (`excerptOutlet`), never as Void's. "headline_only": no source sentence
+   *  qualified, so `summary` is empty. Absent on a written (LLM) card. */
+  summaryKind?: "excerpt" | "headline_only";
+  /** The outlet an excerpt is quoted from. */
+  excerptOutlet?: string;
   source: Source;
   category: Category;
   publishedAt: string;
