@@ -558,18 +558,18 @@ function SigilPopup({ triggerRef, isOpen, onClose, onMouseEnter, onMouseLeave, i
           {/* Human sentence: what the data actually says */}
           <p className="sigil-popup__compact-sentence">
             {(() => {
-              /* The roster in a sentence. It names the counts rather than a
-                 verdict, so the line is true at any sample size. */
+              /* The roster in a sentence: the card's own count sentence
+                 (leanShapeCount), so it names the rungs the outlets sit on
+                 and cannot disagree with the line under the mark. It used to
+                 say "6 left and 4 right, of 15 measured articles" for six
+                 outlets spread over three rungs. */
               const L = data.biasSpread?.leanLeftCount ?? 0;
               const C = data.biasSpread?.leanCenterCount ?? 0;
               const R = data.biasSpread?.leanRightCount ?? 0;
               const n = L + C + R;
-              const of = `${n} measured article${n !== 1 ? "s" : ""}`;
-              if (shape === "thin") return `${of}, too few to read the coverage.`;
-              if (shape === "consensus") return `${C} of ${of} sit in the centre.`;
-              if (shape === "split") return `${L} left and ${R} right, of ${of}.`;
-              if (shape === "balanced") return `${L} left and ${R} right, of ${of}, evenly matched.`;
-              return `${of}: ${L} left, ${C} centre, ${R} right.`;
+              const tally = shape === "thin" ? null : leanShapeCount(data.biasSpread);
+              if (!tally) return `${n} ${n === 1 ? "outlet" : "outlets"} placed, too few to read the coverage.`;
+              return shape === "balanced" ? `${tally.full}, evenly matched.` : `${tally.full}.`;
             })()}
           </p>
           <span className="sigil-popup__hint">

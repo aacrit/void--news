@@ -99,8 +99,14 @@ const SECTION_LINKS: { href: string; label: string; section: Section }[] = [
  *  programmes it holds: Audio is current on /onair. */
 const HELD_BY: Partial<Record<Section, Section>> = { onair: "audio" };
 
-const PAGE_LINKS: { href: string; label: string; section: Section; title: string }[] = [
+const PAGE_LINKS: { href: string; label: string; section: Section; title: string; wide?: boolean }[] = [
   { href: "/sources", label: "Sources", section: "sources", title: "Every outlet Void News reads" },
+  /* CEO 2026-12-17: how Void checks itself, beside the roster it checks.
+     Desktop only (`wide`, from 1024px): in the 768 to 1023 band the row
+     already runs to the edge and this link pushed the front page's masthead
+     35px past a 768px viewport. The footer carries it at every width and the
+     drawer carries it on phones. */
+  { href: "/standards", label: "Standards", section: "standards", title: "How Void News checks itself", wide: true },
   { href: "/ship", label: "Feedback", section: "ship", title: "Tell us what to build or fix" },
   { href: "/about", label: "About", section: "about", title: "About Void News" },
 ];
@@ -258,7 +264,7 @@ export default function NavBar({
               <ChromeLink
                 key={l.href}
                 href={l.href}
-                className="nav-page"
+                className={l.wide ? "nav-page nav-page--wide" : "nav-page"}
                 title={l.title}
                 aria-current={section === l.section ? "page" : undefined}
               >

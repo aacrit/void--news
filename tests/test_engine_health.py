@@ -110,6 +110,11 @@ check("direct full share counts 150+ words over all direct articles",
       h["feeds"]["direct"]["full_share"] == round(8 / 10, 4), str(h["feeds"]["direct"]))
 check("everything under 150 words is scored on the outlet alone",
       h["scoring"]["outlet_only"] == 6 and h["scoring"]["text_read"] == 8, str(h["scoring"]))
+check("run.sources counts distinct outlets with an article in the window (d1, d2, g1)",
+      h["run"].get("sources") == 3, str(h["run"]))
+check("run.sources equals the two feed classes' sources (a source has one feed)",
+      h["run"]["sources"] == h["feeds"]["direct"]["sources"] + h["feeds"]["google_news"]["sources"],
+      str(h["feeds"]))
 m = h["text_movement_rated"]
 check("text movement uses rated, measured rows only (unplaced and unscored excluded)",
       m["articles"] == 6, str(m))
@@ -192,6 +197,29 @@ for name, code in (("/sources", src_code), ("/press", press_code)):
           "the words do not move the lean, so there is no movement to report")
     check(f"{name} says the words do not move the lean",
           re.search(r"words\s+(?:no longer|do not)\s+move", code) is not None)
+# CEO 2026-12-17: /sources keeps the roster size and adds how many outlets
+# reported in the latest edition. That number changes every run, so it must
+# come from engine.json through engineReportingSources, never from copy.
+stats_src = (ROOT / "frontend" / "app" / "lib" / "engineStats.ts").read_text(encoding="utf-8")
+check("/sources prints the reporting count from the export (engineReportingSources)",
+      "engineReportingSources(engine)" in src_code and "reported in the latest edition" in src_code)
+check("/sources writes no reporting count by hand",
+      not re.search(r"\d[\d,]*\s*(?:</span>\s*\{\" \"\}\s*)?reported in the latest", src_code)
+      and not re.search(r"\d[\d,]*\s+(?:sources\s+|outlets\s+)?(?:active|reporting|reported)\b", src_code))
+check("engineReportingSources reads run.sources, then the feed classes, else nothing",
+      "e?.run?.sources" in stats_src and "feeds?.direct?.sources" in stats_src
+      and "feeds?.google_news?.sources" in stats_src and "return null" in stats_src)
+if ENGINE_JSON.exists():
+    _e = json.loads(ENGINE_JSON.read_text(encoding="utf-8"))
+    _f = _e.get("feeds", {})
+    _sum = _f.get("direct", {}).get("sources", 0) + _f.get("google_news", {}).get("sources", 0)
+    _rs = (_e.get("run") or {}).get("sources")
+    check("engine.json's run.sources, where written, is the feed classes' sum",
+          _rs is None or _rs == _sum, f"{_rs} vs {_sum}")
+    check("the reporting count is a real number (not more than the roster)",
+          0 < (_rs if _rs is not None else _sum) <= json.loads(
+              (ROOT / "frontend" / "config" / "roster.json").read_text(encoding="utf-8"))["sources"],
+          str(_rs if _rs is not None else _sum))
 check("/sources restates no measured movement as a literal",
       not re.search(r"\d+(\.\d+)?\s+points on average", src_client))
 check("/press restates no engine number as a literal",
