@@ -1489,16 +1489,34 @@ def is_csam_topic(text: str) -> bool:
     return bool(_CSAM_TOPIC_RE.search(text))
 
 
+def _csam_member_quorum(n_members: int) -> int:
+    """How many members must be about the topic for the cluster to be: a
+    quarter, rounded up, and never fewer than one (so a cluster of one to four
+    articles blocks on a single matching member)."""
+    return max(1, -(-int(n_members) // 4))
+
+
 def _cluster_is_csam(cluster_title: str | None, articles: list[dict]) -> bool:
-    """A cluster is CSAM-topic when its title OR any member article's title /
-    summary / full_text matches is_csam_topic."""
+    """A cluster is CSAM-topic when its title matches is_csam_topic, OR at
+    least a quarter of its members (ceil(n/4), minimum 1) match on their own
+    title or summary.
+
+    CEO 2026-12-17. Until then ANY member's title, summary or full_text was
+    enough, and on 2026-12-16 one passing mention in one member's body blanked
+    a 23-source story (the Comey card). A body is no longer read: what a
+    member is ABOUT is its headline and its standfirst. A cluster genuinely
+    about the topic still blocks: its own title says so, or its members' do
+    (one member of a cluster of up to four, 6 of 23).
+    """
     if is_csam_topic(cluster_title or ""):
         return True
-    for a in articles or []:
-        for k in ("title", "summary", "full_text"):
-            if is_csam_topic(str(a.get(k) or "")):
-                return True
-    return False
+    members = [a for a in (articles or []) if a]
+    if not members:
+        return False
+    hits = sum(1 for a in members
+               if is_csam_topic(str(a.get("title") or ""))
+               or is_csam_topic(str(a.get("summary") or "")))
+    return hits >= _csam_member_quorum(len(members))
 
 
 def _csam_blocked_result(cluster_title: str | None, articles: list[dict]) -> dict:
