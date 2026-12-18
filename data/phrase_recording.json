@@ -1,0 +1,8 @@
+{
+  "paused": true,
+  "decided": "2026-12-17",
+  "by": "CEO",
+  "reason": "Pause the lexicon phrase-count recording (step 9e) for the freeze. The table stood at 16,197,920 counts against the 16,000,000 ceiling after the 2026-12-17 run. The corpus is kept, not pruned; the same-event pair collection continues.",
+  "archive": "void-phrase-snapshot artifact of pipeline run 50036386461 (SHA-256 b588d20cffbf5f1a2f2771e7fc2b0a9e02760ad9e62129052ed9348c0335e9cb); a permanent release copy is made by the archive-phrase-corpus workflow once it is merged.",
+  "resume": "Delete this file or set paused to false, after a retention rule keeps the table under the ceiling."
+}
