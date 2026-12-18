@@ -170,7 +170,15 @@ def _digits_for_spelled_numbers(head: str) -> str:
         value = _parse_number([t.strip(",") for t in run]) if run else None
         big = any(t.lower().strip(",") in _SCALES for t in run)
         if run and value is not None and (value >= 10 or big):
-            out.append(f"{value:,}" + ("," if run[-1].endswith(",") else ""))
+            tail = "," if run[-1].endswith(",") else ""
+            last = run[-1].strip(",")
+            if last.lower() == "million" and value % 1_000_000 == 0:
+                # "Seven Million" is "7 million", as the sources write it, not
+                # "7,000,000": a figure no source carries fails E-13 and held
+                # the 2026-12-11 edition ("headline states 7000000").
+                out.append(f"{value // 1_000_000:,} {last}{tail}")
+            else:
+                out.append(f"{value:,}{tail}")
             i = j
         else:
             out.append(tokens[i])
