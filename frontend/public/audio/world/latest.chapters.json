@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Friday 18 December 2026",
+ "title": "On Air \u00b7 Saturday 19 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 41.419
+   "endTime": 37.749
   },
   {
-   "startTime": 41.419,
-   "title": "Congress Overrides Presidential Veto",
+   "startTime": 37.749,
+   "title": "Hegseth Speech Sparks Removal Demands",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "c656b917-d0ac-4931-a5a1-419e1cf4d2f4",
-   "endTime": 192.699
+   "cluster_id": "d69c4aa5-e7bc-47fb-8192-82333fe6d72a",
+   "endTime": 159.769
   },
   {
-   "startTime": 192.699,
-   "title": "Brooklyn Judge Releases Teenager",
+   "startTime": 159.769,
+   "title": "Soldier Convicted of Market Fraud",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "70422331-48fd-4532-b1ab-b97a0fb8666e",
-   "endTime": 272.849
+   "cluster_id": "d62275c0-b5a8-42da-96ad-62088d30a419",
+   "endTime": 233.329
   },
   {
-   "startTime": 272.849,
+   "startTime": 233.329,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 419.489
+   "endTime": 422.649
   },
   {
-   "startTime": 419.489,
+   "startTime": 422.649,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Congress Overrides Presidential Veto to Force Public Disclosure of Epstein Files",
-   "endTime": 628.166
+   "subtitle": "Pentagon Leadership Fails Basic Tests of Institutional Competence",
+   "endTime": 588.071
   },
   {
-   "startTime": 628.166,
-   "endTime": 642.367,
+   "startTime": 588.071,
+   "endTime": 602.271,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "Weekly",
-   "promo": "weekly-02-question"
+   "subtitle": "History",
+   "promo": "history-03-particular"
   }
  ]
 }
