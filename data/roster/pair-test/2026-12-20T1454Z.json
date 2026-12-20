@@ -1,0 +1,166 @@
+{
+ "collected_at": "2026-12-20T14:54:06Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 27,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16383533/William-Kate-Christmas-card-George-Charlotte-Louis-tree.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Prince William and Kate release their 2026 Christmas card featuring George, Charlotte and Louis in the festive spirit by carrying home Christmas tree",
+      "published": "Sun, 20 Dec 2026 14:03:13 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/william-kates-christmas-card-shows-37976041",
+      "title": "William and Kate's Christmas card shows family all smiles in glorious autumn gold",
+      "published": "Sun, 20 Dec 2026 13:45:33 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16382443/Sigourney-Weaver-reveals-shes-UK-citizen-joins-Lauren-Laverne-hosts-final-Radio-4s-Desert-Island-Discs.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Sigourney Weaver reveals she's become a UK citizen as she joins Lauren Laverne for host's final Radio 4's Desert Island Discs",
+      "published": "Sun, 20 Dec 2026 00:36:05 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/sigourney-weaver-says-becoming-mum-37989428",
+      "title": "Sigourney Weaver says becoming a mum changed her outlook on acting",
+      "published": "Sun, 20 Dec 2026 14:33:58 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16382707/Cute-Romanian-women-US-lawyer-trafficked-Andrew.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Is 'cute Romanian' among women US lawyer says were trafficked to Andrew Mountbatten-Windsor?",
+      "published": "Sun, 20 Dec 2026 01:48:19 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/met-police-bodyguards-protected-andrew-37996477",
+      "title": "Met Police bodyguards protected Andrew on night we had sex, claims Virginia Giuffre",
+      "published": "Sun, 20 Dec 2026 12:05:36 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16382959/Adam-Peatys-heartbroken-mother-finds-solace-grandchild-banned-meeting-swimming-star-Holly-Ramsays-baby-girl.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Adam Peaty's heartbroken mother finds solace in the grandchild she CAN see after she was banned from meeting the swimming star and Holly Ramsay's baby girl",
+      "published": "Sun, 20 Dec 2026 09:03:36 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/inside-adam-peatys-mums-christmas-37996580",
+      "title": "Inside Adam Peaty's mum's Christmas heartbreak - brutal 'ban' to desperate reunion attempt",
+      "published": "Sun, 20 Dec 2026 12:59:07 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16383345/Strictly-viewers-baffled-hosts-judges-dancers-break-tears-drama-plagued-series-ends-wrought-finale.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Strictly viewers baffled as hosts, judges and dancers all break down in tears as drama-plagued series ends with an over-wrought finale",
+      "published": "Sun, 20 Dec 2026 12:45:31 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/strictly-2026-final-live-finalists-37994953",
+      "title": "Strictly 2026 final RECAP: Tabby Stoecker wins and parties into early hours with co-stars",
+      "published": "Sun, 20 Dec 2026 14:35:29 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 122,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918746",
+      "title": "Netanyahu trying to spark 'intifada' through anti-government protests, Minister Golan says",
+      "published": "Sun, 20 Dec 2026 08:45:20 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-security/2026-12-19/ty-article/.premium/israels-yair-golan-denies-plan-to-ease-palestinian-prisoners-conditions/000001a2-8d7f-d92c-a9e3-dffffdaf0000",
+      "title": "Public Security Minister Yair Golan denies plans to ease Palestinian prisoners' conditions",
+      "published": "Sat, 19 Dec 2026 12:42:37 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/greek-lobby-in-us-seeks-to-block-turkiyes-return-to-f-35-program/news",
+      "title": "Greek lobby in US seeks to block Türkiye's return to F-35 program",
+      "published": "Fri, 18 Dec 2026 15:30:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogans-inner-circle-questions-turkeys-need-for-f-35-as-trump-opens-door-to-jet-sale/",
+      "title": "Erdogan’s inner circle questions Turkey’s need for F-35s as Trump opens door to jet sale",
+      "published": "Mon, 07 Dec 2026 23:01:26 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 312,
+    "left": 10
+   }
+  }
+ }
+}
