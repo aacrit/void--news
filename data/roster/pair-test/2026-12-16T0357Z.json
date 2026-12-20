@@ -1,0 +1,205 @@
+{
+ "collected_at": "2026-12-16T03:57:59Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 28,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16371195/Harry-Meghan-Christmas-card-Archie-Lilibet.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Christmas with the Sussexes! Harry and Meghan share glimpse of Archie and Lilibet in family photo taken inside their Cotswolds home",
+      "published": "Wed, 16 Dec 2026 02:08:25 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/prince-harry-meghan-christmas-card-37946597",
+      "title": "Prince Harry and Meghan Markle release brand new family Christmas card snap — taken at UK home",
+      "published": "Tue, 15 Dec 2026 22:03:32 +0000"
+     }
+    },
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16371137/Katie-Prices-heartbroken-daughter-Princess-Andre-pays-tribute-grandmother-Amy-following-death-lung-disease-aged-74.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Katie Price's 'heartbroken' children Princess and Junior Andre pay tribute to grandmother Amy following her death from lung disease aged 74",
+      "published": "Tue, 15 Dec 2026 17:28:41 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/katie-price-mum-amy-dies-37978674",
+      "title": "Katie Price and her kids share heartbreaking posts after her mum Amy Price's death",
+      "published": "Wed, 16 Dec 2026 01:16:06 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16372515/Susan-Boyle-suffered-mental-breakdown-immense-pressure-rising-fame-BGT.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Susan Boyle reveals she suffered a mental breakdown due to 'immense' pressure after rising to fame on BGT as she lays bare her struggles in new documentary",
+      "published": "Tue, 15 Dec 2026 23:35:45 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/susan-boyle-mental-health-struggle-37981373",
+      "title": "Susan Boyle reveals she suffered mental breakdown due to 'immense' pressure after BGT final",
+      "published": "Tue, 15 Dec 2026 21:28:00 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16372337/donald-trump-g20-presser-putin-zelensky.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Trump defends relationship with Putin as he dares Zelensky to resign and tussles with Kaitlan Collins over corruption",
+      "published": "Wed, 16 Dec 2026 02:07:01 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/politics/g20-russia-trump-burnham-putin-37975368",
+      "title": "G20 recap: Andy Burnham aims stinging criticism at Russia at the end of global showdown",
+      "published": "Tue, 15 Dec 2026 22:13:36 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16371867/King-opens-doors-Windsor-Castle-silent-disco.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "DJ Charles! King opens the doors of Windsor Castle for its first 'silent disco'",
+      "published": "Wed, 16 Dec 2026 03:00:15 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/king-charles-disco-windsor-castle-37982057",
+      "title": "King Charles joins silent disco at Windsor Castle organised by Age UK to combat loneliness",
+      "published": "Wed, 16 Dec 2026 01:11:15 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 138,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 27,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/culture/article-918301",
+      "title": "Noga Erez gets standing ovation on ‘The Tonight Show Starring Jimmy Fallon’",
+      "published": "Tue, 15 Dec 2026 14:36:16 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/life/2026-12-15/ty-article/.premium/israeli-singer-noga-erez-performs-on-jimmy-fallons-tonight-show/000001a2-79db-d417-a5fe-fddb62890000",
+      "title": "Israeli singer Noga Erez performs on Jimmy Fallon's 'Tonight Show'",
+      "published": "Tue, 15 Dec 2026 17:04:46 +0200"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/defense-news/article-918329",
+      "title": "Netanyahu slams top defense brass for blocking Iran strikes for political reasons - report",
+      "published": "Tue, 15 Dec 2026 19:40:56 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-14/ty-article/.premium/trump-says-saudi-arabia-might-join-the-abraham-accords-pretty-soon/000001a2-720f-d313-adbb-7baf4a310000",
+      "title": "New Israeli leadership 'better' for expanding Abraham Accords, Trump says",
+      "published": "Mon, 14 Dec 2026 03:05:04 +0200"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/international/article-918302",
+      "title": "EU to cancel high-tech sanctions on Israel after Lapid-Kallas meeting, source tells 'Post'",
+      "published": "Tue, 15 Dec 2026 14:42:45 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-14/ty-article/.premium/morocco-announces-it-will-appoint-ambassador-to-israel/000001a2-761c-de8a-abe2-7e1cb9ef0000",
+      "title": "Morocco appoints ambassador to Israel, in first since normalizing ties in 2020",
+      "published": "Mon, 14 Dec 2026 22:02:27 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/diplomacy/trump-signals-agreement-with-turkiye-on-f-35s-after-erdogan-talks",
+      "title": "Trump signals agreement with Türkiye on F-35s after Erdoğan talks",
+      "published": "Mon, 14 Dec 2026 23:52:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogans-inner-circle-questions-turkeys-need-for-f-35-as-trump-opens-door-to-jet-sale/",
+      "title": "Erdogan’s inner circle questions Turkey’s need for F-35s as Trump opens door to jet sale",
+      "published": "Mon, 07 Dec 2026 23:01:26 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/erdogan-calls-for-grand-consensus-amid-terror-free-turkiye-success",
+      "title": "Erdoğan calls for ‘grand consensus’ amid terror-free Türkiye success",
+      "published": "Thu, 01 Oct 2026 14:09:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 308,
+    "left": 10
+   }
+  }
+ }
+}

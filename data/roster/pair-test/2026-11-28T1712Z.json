@@ -1,0 +1,114 @@
+{
+ "collected_at": "2026-11-28T17:12:57Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16324541/man-united-brentford-premier-league-live.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Man United vs Brentford - Premier League LIVE: More misery for Mauricio Pochettino as Bees batter hapless hosts 4-0 in new low for crisis club",
+      "published": "Sat, 28 Nov 2026 17:11:24 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/man-utd-brentford-lammens-pochettino-37925403",
+      "title": "Man Utd hit new low as Mauricio Pochettino's tactical gamble fails in Brentford thrashing",
+      "published": "Sat, 28 Nov 2026 16:54:29 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16326963/Scherzingers-seven-year-itch-Nicole-48-Thom-Evans-41-split-wedding-burner-clashed-schedules-mirroring-breakup-Lewis-Hamilton-41.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Scherzinger's seven-year itch! Nicole, 48, and Thom Evans, 41, split after she 'put wedding on the back burner' and clashed over schedules - mirroring her breakup with Lewis Hamilton, 41",
+      "published": "Sat, 28 Nov 2026 12:52:09 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/nicole-scherzinger-thom-evans-split-37925167",
+      "title": "Nicole Scherzinger and Thom Evans split: Did Broadway star prioritise career over relationship?",
+      "published": "Sat, 28 Nov 2026 17:02:45 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 119,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/defense-news/article-916350",
+      "title": "IDF kills two Hamas terrorists who also worked for Doctors Without Borders, military says",
+      "published": "Sat, 28 Nov 2026 01:22:32 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-security/2026-11-28/ty-article/.premium/idf-says-it-killed-two-hamas-members-working-as-guards-at-gaza-msf-clinic/000001a2-1f55-d809-adef-7ffd06be0000",
+      "title": "IDF says it killed two Hamas members working as guards at Gaza MSF clinic",
+      "published": "Sat, 28 Nov 2026 01:58:41 +0200"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-916313",
+      "title": "Mansour Abbas set to declare Hamas a terror group, paving Ra'am's way to Eisenkot's coalition",
+      "published": "Fri, 27 Nov 2026 09:48:54 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-11-27/ty-article/.premium/united-arab-list-leader-set-to-declare-hamas-a-terror-group-amid-eisenkot-talks/000001a2-1c4a-ded0-a5b6-dc6abda40000",
+      "title": "UAL leader Mansour Abbas set to declare Hamas a terror group amid Eisenkot talks",
+      "published": "Fri, 27 Nov 2026 12:37:42 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/11/islamic-school-in-new-jersey-reports-no-foreign-ties-in-irs-filings-despite-proven-links-to-turkey/",
+      "title": "Islamic school in New Jersey reports no foreign ties in IRS filings despite proven links to Turkey",
+      "published": "Tue, 17 Nov 2026 23:01:12 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 316,
+    "left": 10
+   }
+  }
+ }
+}

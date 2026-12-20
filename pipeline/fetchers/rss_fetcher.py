@@ -10,8 +10,128 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 
+import defusedxml
+# Harden Python's stdlib XML parsers (sax, etree, expat, pulldom, etc.) against
+# billion-laughs / external-entity attacks. feedparser falls back to several of
+# these when its preferred parser isn't available, so we route them through
+# defusedxml's safe replacements before any feed parsing happens.
+defusedxml.defuse_stdlib()
+
 import feedparser
 import requests
+
+from utils.safe_requests import safe_get
+
+# Dead-feed quarantine (migration 051). Sources with >=5 consecutive failures
+# are skipped this run. A successful fetch resets the counter, and since
+# 2026-12-16 one seventh of the quarantined feeds are re-probed each run
+# (REPROBE_DAYS, a fixed rotation by day), so a feed that came back is found
+# within a week instead of never. The list had only grown: 288 skipped on
+# 11-16, 317 on 12-16, MSNBC and CBC News among them (pipeline audit F-12).
+QUARANTINE_THRESHOLD = 5
+REPROBE_DAYS = 7
+
+# A failure that says nothing about the FEED does not count toward quarantine
+# (2026-12-16, pipeline audit F-11). Every Google News request answered 503 on
+# 11-25, 11-28 and 12-02; five such days would have quarantined all ~225 GN
+# outlets for good. A rate limit, a server error, a timeout or a dropped
+# connection is recorded as the feed's last status and leaves the counter
+# where it was. Dead URLs (404/410), refusals (401/403), TLS, DNS, an empty
+# feed and a non-feed still count.
+TRANSIENT_CAUSES = ("http_429", "timeout", "connection")
+
+# When more than this share of one feed class (direct, google_news) fails in a
+# single run, the outage is ours or the proxy's, not each feed's: nothing in
+# that class is incremented this run.
+CLASS_OUTAGE_SHARE = 0.5
+
+# WHY A FEED FAILED, recorded on every failure in sources.last_fetch_status, so a
+# quarantined feed always carries its cause (P2-6, rev 85). The old statuses
+# were http_4xx / http_5xx / parse_error / other: a 429 rate limit, a 403 block
+# and a 404 dead URL all read http_4xx, an SSL failure and a refused
+# connection both read "other", and an empty Google News search read
+# "parse_error". 260 of 1,061 sources were quarantined on 2026-10-01 with no way
+# to tell which of those they were. `scripts/roster/quarantine_report.py`
+# prints the counts per cause; tests/test_quarantine_causes.py holds the list.
+#
+#   http_<code>   the server answered with that status (http_429, http_403, ...)
+#   timeout       no answer within FEED_TIMEOUT
+#   ssl           the TLS handshake or certificate failed
+#   dns           the host does not resolve
+#   connection    refused, reset or unreachable
+#   blocked       refused by our own SSRF guard (private or metadata address)
+#   empty         a well-formed feed with no entries
+#   parse_error   not a feed (HTML, truncated XML)
+#   stale         NOT a failure: entries, all older than MAX_ARTICLE_AGE_DAYS.
+#                 Recorded so the report can show it; it resets the counter like ok.
+#   other         anything else; the exception class is printed in the run log
+FAILURE_CAUSES = ("timeout", "ssl", "dns", "connection", "blocked", "empty",
+                  "parse_error", "other")
+NON_FAILURE_STATUSES = ("ok", "stale")
+
+
+def is_known_status(status: str | None) -> bool:
+    """True for a status this module writes (http_<3 digits> or a named cause)."""
+    if not status:
+        return False
+    if status.startswith("http_"):
+        return status[5:].isdigit() and len(status) == 8
+    return status in FAILURE_CAUSES or status in NON_FAILURE_STATUSES
+
+
+def is_transient(status: str | None) -> bool:
+    """A failure that does not count toward quarantine: 429, any 5xx, a
+    timeout or a dropped connection."""
+    if not status:
+        return False
+    if status in TRANSIENT_CAUSES:
+        return True
+    return status.startswith("http_5") and len(status) == 8 and status[5:].isdigit()
+
+
+def feed_class(rss_url: str | None) -> str:
+    """The same split as `validation.engine_health.feed_class`."""
+    return "google_news" if rss_url and "news.google.com" in rss_url else "direct"
+
+
+def _rotation_slot(key: str) -> int:
+    import zlib
+    return zlib.crc32(str(key).encode("utf-8")) % REPROBE_DAYS
+
+
+def reprobe_today(quarantined: list[dict], day: int | None = None) -> list[dict]:
+    """The quarantined feeds re-probed this run: about one in REPROBE_DAYS,
+    chosen by a stable hash of the slug against the UTC day, so every feed
+    comes up once a week and the same feed comes up on a rerun the same day."""
+    if day is None:
+        day = datetime.now(timezone.utc).date().toordinal()
+    slot = day % REPROBE_DAYS
+    return [s for s in quarantined
+            if _rotation_slot(s.get("id") or s.get("db_id") or s.get("name") or "") == slot]
+
+
+def classify_fetch_error(exc: BaseException) -> str:
+    """The cause recorded for a fetch that raised. Order matters: requests'
+    SSLError is a ConnectionError, and the SSRF guard's error is a RequestException."""
+    from utils.safe_requests import BlockedAddressError
+    if isinstance(exc, requests.exceptions.Timeout):
+        return "timeout"
+    if isinstance(exc, requests.exceptions.HTTPError):
+        status = getattr(getattr(exc, "response", None), "status_code", 0) or 0
+        return f"http_{status}" if 100 <= status <= 599 else "other"
+    if isinstance(exc, requests.exceptions.SSLError):
+        return "ssl"
+    if isinstance(exc, BlockedAddressError):
+        return "dns" if "dns resolution failed" in str(exc).lower() else "blocked"
+    if isinstance(exc, requests.exceptions.ConnectionError):
+        msg = str(exc).lower()
+        if "ssl" in msg or "certificate" in msg:
+            return "ssl"
+        if ("name or service not known" in msg or "nodename nor servname" in msg
+                or "temporary failure in name resolution" in msg or "getaddrinfo" in msg):
+            return "dns"
+        return "connection"
+    return "other"
 
 
 # --- Junk content filters (applied before scraping to save time) ---
@@ -102,8 +222,8 @@ def _clean_summary(summary: str) -> str:
 
 
 # Maximum number of parallel feed fetches
-# RSS fetching is pure I/O — 20 workers for 97 sources keeps throughput high
-MAX_WORKERS = 20
+# RSS fetching is pure I/O — 50 workers for 419 sources keeps throughput high
+MAX_WORKERS = 50
 
 # Timeout per feed in seconds
 # Most healthy feeds respond in <5s; 15s catches slow CDNs without blocking
@@ -175,7 +295,7 @@ def _parse_entry(entry: dict, source: dict) -> dict:
     }
 
 
-def _fetch_single_feed(source: dict) -> list[dict]:
+def _fetch_single_feed(source: dict) -> tuple[list[dict], str]:
     """
     Fetch and parse a single RSS feed.
 
@@ -183,15 +303,21 @@ def _fetch_single_feed(source: dict) -> list[dict]:
         source: Source dict with at least 'id', 'rss_url', 'name'.
 
     Returns:
-        List of parsed article dicts.
+        Tuple of (articles, status):
+            articles: List of parsed article dicts (empty on failure).
+            status: 'ok', 'stale', or a failure cause (see FAILURE_CAUSES and
+                    http_<code>), used to update sources.last_fetch_status and
+                    consecutive_fetch_failures.
     """
     rss_url = source.get("rss_url")
     if not rss_url:
-        return []
+        return [], "other"
 
     try:
-        # Fetch via requests first (handles redirects, auth, encoding better)
-        resp = requests.get(rss_url, headers=HEADERS, timeout=FEED_TIMEOUT, allow_redirects=True)
+        # Fetch via SSRF-hardened session (handles redirects, auth, encoding
+        # better than feedparser's raw fetch, and refuses to connect to
+        # private/loopback/link-local/cloud-metadata addresses on any hop).
+        resp = safe_get(rss_url, headers=HEADERS, timeout=FEED_TIMEOUT, allow_redirects=True)
         resp.raise_for_status()
 
         # Parse the fetched content
@@ -203,10 +329,13 @@ def _fetch_single_feed(source: dict) -> list[dict]:
 
         if not feed.entries:
             print(f"  [warn] No entries in feed for {source.get('name', 'unknown')} ({rss_url})")
-            return []
+            # A well-formed feed with nothing in it is not a parse failure (an
+            # empty `when:24h` Google News search is the common case).
+            return [], ("empty" if feed.get("version") else "parse_error")
 
         articles = []
         skipped = 0
+        stale = 0
         # Limit to the 30 most-recent entries per feed. RSS feeds are ordered
         # newest-first; entries beyond 30 are typically older than MAX_ARTICLE_AGE_DAYS
         # and will be filtered anyway. Capping here avoids downloading and parsing
@@ -239,6 +368,7 @@ def _fetch_single_feed(source: dict) -> list[dict]:
                     cutoff = datetime.now(timezone.utc) - timedelta(days=MAX_ARTICLE_AGE_DAYS)
                     if pub_dt < cutoff:
                         skipped += 1
+                        stale += 1
                         continue
                 except (TypeError, ValueError):
                     pass  # Can't parse date — don't filter, let it through
@@ -250,17 +380,17 @@ def _fetch_single_feed(source: dict) -> list[dict]:
         if skipped:
             print(f"  [filter] {source.get('name', 'unknown')}: skipped {skipped} junk/stale entries")
 
-        return articles
+        if not articles and stale and stale == len(feed.entries[:30]):
+            return articles, "stale"
+        return articles, "ok"
 
-    except requests.exceptions.Timeout:
-        print(f"  [timeout] {source.get('name', 'unknown')}: timed out after {FEED_TIMEOUT}s")
-        return []
-    except requests.exceptions.HTTPError as e:
-        print(f"  [http] {source.get('name', 'unknown')}: {e.response.status_code}")
-        return []
     except Exception as e:
-        print(f"  [error] {source.get('name', 'unknown')}: {e}")
-        return []
+        cause = classify_fetch_error(e)
+        if cause == "timeout":
+            print(f"  [timeout] {source.get('name', 'unknown')}: timed out after {FEED_TIMEOUT}s")
+        else:
+            print(f"  [{cause}] {source.get('name', 'unknown')}: {type(e).__name__}: {e}")
+        return [], cause
 
 
 def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
@@ -283,27 +413,76 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
     errors = []
     sources_with_rss = [s for s in sources if s.get("rss_url")]
 
-    print(f"Fetching RSS from {len(sources_with_rss)} sources ({MAX_WORKERS} workers)...")
+    # Dead-feed quarantine: skip sources with >=QUARANTINE_THRESHOLD consecutive
+    # failures, except the seventh re-probed today (see reprobe_today). A
+    # re-probed feed that answers resets to 0 and is back for good.
+    quarantined: list[str] = []
+    quarantined_src: list[dict] = []
+    eligible: list[dict] = []
+    for s in sources_with_rss:
+        cff = s.get("consecutive_fetch_failures", 0) or 0
+        if cff >= QUARANTINE_THRESHOLD:
+            quarantined_src.append(s)
+            continue
+        eligible.append(s)
+    reprobe = reprobe_today(quarantined_src)
+    reprobe_ids = {id(s) for s in reprobe}
+    for s in quarantined_src:
+        if id(s) in reprobe_ids:
+            eligible.append(s)
+        else:
+            quarantined.append(f"{s.get('name', '?')} "
+                               f"({s.get('consecutive_fetch_failures', 0)} consecutive failures)")
+    if reprobe:
+        print(f"  [quarantine] Re-probing {len(reprobe)} of {len(quarantined_src)} "
+              f"quarantined feed(s) this run (one in {REPROBE_DAYS}, by day)")
+
+    if quarantined:
+        print(f"  [quarantine] Skipping {len(quarantined)} dead feed(s):")
+        for q in quarantined[:20]:  # cap log noise
+            print(f"     quarantined: {q}")
+        if len(quarantined) > 20:
+            print(f"     ... and {len(quarantined) - 20} more")
+
+    print(f"Fetching RSS from {len(eligible)} sources ({MAX_WORKERS} workers)...")
+
+    # Collect per-source status to flush back to sources table in one batch
+    # at the end. Maps source-id → 'ok' | failure-status string.
+    status_by_source_id: dict[str, str] = {}
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         future_to_source = {
             executor.submit(_fetch_single_feed, source): source
-            for source in sources_with_rss
+            for source in eligible
         }
 
         # as_completed raises TimeoutError during iteration if any futures
         # are still pending after the timeout. Catch it gracefully so one
         # hung feed doesn't crash the entire pipeline.
+        #
+        # Budget the GLOBAL timeout for the whole wave plan, not one feed:
+        # ~1,000 feeds / 50 workers = ~20 waves x 15s worst case. The old
+        # FEED_TIMEOUT*2 (30s) could fire on a routine slow-tail run,
+        # stamping hundreds of healthy-but-pending feeds "timeout" and
+        # marching them toward the 5-strike quarantine.
+        _waves = -(-len(future_to_source) // MAX_WORKERS) if future_to_source else 1
+        _global_timeout = max(120, FEED_TIMEOUT * (_waves + 2))
         try:
-            for future in as_completed(future_to_source, timeout=FEED_TIMEOUT * 2):
+            for future in as_completed(future_to_source, timeout=_global_timeout):
                 source = future_to_source[future]
+                source_id = source.get("db_id") or source.get("id")
                 try:
-                    articles = future.result(timeout=FEED_TIMEOUT)
+                    articles, status = future.result(timeout=FEED_TIMEOUT)
                     all_articles.extend(articles)
-                    print(f"  [ok] {source.get('name', 'unknown')}: {len(articles)} articles")
+                    if source_id:
+                        status_by_source_id[source_id] = status
+                    if status in NON_FAILURE_STATUSES:
+                        print(f"  [{status}] {source.get('name', 'unknown')}: {len(articles)} articles")
                 except TimeoutError:
                     error_msg = f"Timeout after {FEED_TIMEOUT}s"
                     print(f"  [timeout] {source.get('name', 'unknown')}: {error_msg}")
+                    if source_id:
+                        status_by_source_id[source_id] = "timeout"
                     errors.append({
                         "source": source.get("name", "unknown"),
                         "error": error_msg,
@@ -312,6 +491,8 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
                 except Exception as e:
                     error_msg = str(e)
                     print(f"  [error] {source.get('name', 'unknown')}: {error_msg}")
+                    if source_id:
+                        status_by_source_id[source_id] = "other"
                     errors.append({
                         "source": source.get("name", "unknown"),
                         "error": error_msg,
@@ -320,14 +501,140 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
         except TimeoutError:
             # Some futures still pending after global timeout — log and continue
             # with whatever articles we collected so far.
-            pending = [s.get("name", "?") for f, s in future_to_source.items() if not f.done()]
+            pending = [(s.get("db_id") or s.get("id"), s.get("name", "?"))
+                       for f, s in future_to_source.items() if not f.done()]
             print(f"  [warn] Global timeout: {len(pending)} feeds still pending, continuing with {len(all_articles)} articles")
-            for name in pending:
+            for sid, name in pending:
+                if sid:
+                    status_by_source_id[sid] = "timeout"
                 errors.append({
                     "source": name,
                     "error": "Global fetch timeout — feed still pending",
                     "timestamp": datetime.now(timezone.utc).isoformat(),
                 })
 
-    print(f"RSS fetch complete: {len(all_articles)} articles from {len(sources_with_rss)} sources")
+    # Persist health counters. One UPDATE per source; small N relative to fetch
+    # time. Silent on missing column (migration 051 not yet applied).
+    class_by_source_id = {
+        (s.get("db_id") or s.get("id")): feed_class(s.get("rss_url"))
+        for s in eligible if (s.get("db_id") or s.get("id"))
+    }
+    _update_source_health(status_by_source_id, class_by_source_id)
+
+    print(f"RSS fetch complete: {len(all_articles)} articles from {len(eligible)} sources"
+          f" ({len(quarantined)} quarantined)")
     return all_articles, errors
+
+
+def held_classes(status_by_source_id: dict[str, str],
+                 class_by_source_id: dict[str, str] | None) -> set[str]:
+    """Feed classes where more than CLASS_OUTAGE_SHARE of this run's attempts
+    failed. Nothing in such a class is incremented this run."""
+    if not class_by_source_id:
+        return set()
+    tried: dict[str, int] = {}
+    failed: dict[str, int] = {}
+    for sid, st in status_by_source_id.items():
+        cls = class_by_source_id.get(sid)
+        if cls is None:
+            continue
+        tried[cls] = tried.get(cls, 0) + 1
+        if st not in NON_FAILURE_STATUSES:
+            failed[cls] = failed.get(cls, 0) + 1
+    return {c for c, n in tried.items() if n and failed.get(c, 0) / n > CLASS_OUTAGE_SHARE}
+
+
+def counts_toward_quarantine(status: str, cls: str | None, held: set[str]) -> bool:
+    """True when this failure increments consecutive_fetch_failures."""
+    if status in NON_FAILURE_STATUSES or is_transient(status):
+        return False
+    return cls not in held
+
+
+def _update_source_health(status_by_source_id: dict[str, str],
+                          class_by_source_id: dict[str, str] | None = None) -> None:
+    """Persist consecutive_fetch_failures + last_fetch_status to the sources
+    table. On a successful fetch the counter resets to 0. A failure always
+    records its cause, but increments the counter only when it says something
+    about the feed: not a transient cause (is_transient), and not in a feed
+    class that mostly failed this run (held_classes). Silent + best-effort,
+    never blocks pipeline progress.
+
+    Requires migration 051 (source health columns). On a fresh environment
+    without 051 the UPDATE will fail PGRST204 and we just skip.
+    """
+    if not status_by_source_id:
+        return
+    try:
+        from utils.supabase_client import supabase
+    except Exception:
+        return
+
+    now_iso = datetime.now(timezone.utc).isoformat()
+    ok_ids = [sid for sid, st in status_by_source_id.items() if st == "ok"]
+    stale_ids = [sid for sid, st in status_by_source_id.items() if st == "stale"]
+    fail_items = [(sid, st) for sid, st in status_by_source_id.items()
+                  if st not in NON_FAILURE_STATUSES]
+
+    # Reset successful sources in one batch UPDATE
+    if ok_ids:
+        try:
+            supabase.table("sources").update({
+                "consecutive_fetch_failures": 0,
+                "last_fetch_at": now_iso,
+                "last_fetch_status": "ok",
+            }).in_("id", ok_ids).execute()
+        except Exception as e:
+            err_l = str(e).lower()
+            if "does not exist" in err_l or "schema cache" in err_l or "pgrst204" in err_l:
+                return  # migration 051 not yet applied — silent skip
+            print(f"  [warn] source-health update (ok batch) failed: {e}")
+            return
+    # A stale feed answered: the counter resets exactly as for ok, and the status
+    # says why it brought nothing.
+    if stale_ids:
+        try:
+            supabase.table("sources").update({
+                "consecutive_fetch_failures": 0,
+                "last_fetch_at": now_iso,
+                "last_fetch_status": "stale",
+            }).in_("id", stale_ids).execute()
+        except Exception as e:
+            print(f"  [warn] source-health update (stale batch) failed: {e}")
+
+    held = held_classes(status_by_source_id, class_by_source_id)
+    for cls in sorted(held):
+        print(f"  [quarantine] over {CLASS_OUTAGE_SHARE:.0%} of {cls} feeds failed this run: "
+              f"an outage, not {cls} feeds dying; no {cls} failure counts toward quarantine")
+    n_transient = sum(1 for _, st in fail_items if is_transient(st))
+    if n_transient:
+        print(f"  [quarantine] {n_transient} transient failure(s) (429, 5xx, timeout, "
+              f"connection) recorded without counting toward quarantine")
+
+    # Failures need per-row read-modify-write to increment the counter
+    if fail_items:
+        try:
+            existing = supabase.table("sources").select(
+                "id,consecutive_fetch_failures"
+            ).in_("id", [s for s, _ in fail_items]).execute()
+            cff_map = {r["id"]: (r.get("consecutive_fetch_failures") or 0)
+                       for r in (existing.data or [])}
+            for sid, st in fail_items:
+                cls = (class_by_source_id or {}).get(sid)
+                new_cff = cff_map.get(sid, 0) + (
+                    1 if counts_toward_quarantine(st, cls, held) else 0)
+                try:
+                    supabase.table("sources").update({
+                        "consecutive_fetch_failures": new_cff,
+                        "last_fetch_at": now_iso,
+                        "last_fetch_status": st,
+                    }).eq("id", sid).execute()
+                    if new_cff == QUARANTINE_THRESHOLD and new_cff > cff_map.get(sid, 0):
+                        print(f"  [quarantine] source {sid[:8]} hit threshold ({new_cff} consecutive failures) — will be skipped next run")
+                except Exception:
+                    pass
+        except Exception as e:
+            err_l = str(e).lower()
+            if "does not exist" in err_l or "schema cache" in err_l or "pgrst204" in err_l:
+                return  # migration 051 not yet applied
+            print(f"  [warn] source-health update (fail batch) failed: {e}")

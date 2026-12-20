@@ -1,0 +1,99 @@
+{
+ "brief": {
+  "cut_sentences": 8,
+  "cuts_by_reason": {
+   "name": 3,
+   "number": 1,
+   "quotation": 2,
+   "total": 2
+  },
+  "edition": "world",
+  "grounding_ran": {
+   "opinion": true,
+   "script": true,
+   "tldr": true
+  }
+ },
+ "headline_audit": {
+  "checked": 45,
+  "clause_cut": 0,
+  "failing": 0,
+  "pre_stage2_title": 0,
+  "regen_requests": 0,
+  "regenerated": 0,
+  "rewritten": 0,
+  "unconfirmable": 0,
+  "unresolved": 0
+ },
+ "onair": {
+  "cut_sentences": 2,
+  "cuts_by_reason": {
+   "name": 1,
+   "number": 1
+  },
+  "grounding_ran": true
+ },
+ "stage2": {
+  "candidates": 45,
+  "critique_read": 45,
+  "critique_unread": 0,
+  "cut_sentences": 16,
+  "cuts_by_reason": {
+   "number": 15,
+   "other story": 5
+  },
+  "dropped": 2,
+  "fresh_ids": [
+   "1a125466-2df9-4fac-9d5b-b0085cc34db6",
+   "1d2112f5-8b69-4059-9afe-2e3a165791d0",
+   "1f9024f7-f734-4be0-9694-d3d5ce93fb87",
+   "21737b23-9b9d-475b-a215-6d6b89cc46e0",
+   "225d8078-837e-4eaf-94bd-5c970c29ed26",
+   "2640e6b9-ea4f-4dbb-9a3f-a75fcac70626",
+   "272350a1-a51a-4441-bb5f-2f1ebe67bb37",
+   "2ed1bd72-10b4-4577-9b9d-4a2009ab6475",
+   "41589559-209c-49cf-ad81-f976e73ffee8",
+   "42dd99e7-2345-41cb-bf77-1018261ed742",
+   "5078c7eb-a5b9-4ab9-8ae3-c5cd96989df7",
+   "593dfdc6-a07f-4277-9690-6bae91690c01",
+   "6047ac4e-9bda-4255-8767-9e262ba6e021",
+   "6a3080a5-7e43-4961-ae7b-95b176205d27",
+   "6a8b2d12-3e57-43bf-95b8-120d4d199ab0",
+   "6af22262-4c06-4f97-a85f-6edca13993b0",
+   "6b5c1a8e-594b-4a3f-b123-306176fdab43",
+   "6e5e5aa4-f16d-43e3-9d1b-b6bcd94d32d3",
+   "729d3eed-a003-4a14-bf9d-9a4ace2d2fb7",
+   "7493ee95-9069-4cfa-9b79-6b3602e40a8d",
+   "7594e483-f84b-4754-8772-2b5bc458ad0d",
+   "75ac7a35-f2a8-4c6c-9b1e-b7c7f9be48c4",
+   "83b50614-9222-4a23-86b4-e706e5c75f32",
+   "893a8a2b-8552-446b-8306-b9792fad54a4",
+   "8d58b5b1-0022-48eb-b9e2-54f1ce097659",
+   "98cf6425-b1ff-46c1-8c7b-2929816f0ee6",
+   "a4219bbd-ce47-4121-bd0a-334160f2a7f1",
+   "aa19bf46-5f90-4160-8cd7-65d7afa63a2c",
+   "aa41a73d-8b76-40b9-8c86-ad09cad1119c",
+   "abcc334f-7a42-483b-a1b4-a290b826fd85",
+   "b05dffc4-09eb-416c-85db-ae8832169526",
+   "b8b36a67-732e-49c2-b648-886ef1e6679c",
+   "c56d80fd-d56d-4f6e-90d3-cd930bdd380c",
+   "c604ce67-abb8-4c80-9ecc-9e285406807e",
+   "d2e5a7dc-3124-4339-a8e8-af6b6080c340",
+   "d62275c0-b5a8-42da-96ad-62088d30a419",
+   "d69c4aa5-e7bc-47fb-8192-82333fe6d72a",
+   "db816a94-c946-472b-a4d0-48661e126c75",
+   "e34a51f5-9b21-49ef-bc94-f39f6e033489",
+   "e65ed999-621b-407d-ad47-27336076c864",
+   "e85557b3-32cf-4178-9c3c-121b16f010ba",
+   "f30ad74e-51cf-4f00-8c96-0063bb45a8e0",
+   "f4ccff2a-f839-4733-800f-952afcf8472b",
+   "fb9a6fd0-3f45-4f95-887c-965fb617f522",
+   "fce9d3af-2fbb-4d78-a6d8-17bf530ec999"
+  ],
+  "kept_failing": 0,
+  "ledes_repaired": 1,
+  "regenerated": 7,
+  "reviewed": true
+ },
+ "startedAt": "2026-12-19T11:03:14Z"
+}

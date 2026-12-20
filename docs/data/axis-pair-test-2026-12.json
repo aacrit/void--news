@@ -1,0 +1,157 @@
+{
+ "corpus": {
+  "articles": 82309,
+  "clusters": 4277
+ },
+ "thresholds": {
+  "proceed": 0.75,
+  "stop": 0.65,
+  "min_units": 20
+ },
+ "bootstrap": {
+  "n": 2000,
+  "seed": 11,
+  "unit": "story cluster"
+ },
+ "sensationalism": {
+  "axis": "sensationalism",
+  "A": "tabloid",
+  "B": "broadsheet",
+  "analysed_tabloid_articles": 754,
+  "analysed_broadsheet_articles": 2468,
+  "primary": {
+   "units": 278,
+   "auc": 0.464,
+   "ci95": [
+    0.408,
+    0.523
+   ],
+   "verdict": "stop",
+   "ci_straddles_a_threshold": false,
+   "tied_units": 10,
+   "mean_gap_A_minus_B": -1.45
+  },
+  "secondary_same_country": {
+   "units": 214,
+   "auc": 0.481,
+   "ci95": [
+    0.416,
+    0.544
+   ],
+   "verdict": "stop",
+   "ci_straddles_a_threshold": false,
+   "tied_units": 8,
+   "mean_gap_A_minus_B": -1.36
+  },
+  "secondary_article_level": {
+   "pairs": 1326,
+   "clusters": 278,
+   "auc": 0.461,
+   "ci95_cluster_bootstrap": [
+    0.411,
+    0.515
+   ]
+  },
+  "per_tabloid_outlet": {
+   "new-york-post": {
+    "units": 106,
+    "auc": 0.429,
+    "ci95": [
+     0.34,
+     0.519
+    ],
+    "verdict": "stop",
+    "ci_straddles_a_threshold": false,
+    "tied_units": 5,
+    "mean_gap_A_minus_B": -2.22
+   },
+   "daily-mail": {
+    "units": 187,
+    "auc": 0.449,
+    "ci95": [
+     0.38,
+     0.519
+    ],
+    "verdict": "stop",
+    "ci_straddles_a_threshold": false,
+    "tied_units": 6,
+    "mean_gap_A_minus_B": -1.81
+   },
+   "the-sun-uk": {
+    "units": 0,
+    "auc": null,
+    "ci95": null,
+    "verdict": "insufficient",
+    "ci_straddles_a_threshold": false,
+    "tied_units": 0,
+    "mean_gap_A_minus_B": null
+   },
+   "daily-express": {
+    "units": 34,
+    "auc": 0.471,
+    "ci95": [
+     0.294,
+     0.647
+    ],
+    "verdict": "stop",
+    "ci_straddles_a_threshold": false,
+    "tied_units": 0,
+    "mean_gap_A_minus_B": -1.39
+   }
+  }
+ },
+ "opinion": {
+  "axis": "opinion_fact",
+  "A": "opinion-section URL",
+  "B": "other direct-URL article of the cluster",
+  "opinion_path_articles_in_corpus": 397,
+  "google_redirect_articles_excluded": 23400,
+  "analysed_opinion_articles": 207,
+  "primary": {
+   "units": 160,
+   "auc": 0.994,
+   "ci95": [
+    0.981,
+    1.0
+   ],
+   "verdict": "proceed",
+   "ci_straddles_a_threshold": false,
+   "tied_units": 0,
+   "mean_gap_A_minus_B": 53.32
+  },
+  "validity": "CIRCULAR: the label is the URL path and opinion_detector.py reads the URL (metadata 90 when it says opinion) and floors the score at 70. This number measures that rule, not the words. Kept for the record."
+ },
+ "opinion_text_only": {
+  "axis": "opinion_fact rebuilt from the seven text sub-scores, metadata term, floor and tier/type baseline removed",
+  "primary": {
+   "units": 160,
+   "auc": 0.863,
+   "ci95": [
+    0.806,
+    0.912
+   ],
+   "verdict": "proceed",
+   "ci_straddles_a_threshold": false,
+   "tied_units": 0,
+   "mean_gap_A_minus_B": 6.1
+  },
+  "mean_text_only_opinion_path": 19.26,
+  "mean_text_only_other": 11.85
+ },
+ "sensationalism_text_only": {
+  "axis": "sensationalism before the tier-baseline blend",
+  "primary": {
+   "units": 278,
+   "auc": 0.473,
+   "ci95": [
+    0.415,
+    0.532
+   ],
+   "verdict": "stop",
+   "ci_straddles_a_threshold": false,
+   "tied_units": 1,
+   "mean_gap_A_minus_B": -1.29
+  },
+  "share_stored_equals_text_only_within_1": 0.879
+ }
+}

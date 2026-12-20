@@ -1,0 +1,109 @@
+{
+ "collected_at": "2026-12-17T15:24:55Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [],
+   "error": "HTTPError: 403 Client Error: Forbidden for url: https://www.mirror.co.uk/?service=rss"
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/article-918504",
+      "title": "Eisenkot to meet Trump in Florida during brief Tuesday visit, fly back to Israel immediately",
+      "published": "Thu, 17 Dec 2026 09:38:27 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-17/ty-article/.premium/trump-to-host-eisenkot-at-mar-a-lago-for-first-meeting-on-tuesday/000001a2-8380-de8a-abe2-9b90b47f0000",
+      "title": "Eisenkot to Meet Trump in Florida on Tuesday, Return to Israel Immediately After",
+      "published": "Thu, 17 Dec 2026 13:21:52 +0200"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918482",
+      "title": "Liberman appoints ex-minister Ayelet Shaked as Israel's first female Defense Ministry chief",
+      "published": "Thu, 17 Dec 2026 06:07:11 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-17/ty-article/.premium/liebermans-surprise-pick-for-defense-ministry-director-general-is-ayelet-shaked/000001a2-8319-de8a-abe2-9b191eaa0000",
+      "title": "Lieberman's surprise pick for Defense Ministry director general is Ayelet Shaked",
+      "published": "Thu, 17 Dec 2026 11:18:11 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/diplomacy/trump-signals-agreement-with-turkiye-on-f-35s-after-erdogan-talks",
+      "title": "Trump signals agreement with Türkiye on F-35s after Erdoğan talks",
+      "published": "Mon, 14 Dec 2026 23:52:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogans-inner-circle-questions-turkeys-need-for-f-35-as-trump-opens-door-to-jet-sale/",
+      "title": "Erdogan’s inner circle questions Turkey’s need for F-35s as Trump opens door to jet sale",
+      "published": "Mon, 07 Dec 2026 23:01:26 +0000"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 311,
+    "left": 10
+   }
+  }
+ }
+}

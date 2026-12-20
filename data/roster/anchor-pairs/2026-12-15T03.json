@@ -1,0 +1,56 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 19,
+  "a": {
+   "title": "Rising French right-wing hopeful rallies 15,000 supporters at Lyon rally",
+   "summary": "French presidential candidate ⁠David Lisnard, ​the conservative mayor of Cannes who wants to cut regulation and shrink the ​state, drew a crowd of some 15,000 people in Lyon on Sunday – marking the largest rally for a conservative candidate since François Fillon's event at the Trocadero ​in ‌2017. FRANCE 24's journalist Antonia Kerrigan tells us more.",
+   "link": "https://www.france24.com/en/video/20261214-rising-french-right-wing-hopeful-rallies-15-000-supporters-at-lyon-rally",
+   "published": "Mon, 14 Dec 2026 15:05:35 GMT"
+  },
+  "b": {
+   "title": "David Lisnard, le trouble-fête ?",
+   "summary": "David Lisnard peut-il s’imposer comme le troisième homme de cette présidentielle ? Le maire de Cannes a franchi une première étape dimanche à Lyon, en réunissant près de 15 000 militants lors de son premier grand meeting de campagne. Quelques jours plus tôt, il s’était soumis à un premier grand test médiatique dans L’Heure de vérité sur France 2. Deux rendez-vous clés pour mesurer la capacité du c",
+   "link": "https://www.france24.com/fr/%C3%A9missions/le-d%C3%A9bat/20261214-david-lisnard-le-trouble-f%C3%AAte",
+   "published": "Mon, 14 Dec 2026 19:58:11 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 19,
+  "a": {
+   "title": "Putin denies Russian 'invasion' of Ukraine in speech to G20",
+   "summary": "President Vladimir Putin on Monday insisted at a G20 summit hosted by his US counterpart Donald Trump that Russia did not invade Ukraine. Speaking by remote video link to the summit in Doral, Florida, Putin said that Russia's nearly five-year war in the country -- the biggest conflict in Europe since World War II -- is about \"self-determination.\" \"It is not about an invasion of Ukraine by Russian ",
+   "link": "https://www.france24.com/en/putin-denies-russian-invasion-of-ukraine-in-speech-to-g20",
+   "published": "Mon, 14 Dec 2026 20:07:37 GMT"
+  },
+  "b": {
+   "title": "G20 : face à l'intransigeance de Vladimir Poutine sur l'Ukraine, les Européens font front",
+   "summary": "Invité par Donald Trump à s'exprimer par visioconférence au sommet du G20 lundi, le président russe Vladimir Poutine a défendu sa guerre en Ukraine en invoquant le droit à l'autodétermination des russophones et dénoncé les sanctions occidentales. Les dirigeants européens Andy Burnham, Emmanuel Macron, Giorgia Meloni et Friedrich Merz se sont montrés unis dans leur réponse.",
+   "link": "https://www.france24.com/fr/am%C3%A9riques/20261214-g20-intransigeance-vladimir-poutine-ukraine-europeens-font-front-donald-trump",
+   "published": "Mon, 14 Dec 2026 22:51:05 GMT"
+  }
+ }
+]

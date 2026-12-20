@@ -1,0 +1,126 @@
+{
+ "collected_at": "2026-12-07T22:09:51Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 32,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16352051/Meghan-Lilibet-Archie-radio-Duchesss-Christmas-playlist-airing-special-guests.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Meghan opens her heart: Duchess speaks freely about Lilibet and Archie, her wedding day and celeb friends on Christmas playlist radio show",
+      "published": "Mon, 07 Dec 2026 20:46:47 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/meghan-markle-archie-radio-piano-37946396",
+      "title": "Meghan Markle reveals the music megastar who taught Prince Archie to play piano",
+      "published": "Mon, 7 Dec 2026 20:10:51 +0000"
+     }
+    },
+    {
+     "score": 31,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16352299/Im-Celebritys-X-finishes-place.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "I'm A Celebrity's Leigh Francis finishes in third place as Wayne Rooney and Chloe Burrows battle it out for the jungle crown in the final",
+      "published": "Mon, 07 Dec 2026 22:09:41 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/tv/tv-news/im-a-celebrity-2026-tonight-37914775",
+      "title": "I’m A Celebrity final LIVE: Third place celeb named as ‘chaos’ scuppers last meal",
+      "published": "Mon, 7 Dec 2026 21:55:32 +0000"
+     }
+    },
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16352099/GK-Barry-splits-footballer-girlfriend-Ella-Rutherford-relationship.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "GK Barry splits from her footballer girlfriend Ella Rutherford after two years together as her ex claims the relationship was 'all about online attention, money and fame'",
+      "published": "Mon, 07 Dec 2026 21:23:01 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/gk-barry-ella-rutherford-split-37954073",
+      "title": "GK Barry splits from girlfriend Ella Rutherford as ex says 'fame is route to evil'",
+      "published": "Mon, 7 Dec 2026 17:55:53 +0000"
+     }
+    },
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16350503/Coleen-Rooney-reflects-Wayne-incredible-transformation.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Coleen Rooney reflects on Wayne's incredible transformation from overweight and 'suicidal' to quitting alcohol and charming the nation on I'm A Celeb",
+      "published": "Mon, 07 Dec 2026 17:27:04 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/news/wayne-rooney-coleen-kai-celeb-37954353",
+      "title": "Wayne Rooney's family life: Kai's Man Utd ban, son released by club, Coleen's heartbreak",
+      "published": "Mon, 7 Dec 2026 20:54:07 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16350441/Burnham-Brexit-surrender-deal-PM-referendum-Labour-Brussels.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Showdown on Burnham's Brexit surrender deal TODAY: PM claims he is honouring referendum by restoring EU ties - as Kemi bids to block him",
+      "published": "Mon, 07 Dec 2026 18:28:33 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/politics/brexit-andy-burnham-eu-deal-37953278",
+      "title": "Brexit: Watch live as MPs about to vote on Andy Burnham's landmark EU reset deal",
+      "published": "Mon, 7 Dec 2026 21:42:08 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 145,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-ramps-up-funding-for-intelligence-and-surveillance-in-2027-budget/",
+      "title": "Turkey ramps up funding for intelligence and surveillance in 2027 budget",
+      "published": "Wed, 02 Dec 2026 23:08:14 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 303,
+    "left": 10
+   }
+  }
+ }
+}

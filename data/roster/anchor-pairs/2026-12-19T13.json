@@ -1,0 +1,92 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 22,
+  "a": {
+   "title": "Luigi Mangione sentenced to 35 years in prison over healthcare CEO killing",
+   "summary": "A US court on Friday sentenced Luigi Mangione to 35 years of prison over the 2024 killing of UnitedHealthcare CEO Brian Thompson.",
+   "link": "https://www.france24.com/en/americas/20261218-luigi-mangione-sentenced-35-years-in-prison-over-healthcare-ceo-killing",
+   "published": "Fri, 18 Dec 2026 21:37:37 GMT"
+  },
+  "b": {
+   "title": "Mangione enfrenta sentencia por el presunto asesinato del CEO de UnitedHealthcare en EE. UU.",
+   "summary": "Luigi Mangione será sentenciado este 18 de diciembre por cargos federales de acoso relacionados con el asesinato en 2024 de Brian Thompson, director ejecutivo de UnitedHealthcare, en Estados Unidos. Los fiscales solicitan cadena perpetua por lo que calificaron como un \"asesinato selectivo\". El joven de 28 años se declaró culpable en agosto de dos cargos de acoso. En un crimen que conmocionó al paí",
+   "link": "https://www.france24.com/es/video/20261218-mangione-enfrenta-sentencia-por-el-presunto-asesinato-del-ceo-de-unitedhealthcare-en-ee-uu",
+   "published": "Fri, 18 Dec 2026 16:43:30 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 21,
+  "a": {
+   "title": "Luigi Mangione sentenced to 35 years for the killing of Brian Thompson",
+   "summary": "Our correspondent Pamela Falk is live from New York City.",
+   "link": "https://www.france24.com/en/luigi-mangione-sentenced-to-35-years-for-the-killing-of-brian-thompson",
+   "published": "Sat, 19 Dec 2026 10:48:27 GMT"
+  },
+  "b": {
+   "title": "Luigi Mangione es condenado a más de 35 años de prisión por el asesinato del CEO de UnitedHealthcare",
+   "summary": "Luigi Mangione fue sentenciado el viernes 18 de diciembre a más de 35 años de prisión por acosar y disparar mortalmente contra el director ejecutivo de UnitedHealthcare, Brian Thompson, en Nueva York. Antes de que se dictara la sentencia, Mangione pidió perdón a la familia de Thompson y a la suya propia.",
+   "link": "https://www.france24.com/es/ee-uu-y-canad%C3%A1/20261218-luigi-mangione-es-condenado-a-m%C3%A1s-de-35-a%C3%B1os-de-prisi%C3%B3n-por-el-asesinato-del-ceo-de-unitedhealthcare",
+   "published": "Fri, 18 Dec 2026 21:31:05 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 23,
+  "a": {
+   "title": "Luigi Mangione sentenced to 35 years in prison over healthcare CEO killing",
+   "summary": "A US court on Friday sentenced Luigi Mangione to 35 years of prison over the 2024 killing of UnitedHealthcare CEO Brian Thompson.",
+   "link": "https://www.france24.com/en/americas/20261218-luigi-mangione-sentenced-35-years-in-prison-over-healthcare-ceo-killing",
+   "published": "Fri, 18 Dec 2026 21:37:37 GMT"
+  },
+  "b": {
+   "title": "Meurtre d'un patron d'assurance américain : Luigi Mangione condamné à plus de 35 ans de prison",
+   "summary": "Luigi Mangione a été condamné vendredi à 35 ans et cinq mois de prison par la justice fédérale américaine pour avoir traqué puis tué Brian Thompson, le patron d’UnitedHealthcare, abattu en décembre 2024 à Manhattan. Les procureurs réclamaient la perpétuité, tandis que la défense demandait une peine ne dépassant pas 25 ans. Correspondance d’Émilie Musset, à New York.",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261219-meurtre-d-un-patron-d-assurance-am%C3%A9ricain-luigi-mangione-condamn%C3%A9-%C3%A0-plus-de-35-ans-de-prison",
+   "published": "Sat, 19 Dec 2026 10:01:04 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 21,
+  "a": {
+   "title": "Luigi Mangione sentenced to 35 years for the killing of Brian Thompson",
+   "summary": "Our correspondent Pamela Falk is live from New York City.",
+   "link": "https://www.france24.com/en/luigi-mangione-sentenced-to-35-years-for-the-killing-of-brian-thompson",
+   "published": "Sat, 19 Dec 2026 10:48:27 GMT"
+  },
+  "b": {
+   "title": "Meurtre du patron d’UnitedHealthcare : Luigi Mangione condamné à 35 ans de prison",
+   "summary": "Luigi Mangione a été condamné vendredi à 35 ans de prison par un tribunal fédéral de New York pour le meurtre de Brian Thompson, directeur général d’UnitedHealthcare. Âgé de 28 ans, il est devenu une figure controversée aux États-Unis, certains de ses soutiens le présentant comme un symbole de la colère contre le système d’assurance santé. Il doit également comparaître en février dans une procédur",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261219-meurtre-du-patron-d-unitedhealthcare-luigi-mangione-condamn%C3%A9-%C3%A0-35-ans-de-prison",
+   "published": "Sat, 19 Dec 2026 10:20:58 GMT"
+  }
+ }
+]

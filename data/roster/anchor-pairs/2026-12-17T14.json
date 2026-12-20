@@ -1,0 +1,74 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 23,
+  "a": {
+   "title": "Macron slams Le Pen’s father during tribute to Holocaust survivor Ginette Kolinka",
+   "summary": "French President Emmanuel Macron on Thursday took aim at Jean-Marie Le Pen, the father of far-right presidential frontrunner Marine Le Pen, over his remarks describing the Nazi gas chambers as a \"detail of history\" during a tribute to late Holocaust survivor, Ginette Kolinka. The anti-discimination campaigner, who died at 101, was given a national tribute at Les Invalides in the heart of Paris.",
+   "link": "https://www.france24.com/en/france/20261217-holocaust-survivor-ginette-kolinka-s-grandson-to-skip-tribute-over-le-pen-party-attendance",
+   "published": "Thu, 17 Dec 2026 08:27:42 GMT"
+  },
+  "b": {
+   "title": "Emmanuel Macron tacle Jean-Marie Le Pen lors de l'éloge funèbre pour Ginette Kolinka",
+   "summary": "Lors de son discours en hommage à Ginette Kolinka, Emmanuel Macron a taclé le fondateur du RN (ex-FN) Jean-Marie Le Pen, quand il avait qualifié les chambres à gaz nazies de \"détail de l’histoire\". La présence de représentants du parti d’extrême droite lors de cet hommage national à l’une des dernières survivantes de la Shoah en France a fait polémique.",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261217-emmanuel-macron-tacle-jean-marie-le-pen-lors-%C3%A9loge-fun%C3%A8bre-ginette-kolinka-france-shoah-d%C3%A9tail-histoire",
+   "published": "Thu, 17 Dec 2026 12:39:22 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 20,
+  "a": {
+   "title": "Ginette Kolinka: Macron leads tribute to Holocaust survivor",
+   "summary": "French President Emmanuel Macron lead a national tribute on Thursday to Holocaust survivor anti-discrimination campaigner Ginette Kolinka, who died earlier this month at the age of 101. \"She knew how to put words to the unspeakableness of the Shoah. To save the traces of what had happened. Telling stories so that nothing is forgotten,\" Macron said.",
+   "link": "https://www.france24.com/en/video/20261217-ginette-kolinka-macron-leads-tribute-to-holocaust-survivor",
+   "published": "Thu, 17 Dec 2026 12:35:56 GMT"
+  },
+  "b": {
+   "title": "Hommage à Ginette Kolinka : \"Nous portons cette dette de vérité\", déclare Emmanuel Macron",
+   "summary": "Une cérémonie d'hommage national a lieu ce jeudi 17 décembre pour rendre hommage à Ginette Kolinka, rescapée du camp d'Auschwitz-Birkenau, décédée à l'âge de 101 ans. Le président Emmanuel Macron a prononcé un discours en son honneur, dans lequel il a fustigé \"ceux qui ont voulu faire des camps de concentration un détail de l'histoire\", en référence à Jean-Marie Le Pen. Le RN a décidé de maintenir",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261217-hommage-%C3%A0-ginette-kolinka-nous-portons-cette-dette-de-v%C3%A9rit%C3%A9-d%C3%A9clare-emmanuel-macron",
+   "published": "Thu, 17 Dec 2026 11:55:34 GMT"
+  }
+ },
+ {
+  "newsroom": "RFI",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 21,
+  "a": {
+   "title": "France honours Holocaust survivor Kolinka with call to fight anti-Semitism",
+   "summary": "France on Thursday paid tribute to Holocaust survivor Ginette Kolinka, who died last week, with President Emmanuel Macron calling for a fight against the “scourge” of anti-Semitism and condemning Holocaust denial in a pointed reference to remarks made by the late Jean-Marie Le Pen, founder of the far-right party now known as the National Rally.",
+   "link": "https://www.rfi.fr/en/france/20261217-france-honours-holocaust-survivor-kolinka-with-call-to-fight-anti-semitism",
+   "published": "Thu, 17 Dec 2026 11:47:04 GMT"
+  },
+  "b": {
+   "title": "Hommage à Ginette Kolinka: Macron salue une «voix contre l'oubli» et dénonce les «assassins de mémoire»",
+   "summary": "En France, le président Emmanuel Macron a présidé, jeudi 17 décembre, une cérémonie nationale d'hommage à Ginette Kolinka, l'une des dernières rescapées des camps de la mort nazis, décédée le 9 décembre à l'âge de 101 ans. Déportée à Auschwitz-Birkenau à 19 ans parce que juive, elle avait consacré la fin de sa vie à transmettre la mémoire de la Shoah aux jeunes générations.",
+   "link": "https://www.rfi.fr/fr/france/20261217-en-direct-france-hommage-national-%C3%A0-ginette-kolinka-survivante-du-camp-nazi-d-auschwitz-birkenau",
+   "published": "Thu, 17 Dec 2026 08:57:29 GMT"
+  }
+ }
+]

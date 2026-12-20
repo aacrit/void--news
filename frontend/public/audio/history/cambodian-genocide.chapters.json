@@ -1,0 +1,87 @@
+{
+ "version": "1.2.0",
+ "title": "The Cambodian Genocide",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Opening",
+   "endTime": 63.305
+  },
+  {
+   "startTime": 63.305,
+   "title": "The road",
+   "endTime": 137.397
+  },
+  {
+   "startTime": 137.397,
+   "title": "The camera",
+   "endTime": 202.556
+  },
+  {
+   "startTime": 202.556,
+   "title": "The list",
+   "endTime": 284.874
+  },
+  {
+   "startTime": 284.874,
+   "title": "The last morning",
+   "endTime": 341.741
+  },
+  {
+   "startTime": 341.741,
+   "title": "The count",
+   "endTime": 428.784
+  },
+  {
+   "startTime": 428.784,
+   "title": "The word",
+   "endTime": 526.811
+  },
+  {
+   "startTime": 526.811,
+   "title": "Five accounts",
+   "endTime": 552.282
+  },
+  {
+   "startTime": 552.282,
+   "title": "The Khmer Rouge Leadership",
+   "endTime": 595.502
+  },
+  {
+   "startTime": 595.502,
+   "title": "The Survivors",
+   "endTime": 638.502
+  },
+  {
+   "startTime": 638.502,
+   "title": "Viet Nam and the Vietnamese Liberation",
+   "endTime": 688.231
+  },
+  {
+   "startTime": 688.231,
+   "title": "The ECCC Tribunal and the Demographers",
+   "endTime": 722.683
+  },
+  {
+   "startTime": 722.683,
+   "title": "The Regional Intervention and the Cold War",
+   "endTime": 774.487
+  },
+  {
+   "startTime": 774.487,
+   "title": "What each one leaves out",
+   "endTime": 828.803
+  },
+  {
+   "startTime": 828.803,
+   "title": "Legacy",
+   "endTime": 876.56
+  },
+  {
+   "startTime": 876.56,
+   "endTime": 889.26,
+   "title": "Also from Void News"
+  }
+ ]
+}
