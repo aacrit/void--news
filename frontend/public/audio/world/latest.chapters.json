@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Sunday 20 December 2026",
+ "title": "On Air \u00b7 Monday 21 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 45.219
+   "endTime": 42.269
   },
   {
-   "startTime": 45.219,
-   "title": "Tel Aviv Clashes Over New Coalition",
+   "startTime": 42.269,
+   "title": "Israel Protests Turn Violent",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "78f67016-029b-439d-8fc3-ae94ee4f7e31",
-   "endTime": 161.579
+   "cluster_id": "05a0cb22-cedf-40ff-b24f-a670eb6b1498",
+   "endTime": 125.549
   },
   {
-   "startTime": 161.579,
-   "title": "State Department Clears Somali Refugees",
+   "startTime": 125.549,
+   "title": "Strait of Hormuz Projectile Attacks",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "929dba7b-9438-4689-a857-cd632e4087ae",
-   "endTime": 265.166
+   "cluster_id": "02bc7bb1-236b-4ee1-954e-cb967387af79",
+   "endTime": 209.179
   },
   {
-   "startTime": 265.166,
+   "startTime": 209.179,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 450.019
+   "endTime": 385.489
   },
   {
-   "startTime": 450.019,
+   "startTime": 385.489,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Democracy Breaks When Defeated Leaders Weaponize the Streets",
-   "endTime": 646.558
+   "subtitle": "Democracy Survives Its Street Vapors When Leaders Hold the Line",
+   "endTime": 554.778
   },
   {
-   "startTime": 646.558,
-   "endTime": 660.759,
+   "startTime": 554.778,
+   "endTime": 568.979,
    "title": "Also from Void",
    "kind": "promo",
    "subtitle": "History",
-   "promo": "history-04-partition"
+   "promo": "history-05-quarter-hour"
   }
  ]
 }

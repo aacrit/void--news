@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Monday 21 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 42.269
+  },
+  {
+   "startTime": 42.269,
+   "title": "Israel Protests Turn Violent",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "05a0cb22-cedf-40ff-b24f-a670eb6b1498",
+   "endTime": 125.549
+  },
+  {
+   "startTime": 125.549,
+   "title": "Strait of Hormuz Projectile Attacks",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "02bc7bb1-236b-4ee1-954e-cb967387af79",
+   "endTime": 209.179
+  },
+  {
+   "startTime": 209.179,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 385.489
+  },
+  {
+   "startTime": 385.489,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Democracy Survives Its Street Vapors When Leaders Hold the Line",
+   "endTime": 554.778
+  },
+  {
+   "startTime": 554.778,
+   "endTime": 568.979,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "History",
+   "promo": "history-05-quarter-hour"
+  }
+ ]
+}
