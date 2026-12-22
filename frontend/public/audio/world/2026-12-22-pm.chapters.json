@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Tuesday 22 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 38.279
+  },
+  {
+   "startTime": 38.279,
+   "title": "Strike in Southern Iraq",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "0aa79c7b-e805-4a55-a1e8-bd8f7d97b286",
+   "endTime": 137.649
+  },
+  {
+   "startTime": 137.649,
+   "title": "Fear on the Arctic Frontier",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "8df90682-07d2-443f-8df5-2aef0d23d45d",
+   "endTime": 222.619
+  },
+  {
+   "startTime": 222.619,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 377.689
+  },
+  {
+   "startTime": 377.689,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "The Cost of Coercion on the Arctic Frontier",
+   "endTime": 584.116
+  },
+  {
+   "startTime": 584.116,
+   "endTime": 598.317,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Weekly",
+   "promo": "weekly-02-question"
+  }
+ ]
+}
