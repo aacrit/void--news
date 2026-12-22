@@ -1,0 +1,166 @@
+{
+ "collected_at": "2026-12-22T16:14:18Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16388193/X-Factor-winner-Sam-Bailey-rushed-hospital-falling-stairs-Mamma-Mia-performance.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "X Factor winner Sam Bailey rushed to hospital after falling down the stairs during Mamma Mia! The Party performance",
+      "published": "Tue, 22 Dec 2026 15:26:06 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/sam-bailey-hospital-mamma-mia-38004170",
+      "title": "X Factor's Sam Bailey rushed to hospital after falling down stairs during Mama Mia! performance",
+      "published": "Tue, 22 Dec 2026 15:41:05 +0000"
+     }
+    },
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.dailymail.com/crime-desk/article-16388133/man-jailed-sexually-abusing-Joanne-Young-condemned-parents.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Sixth man jailed for sexually abusing Joanne Young is condemned by his own parents left 'shamed' by his sickening crimes - as police close in on mystery seventh rape suspect",
+      "published": "Tue, 22 Dec 2026 15:27:33 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/joanne-young-abuser-hassan-jailed-38002104",
+      "title": "Sixth man jailed for sexually assaulting Joanne Young during evil husband’s abuse plot",
+      "published": "Tue, 22 Dec 2026 15:37:48 +0000"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16388067/Marco-Pierre-White-estranged-wife-Mati-Conejero-dead-pancreatic-cancer.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Marco Pierre White's estranged wife Mati Conejero who was left devastated by acrimonious split dead aged 62 following pancreatic cancer battle",
+      "published": "Tue, 22 Dec 2026 16:05:25 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/mati-conejero-dead-marco-pierre-38004497",
+      "title": "Marco Pierre White's estranged wife dies of cancer the day after her birthday",
+      "published": "Tue, 22 Dec 2026 16:08:29 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16387993/LBC-star-Nick-Ferrari-diagnosed-skin-cancer-growth-removed.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "LBC star Nick Ferrari, 67, reveals he's been diagnosed with skin cancer and has had growth removed just a day after it was spotted by This Morning's make-up artists",
+      "published": "Tue, 22 Dec 2026 15:13:18 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/health/dermatologist-shares-skin-cancer-symptoms-38003852",
+      "title": "Dermatologist shares skin cancer symptoms as Nick Ferrari diagnosed",
+      "published": "Tue, 22 Dec 2026 15:25:07 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 162,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-919021",
+      "title": "Eisenkot lands in Florida for Trump meeting as Netanyahu warns of 'critical window' on Iran",
+      "published": "Tue, 22 Dec 2026 13:40:47 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-security/2026-12-21/ty-article/.premium/eisenkot-tells-board-of-peace-he-aims-to-disarm-hamas-in-coming-months/000001a2-988f-d374-adea-ffefd0990000",
+      "title": "Eisenkot tells Board of Peace he aims to disarm Hamas in coming months",
+      "published": "Mon, 21 Dec 2026 16:21:55 +0200"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-918891",
+      "title": "'I'm not getting out of the car': French FM clashes with Israeli officials over entry to Gaza",
+      "published": "Mon, 21 Dec 2026 14:17:33 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/2026-12-21/ty-article/.premium/in-gaza-frances-foreign-minister-says-strip-must-be-open-to-aid-journalists/000001a2-9801-d738-adb7-fe6b3b730000",
+      "title": "In Gaza, France's foreign minister says Strip must be open to aid, journalists",
+      "published": "Mon, 21 Dec 2026 13:34:08 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkish-man-linked-to-erdogan-backed-network-sought-in-indian-counterterrorism-probe/",
+      "title": "Turkish man linked to Erdogan-backed network sought in Indian counterterrorism probe",
+      "published": "Sun, 20 Dec 2026 23:05:07 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 314,
+    "left": 10
+   }
+  }
+ }
+}
