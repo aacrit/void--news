@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Wednesday 23 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 40.549
+  },
+  {
+   "startTime": 40.549,
+   "title": "Clint Eastwood Dies at Age 96",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "3cbdaebe-ff1f-4797-bb9b-007d28ecc35a",
+   "endTime": 175.887
+  },
+  {
+   "startTime": 175.887,
+   "title": "Israeli Strikes Kill Three Palestinians in",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "264ebd66-ab06-4205-a70e-144872e96a82",
+   "endTime": 256.997
+  },
+  {
+   "startTime": 256.997,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 424.177
+  },
+  {
+   "startTime": 424.177,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Cinema Loses Its Last Working Monument",
+   "endTime": 618.967
+  },
+  {
+   "startTime": 618.967,
+   "endTime": 633.167,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Void News",
+   "promo": "site-02-outlets"
+  }
+ ]
+}

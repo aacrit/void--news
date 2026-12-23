@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Tuesday 22 December 2026",
+ "title": "On Air \u00b7 Wednesday 23 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 38.279
+   "endTime": 40.549
   },
   {
-   "startTime": 38.279,
-   "title": "Strike in Southern Iraq",
+   "startTime": 40.549,
+   "title": "Clint Eastwood Dies at Age 96",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "0aa79c7b-e805-4a55-a1e8-bd8f7d97b286",
-   "endTime": 137.649
+   "cluster_id": "3cbdaebe-ff1f-4797-bb9b-007d28ecc35a",
+   "endTime": 175.887
   },
   {
-   "startTime": 137.649,
-   "title": "Fear on the Arctic Frontier",
+   "startTime": 175.887,
+   "title": "Israeli Strikes Kill Three Palestinians in",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "8df90682-07d2-443f-8df5-2aef0d23d45d",
-   "endTime": 222.619
+   "cluster_id": "264ebd66-ab06-4205-a70e-144872e96a82",
+   "endTime": 256.997
   },
   {
-   "startTime": 222.619,
+   "startTime": 256.997,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 377.689
+   "endTime": 424.177
   },
   {
-   "startTime": 377.689,
+   "startTime": 424.177,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "The Cost of Coercion on the Arctic Frontier",
-   "endTime": 584.116
+   "subtitle": "Cinema Loses Its Last Working Monument",
+   "endTime": 618.967
   },
   {
-   "startTime": 584.116,
-   "endTime": 598.317,
+   "startTime": 618.967,
+   "endTime": 633.167,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "Weekly",
-   "promo": "weekly-02-question"
+   "subtitle": "Void News",
+   "promo": "site-02-outlets"
   }
  ]
 }
