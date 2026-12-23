@@ -1,0 +1,113 @@
+{
+ "collected_at": "2026-12-23T16:01:41Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 28,
+     "right": {
+      "url": "https://www.dailymail.com/sport/football/article-16389639/Chelsea-Cole-Palmer-robbed-girlfriend-Olivia-Holder-inside.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Chelsea and England star Cole Palmer's '£4.5m mansion is ROBBED during Blues' 2-0 defeat by Aston Villa with his girlfriend Olivia Holder inside their home during burglary'",
+      "published": "Wed, 23 Dec 2026 02:05:58 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/sport/football/news/cole-palmer-chelsea-burglary-update-38008073",
+      "title": "Cole Palmer update given after Chelsea star's home burgled with girlfriend inside",
+      "published": "Wed, 23 Dec 2026 15:45:46 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16390443/favourite-Clint-Eastwood-movie-vote.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "What is YOUR favourite Clint Eastwood movie? Cast your vote now - from The Good, The Bad And The Ugly to Gran Torino - following star's death aged 96",
+      "published": "Wed, 23 Dec 2026 15:05:34 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/clint-eastwood-dead-best-films-38007765",
+      "title": "What was your favourite Clint Eastwood film? Take our poll and have your say",
+      "published": "Wed, 23 Dec 2026 14:30:17 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 160,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkish-man-linked-to-erdogan-backed-network-sought-in-indian-counterterrorism-probe/",
+      "title": "Turkish man linked to Erdogan-backed network sought in Indian counterterrorism probe",
+      "published": "Sun, 20 Dec 2026 23:05:07 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 312,
+    "left": 10
+   }
+  }
+ }
+}
