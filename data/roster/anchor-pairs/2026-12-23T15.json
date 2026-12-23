@@ -1,0 +1,110 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 21,
+  "a": {
+   "title": "Guggenheim Abu Dhabi opens after two decades in the making",
+   "summary": "Announced 20 years ago, the long-delayed museum designed by Frank Gehry finally opens. It is part of the Emirates&apos; push to change its conservative image.",
+   "link": "https://www.dw.com/en/guggenheim-abu-dhabi-opens-after-two-decades-in-the-making/a-80178826?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Guggenheim Abu Dhabi eröffnet",
+   "summary": "20 Jahre nach der Ankündigung öffnet das von Frank Gehry entworfene Museum seine Türen. Mit der prunkvollen Museumsinsel am Arabischen Golf will das Emirat sein konservatives Image aufbessern.",
+   "link": "https://www.dw.com/de/guggenheim-abu-dhabi-eröffnet/a-80193185?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 19,
+  "a": {
+   "title": "&apos;No immediate plan&apos; for Iran strikes, Trump says after Eisenkot talks",
+   "summary": "US President Donald Trump played down the likelihood of fresh attacks against Iran after holding his first meeting with new Israeli Prime Minister Gadi Eisenkot. The two also discussed Gaza and Syria.",
+   "link": "https://www.dw.com/en/no-immediate-plan-for-iran-strikes-trump-says-after-eisenkot-talks/a-80282555?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Trump empfängt Eisenkot: Rückendeckung und hohe Erwartungen",
+   "summary": "Es war das erste, mit Spannung erwartete Treffen von US-Präsident Donald Trump mit Israels neuem Regierungschef Gadi Eisenkot. Ein Thema: der Konflikt mit dem Iran.",
+   "link": "https://www.dw.com/de/trump-empfängt-eisenkot-rückendeckung-und-hohe-erwartungen/a-80283803?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 28,
+  "a": {
+   "title": "Trump has 'no immediate plan' for new strikes on Iran after meeting Eisenkot",
+   "summary": "President Donald Trump said Tuesday that Washington and Israel were not planning fresh military action against Iran, despite calls from former Israeli leader Benjamin Netanyahu for renewed strikes. Trump met new Prime Minister Gadi Eisenkot in Florida for their first face-to-face talks, covering Iran, Gaza, Syria and Lebanon.",
+   "link": "https://www.france24.com/en/middle-east/20261223-trump-says-no-immediate-plan-for-new-strikes-on-iran-after-meeting-eisenkot",
+   "published": "Wed, 23 Dec 2026 00:39:40 GMT"
+  },
+  "b": {
+   "title": "Tras la acusación de Netanyahu, Eisenkot niega haber cancelado un ataque de Israel en Irán",
+   "summary": "Antes de su primer encuentro con Donald Trump en Florida, el primer ministro israelí Gadi Eisenkot aseguró que su antecesor Benjamin Netanyahu nunca le informó durante el traspaso de mando sobre un supuesto ataque inminente de Israel en Irán. El ahora líder opositor insistió, en una entrevista con 'Fox News', que él ordenó los preparativos para una ofensiva justo antes de dejar el cargo y advirtió",
+   "link": "https://www.france24.com/es/medio-oriente/20261222-tras-la-acusaci%C3%B3n-de-netanyahu-eisenkot-niega-haber-cancelado-un-ataque-de-israel-en-ir%C3%A1n",
+   "published": "Tue, 22 Dec 2026 19:05:05 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 20,
+  "a": {
+   "title": "Hollywood star and Oscar-winning director Clint Eastwood dies at 96",
+   "summary": "Hollywood legend Clint Eastwood, whose career spanned more than seven decades, died on Tuesday at the age of 96. The actor and director, celebrated for iconic roles in \"Dirty Harry\" and acclaimed films including \"Unforgiven\" and \"Million Dollar Baby\", died at his ranch in Carmel, California, his family said.",
+   "link": "https://www.france24.com/en/culture/20261223-hollywood-star-and-oscar-winning-director-clint-eastwood-dies-at-96",
+   "published": "Wed, 23 Dec 2026 02:09:37 GMT"
+  },
+  "b": {
+   "title": "Casi un siglo de cine: el actor y director Clint Eastwood muere a los 96 años",
+   "summary": "Fuentes familiares confirmaron el deceso del intérprete de películas como 'Harry el Sucio' y estrella de los llamados 'western spaghetti' de los años 60, quien ganó el Oscar de la Academia como realizador por 'Lo Imperdonable' y 'Million-Dollar Baby'. Eastwood pasará a la historia como un director prolífico y dispuesto a correr riesgos y un hombre con visiones políticas comprometidas.",
+   "link": "https://www.france24.com/es/cultura/20261223-casi-un-siglo-de-cine-el-actor-y-director-clint-eastwood-muere-a-los-96-a%C3%B1os-informa-el-new-york-times",
+   "published": "Wed, 23 Dec 2026 02:01:29 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 18,
+  "a": {
+   "title": "Trump and Eisenkot meet at Mar-a-Lago",
+   "summary": "New Israeli Prime Minister Gadi Eisenkot travelled to Florida on Tuesday for his first bilateral summit with US President Donald Trump. Seeking to rebuild ties with Washington, Eisenkot faces the challenge of reversing a historic decline in American public support for Israel. High on the agenda was the war in Iran, launched jointly by the US and Israel in February. While the conflict has failed to",
+   "link": "https://www.france24.com/en/trump-and-eisenkot-meet-at-mar-a-lago",
+   "published": "Wed, 23 Dec 2026 09:42:02 GMT"
+  },
+  "b": {
+   "title": "En directo: Gadi Eisenkot y Donald Trump se encuentran por primera vez en Mar-a-Lago",
+   "summary": "",
+   "link": "https://www.france24.com/es/ee-uu-y-canad%C3%A1/20261222-en-directo-gadi-eisenkot-vive-su-primer-cara-a-cara-con-donald-trump-ir%C3%A1n-ser%C3%A1-el-tema-central",
+   "published": "Tue, 22 Dec 2026 23:43:12 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 20,
+  "a": {
+   "title": "Trump and Eisenkot meet at Mar-a-Lago",
+   "summary": "New Israeli Prime Minister Gadi Eisenkot travelled to Florida on Tuesday for his first bilateral summit with US President Donald Trump. Seeking to rebuild ties with Washington, Eisenkot faces the challenge of reversing a historic decline in American public support for Israel. High on the agenda was the war in Iran, launched jointly by the US and Israel in February. While the conflict has failed to",
+   "link": "https://www.france24.com/en/trump-and-eisenkot-meet-at-mar-a-lago",
+   "published": "Wed, 23 Dec 2026 09:42:02 GMT"
+  },
+  "b": {
+   "title": "Le nouveau Premier ministre israélien Eisenkot a rencontré Trump pour un premier échange",
+   "summary": "Le nouveau Premier ministre israélien Gadi Eisenkot a rencontré Donald Trump mardi 22 décembre à la résidence Mar-a-Lago, en Floride. \"C'est un honneur d'être ici avec le président Trump, le meilleur ami d'Israël. J'aimerais vous remercier pour votre contribution à notre sécurité nationale et à notre prospérité\", a déclaré Gadi Eisenkot.",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261223-le-nouveau-premier-ministre-isra%C3%A9lien-eisenkot-a-rencontr%C3%A9-trump-pour-un-premier-%C3%A9change",
+   "published": "Wed, 23 Dec 2026 10:46:45 GMT"
+  }
+ }
+]
