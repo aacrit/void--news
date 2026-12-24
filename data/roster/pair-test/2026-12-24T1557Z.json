@@ -1,0 +1,114 @@
+{
+ "collected_at": "2026-12-24T15:57:46Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 27,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16392997/Aristocrat-73-dead-lake-country-estate-death-son-inquest-hears.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Aristocrat, 73, was found dead in lake on her country estate after death of her son, inquest hears",
+      "published": "Thu, 24 Dec 2026 14:12:09 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/uk-news/lady-karen-fisher-death-suffolk-38011189",
+      "title": "Aristocrat found dead in lake at country estate just weeks after leaving hospital",
+      "published": "Thu, 24 Dec 2026 15:35:51 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 125,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-919234",
+      "title": "'Forget about Netanyahu': The message to Israel behind Trump's warm welcome for Eisenkot",
+      "published": "Thu, 24 Dec 2026 10:13:41 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/us-news/2026-12-22/ty-article/.premium/eisenkot-to-meet-trump-with-iran-gaza-and-u-s-aid-on-the-table/000001a2-9f73-da91-afeb-ffff04bc0000",
+      "title": "Trump welcomes Israel's new PM Eisenkot for their first meeting",
+      "published": "Tue, 22 Dec 2026 22:53:04 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkish-man-linked-to-erdogan-backed-network-sought-in-indian-counterterrorism-probe/",
+      "title": "Turkish man linked to Erdogan-backed network sought in Indian counterterrorism probe",
+      "published": "Sun, 20 Dec 2026 23:05:07 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 310,
+    "left": 10
+   }
+  }
+ }
+}
