@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Thursday 24 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 37.859
+  },
+  {
+   "startTime": 37.859,
+   "title": "Christmas Ceasefire in Ukraine",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "e542bfa8-a705-4b62-8306-d02de4c3212d",
+   "endTime": 155.749
+  },
+  {
+   "startTime": 155.749,
+   "title": "Israel Agrees to Syria Dialogue",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "cdef1e81-a5b2-4acd-8079-fbba8c9adacd",
+   "endTime": 229.959
+  },
+  {
+   "startTime": 229.959,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 400.753
+  },
+  {
+   "startTime": 400.753,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "State funded protection must not create an insulated political class",
+   "endTime": 630.362
+  },
+  {
+   "startTime": 630.362,
+   "endTime": 644.563,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Weekly",
+   "promo": "weekly-01-verbatim"
+  }
+ ]
+}
