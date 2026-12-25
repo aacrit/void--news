@@ -974,6 +974,7 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
                 f"{field} states {n}, which appears in none of the source articles: "
                 f"source it or cut it",
             ))
+    findings.extend(e13_units_convert(title, summary))
     for field, sent, names in _card_sentences(title, summary):
         for n in sorted(_checkable_numbers(sent, ev)):
             if not ev.has_number(n):
@@ -990,6 +991,177 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
                     f"carrying {n} names it and one names another "
                     f"\"{rival.split(' ')[0]} ...\": \"{sent[:90]}\""))
     return findings
+
+
+# ---------------------------------------------------------------------------
+# Unit conversion (A1, 2026-12-25). The FP-7 card said the missile could "hit
+# targets within 250km, or up to 186 miles", which reads as one distance in
+# two units; 250 km is 155 miles, and 186 miles was a second figure from a
+# photo caption. Two measures of one quantity joined by "or", "about" or a
+# parenthesis must convert, within 3% or the second figure's own rounding
+# (see _uc_close), or the second figure is cut (derived_grounding.repair_card). Emitted as an
+# E-13 finding: a number that does not mean what the sentence says it means.
+# ---------------------------------------------------------------------------
+_UC_NUM = r"(\d[\d,]*(?:\.\d+)?)"
+_UC_UNITS = {
+    "km": ("length", 1.0), "kms": ("length", 1.0), "kilometer": ("length", 1.0),
+    "kilometers": ("length", 1.0), "kilometre": ("length", 1.0),
+    "kilometres": ("length", 1.0),
+    "mi": ("length", 1.609344), "mile": ("length", 1.609344),
+    "miles": ("length", 1.609344),
+    "kg": ("mass", 1.0), "kilogram": ("mass", 1.0), "kilograms": ("mass", 1.0),
+    "kilo": ("mass", 1.0), "kilos": ("mass", 1.0),
+    "lb": ("mass", 0.45359237), "lbs": ("mass", 0.45359237),
+    "pound": ("mass", 0.45359237), "pounds": ("mass", 0.45359237),
+    "c": ("temp", "c"), "°c": ("temp", "c"), "celsius": ("temp", "c"),
+    "degrees celsius": ("temp", "c"),
+    "f": ("temp", "f"), "°f": ("temp", "f"), "fahrenheit": ("temp", "f"),
+    "degrees fahrenheit": ("temp", "f"),
+}
+_UC_UNIT = (r"(degrees\s+(?:celsius|fahrenheit)|kilomet(?:er|re)s?|kms?|miles?|mi|"
+            r"kilograms?|kilos?|kg|lbs?|pounds?|°\s?[cf]|celsius|fahrenheit|[cf])")
+_UC_JOIN = (r"\s*(?:,\s*)?(?:\(\s*|(?:or|about)\s+)"
+            r"(?:(?:or|about|up\s+to|roughly|nearly|around|some|approximately|almost|"
+            r"more\s+than|over|under)\s+)*")
+_UC_RE = re.compile(r"(?<![\w.])" + _UC_NUM + r"\s?" + _UC_UNIT + r"\b" + _UC_JOIN
+                    + _UC_NUM + r"\s?" + _UC_UNIT + r"\b", re.I)
+
+
+def _uc_unit(u: str):
+    return _UC_UNITS.get(re.sub(r"\s+", " ", u.lower().replace("° ", "°")))
+
+
+def _uc_close(want: float, got_raw: str) -> bool:
+    """`got_raw` is `want` within 3%, or within its last written digit
+    ("15 km (9 miles)": 9.3 written as 9), or a round figure (a whole
+    multiple of ten) within 10%. The last is measured: over the 4,025
+    archived cards (2026-12-25) the only other pairs a 3% rule caught were
+    round conversions a writer chose ("15 kilometers (10 miles)", "150
+    kilometers (90 miles)"); the FP-7 card's 186 for 155 is 20% out."""
+    got = float(got_raw.replace(",", ""))
+    digits = got_raw.replace(",", "").split(".")
+    step = 10 ** -len(digits[1]) if len(digits) == 2 else 1
+    if abs(got - want) <= max(0.03 * abs(want), step / 2.0 + 1e-9):
+        return True
+    return len(digits) == 1 and got >= 10 and got % 10 == 0 \
+        and abs(got - want) <= 0.10 * abs(want)
+
+
+def _uc_convert(x: float, a, b) -> float | None:
+    if a[0] != b[0] or a[1] == b[1]:
+        return None
+    if a[0] == "temp":
+        return x * 9 / 5 + 32 if a[1] == "c" else (x - 32) * 5 / 9
+    return x * a[1] / b[1]
+
+
+def unit_conversion_problems(text: str) -> list[tuple[str, str]]:
+    """(the joined span, the second figure's span) for each pair that does not convert."""
+    out = []
+    for m in _UC_RE.finditer(text or ""):
+        a, b = _uc_unit(m.group(2)), _uc_unit(m.group(4))
+        if not a or not b:
+            continue
+        x = float(m.group(1).replace(",", ""))
+        want = _uc_convert(x, a, b)
+        if want is None:
+            continue
+        back = _uc_convert(float(m.group(3).replace(",", "")), b, a)
+        if _uc_close(want, m.group(3)) or (back is not None and _uc_close(back, m.group(1))):
+            continue
+        out.append((m.group(0), text[m.end(2):m.end(0)]))
+    return out
+
+
+def e13_units_convert(title: str, summary: str) -> list[Finding]:
+    out = []
+    for field, text in (("headline", title), ("summary", summary)):
+        for span, _second in unit_conversion_problems(text):
+            out.append(Finding(
+                "E-13", f"{field} joins two measures that do not convert as one: "
+                        f"\"{span[:80]}\""))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# E-16 on points (A1, 2026-12-25; 12-20 plan A2). A point that calls its own
+# subject separate, unrelated or unlinked is describing a member about another
+# story: "The Times of India featured a separate military test involving
+# India's Agni-Prime ballistic missile". Reported speech is the story's own
+# claim ("police said the fire was not linked to the protest") and is kept.
+# "Omitted by" the coverage is NOT read: "X gave the seismic readings, which
+# other outlets omitted" is the commonest true divergence point there is
+# (measured over the 4,025 archived rows, 2026-12-25), so it cannot tell a
+# member about another story from a detail one outlet carried.
+# ---------------------------------------------------------------------------
+_POINT_OFF_STORY = re.compile(
+    r"\b(?:a|an|in\s+a)\s+separate\s+(?:[\w-]+\s+){0,2}?"
+    r"(?:test|report|story|event|incident|development|matter|case|"
+    r"announcement|launch|operation|campaign)s?\b"
+    r"|\b(?:unrelated|unlinked|unconnected)\s+(?:to|with)\b"
+    r"|\bnot\s+(?:linked|related|connected)\s+(?:to|with)\b", re.I)
+_POINT_REPORTED = re.compile(
+    r"\b(?:said|says|say|stated|states|told|according to|announced|claimed|claims|"
+    r"insisted|denied|confirmed that|argu\w*|alleg\w*)\b", re.I)
+
+
+def e16_point_off_story(point: str) -> list[Finding]:
+    text = (point or "").strip()
+    m = _POINT_OFF_STORY.search(text)
+    if not m or _POINT_REPORTED.search(text):
+        return []
+    return [Finding("E-16", f'point calls its own subject "{m.group(0).strip()}", '
+                            f'another story: "{text[:90]}"')]
+
+
+# ---------------------------------------------------------------------------
+# A false consensus (A1, 2026-12-25; 12-20 plan gate 2). "All sources report
+# ... nearly seven billion dollars for Israel" while ten outlets' headlines
+# said $6 billion. A consensus point that opens on a universal and carries a
+# figure with a scale word fails when two or more member headlines carry a
+# different figure on that scale word. The point is cut (Stage 2 8d.3).
+# ---------------------------------------------------------------------------
+_UNIVERSAL = re.compile(
+    r"^\W*(?:all|every)\s+(?:of\s+the\s+)?(?:sources?|outlets?|reports?|members?|"
+    r"articles?|coverage|accounts?)\b", re.I)
+_SCALE_OF = {1e3: "thousand", 1e6: "million", 1e9: "billion", 1e12: "trillion"}
+
+
+def _scaled_figures(text: str) -> list[tuple[str, float]]:
+    """(scale word, value in that scale) for each figure written with a scale."""
+    from pipeline.editorial import derived_grounding as dg  # noqa: late, a cycle
+    out = []
+    for v in dg.digit_values(text) + dg.spoken_values(text):
+        t = v.text.lower()
+        for size, word in sorted(_SCALE_OF.items(), reverse=True):
+            if word in t or re.search(r"\d(?:" + {"thousand": "k", "million": "mn?|mln",
+                                                  "billion": "bn?|bln",
+                                                  "trillion": "tn|trn"}[word] + r")\b", t):
+                out.append((word, v.value / size))
+                break
+    return out
+
+
+def consensus_overclaim(point, headlines: Iterable[str]) -> list[Finding]:
+    text = point_text(point).strip()
+    if not _UNIVERSAL.match(text):
+        return []
+    claimed = _scaled_figures(text)
+    if not claimed:
+        return []
+    out = []
+    for word, val in claimed:
+        other = []
+        for h in headlines or ():
+            figs = [v for w, v in _scaled_figures(h or "") if w == word]
+            if figs and all(abs(v - val) > 0.05 * max(abs(val), 1e-9) for v in figs):
+                other.append(h)
+        if len(other) >= 2:
+            out.append(Finding(
+                "E-13", f"point says every source gives {val:g} {word}, and "
+                        f"{len(other)} member headlines give another figure: "
+                        f"\"{text[:80]}\""))
+    return out
 
 
 def e17_numbers_are_attached(title: str, summary: str, sources) -> list[Finding]:
@@ -1487,7 +1659,8 @@ def validate_point(point, sources=None, outlets: Iterable[str] = ()) -> list[Fin
     text = point_text(point).strip()
     if not text:
         return []
-    out = [Finding(f.id, "point: " + f.message) for f in e16_topic_shift(text)]
+    out = [Finding(f.id, "point: " + f.message)
+           for f in e16_topic_shift(text) + e16_point_off_story(text)]
     ev = _evidence(sources) if sources is not None else None
     if ev is not None and getattr(ev, "present", False):
         for f in (e13_numbers_are_sourced("", text, ev, ignore_names=outlets)

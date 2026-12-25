@@ -1,0 +1,17 @@
+{
+ "class": "bare-referent-lede",
+ "gate": "pipeline/editorial/derived_grounding.py::bare_referent_lede",
+ "product": "card",
+ "covers": [
+  "pipeline/editorial/corrections.json#2026-12-24-card-hbo-debt-holder"
+ ],
+ "note": "A lede opening on 'The company' that the headline does not name, read as the headline's subject. Planted from the 2026-12-24 HBO card's shape; after_cut cuts it when the E-20 repair changes nothing.",
+ "planted": {
+  "title": "Streamer Debuts New Fantasy Series Amid Protests",
+  "summary": "The company carries $87 billion in debt after its merger. The new series retells the books with a new cast."
+ },
+ "clean": {
+  "title": "Streamer Debuts New Fantasy Series Amid Protests",
+  "summary": "The streamer debuted a new fantasy series on Thursday. The new series retells the books with a new cast."
+ }
+}

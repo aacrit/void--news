@@ -1,0 +1,17 @@
+{
+ "class": "point-off-story",
+ "gate": "E-16",
+ "product": "card",
+ "covers": [
+  "pipeline/editorial/corrections.json#2026-12-24-card-fp7-other-stories",
+  "pipeline/editorial/corrections.json#2026-12-20-card-houthi-jeddah-other-story",
+  "pipeline/editorial/corrections.json#2026-12-20-card-gta-iran-other-story"
+ ],
+ "note": "A divergence point that calls its own subject separate, unrelated or unlinked: it describes a member about another story. standard.e16_point_off_story, run on every point.",
+ "planted": {
+  "point": "One outlet featured a separate military test of a ballistic missile on another coast."
+ },
+ "clean": {
+  "point": "One outlet featured the launch site and the missile's stated range."
+ }
+}

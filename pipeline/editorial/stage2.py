@@ -284,7 +284,7 @@ def _write_points(supabase, cid: str, fields: dict) -> bool:
 
 
 def _check_card_points(card: dict, evidence, rigor: dict,
-                       outlets=()) -> tuple[dict, list]:
+                       outlets=(), headlines=()) -> tuple[dict, list]:
     """E-13, E-14, E-16 on every consensus and divergence point of one card.
 
     Returns ({field: kept list} for each field that lost a point, dropped).
@@ -305,6 +305,16 @@ def _check_card_points(card: dict, evidence, rigor: dict,
         if not present:
             rigor["points_unconfirmable"] += len(pts)
         kept, gone = std.check_points(pts, ev if present else None, outlets)
+        if field == "consensus_points" and headlines:
+            # A false consensus (A1, 2026-12-25): "All sources report ...
+            # nearly seven billion" while member headlines say $6 billion.
+            over = [(std.point_text(p), std.consensus_overclaim(p, headlines))
+                    for p in kept]
+            over = [x for x in over if x[1]]
+            if over:
+                bad = {t for t, _f in over}
+                kept = [p for p in kept if std.point_text(p) not in bad]
+                gone = list(gone) + over
         if gone:
             changed[field] = kept
             dropped.extend(gone)
@@ -649,7 +659,8 @@ def review_bench(supabase, candidate_ids: list[str],
         # before anything reads them, so every later reader sees only the
         # points that passed.
         outlets = sorted({a.get("source_name") for a in rows if a.get("source_name")})
-        changed, gone = _check_card_points(card, evidence, rigor, outlets)
+        heads = [a.get("title") for a in rows if a.get("title")]
+        changed, gone = _check_card_points(card, evidence, rigor, outlets, heads)
         if changed:
             for text, found in gone:
                 print(f"    [point dropped] {found[0].id}: \"{text[:90]}\"")
@@ -768,8 +779,9 @@ def review_bench(supabase, candidate_ids: list[str],
         # The regenerated points, against the text they were written from.
         new_points = {"consensus_points": std.as_points(result.get("consensus")),
                       "divergence_points": std.as_points(result.get("divergence"))}
-        point_changes, point_gone = _check_card_points(new_points, src or None,
-                                                       rigor, outlets)
+        point_changes, point_gone = _check_card_points(
+            new_points, src or None, rigor, outlets,
+            [a.get("title") for a in arts if a.get("title")])
         for text, found in point_gone:
             print(f"    [point dropped] {found[0].id}: \"{text[:90]}\"")
         if point_changes:

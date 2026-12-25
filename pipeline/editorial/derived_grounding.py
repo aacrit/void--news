@@ -495,6 +495,110 @@ def check_duration_noun(sent: str, ev: Evidence) -> str | None:
 HEADLINE_MAX_WORDS = 20
 
 
+# A number on another verb (A1, 2026-12-25; 12-20 plan gate 1). The 12-20
+# Opinion said police were "hospitalizing forty-three injured officers"; the
+# card said rioters injured 43 officers, 13 of whom went to hospital. 43 is in
+# the story, so check_numbers passed: the number existed, on another verb.
+# For each number in scope, the nearest outcome word within three tokens on
+# each side (not across another number or "and") names its family; a story
+# sentence carrying that number must carry a word of the same family near it
+# (eight tokens, not across another number), or the sentence is cut. A tie
+# asks every family it names.
+_OUTCOME_FAMILIES = (
+    ("killed", re.compile(r"^(?:kill|dead|die[sd]?$|dying|death|fatal)")),
+    ("injured", re.compile(r"^(?:injur|wound|hurt)")),
+    ("hospitalized", re.compile(r"^hospital")),
+    ("arrested", re.compile(r"^(?:arrest|detain|detention)")),
+    ("evacuated", re.compile(r"^evacuat")),
+    ("displaced", re.compile(r"^displac")),
+    ("missing", re.compile(r"^missing$")),
+)
+_NUM_WORDS = set(_UNITS) | set(_TENS) | {"hundred", "thousand", "million", "billion",
+                                         "trillion"}
+
+
+def _family(tok: str) -> str | None:
+    for name, rx in _OUTCOME_FAMILIES:
+        if rx.match(tok):
+            return name
+    return None
+
+
+def _number_spans(toks: list[str]) -> list[tuple[int, int, float]]:
+    """(start, end, value) of each number in scope, digits or words."""
+    out = []
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if t[0].isdigit():
+            try:
+                v = float(t.replace(",", ""))
+            except ValueError:
+                v = None
+            if v is not None and (v != int(v) or v >= 10):
+                out.append((i, i + 1, v))
+            i += 1
+            continue
+        if t in _UNITS or t in _TENS:
+            j = i
+            while j < len(toks) and (toks[j] in _NUM_WORDS or (
+                    toks[j] == "and" and j + 1 < len(toks) and toks[j + 1] in _NUM_WORDS
+                    and j > i and toks[j - 1] in ("hundred", "thousand"))):
+                j += 1
+            vals = spoken_values(" ".join(toks[i:j]))
+            if vals and _in_scope(vals[0]):
+                out.append((i, j, vals[0].value))
+            i = j
+            continue
+        i += 1
+    return out
+
+
+def _families_near(toks, spans, k, reach, stop_and):
+    """Outcome families nearest the k-th number span, within `reach` tokens."""
+    s, e, _v = spans[k]
+    starts = {a for a, _b, _x in spans} | {b - 1 for _a, b, _x in spans}
+    found: dict[str, int] = {}
+    for direction in (-1, 1):
+        i = s - 1 if direction < 0 else e
+        d = 1
+        while 0 <= i < len(toks) and d <= reach:
+            t = toks[i]
+            if i in starts or (stop_and and t == "and"):
+                break
+            fam = _family(t)
+            if fam:
+                found[fam] = min(d, found.get(fam, d))
+                break
+            i += direction
+            d += 1
+    return found
+
+
+def check_predicate(sent: str, ev: Evidence) -> str | None:
+    toks = _word_tokens(sent)
+    spans = _number_spans(toks)
+    for k, (_s, _e, v) in enumerate(spans):
+        near = _families_near(toks, spans, k, 3, True)
+        if not near:
+            continue
+        best = min(near.values())
+        want = {f for f, d in near.items() if d == best}
+        carrying = []
+        for es in ev.sentences:
+            et = _word_tokens(es)
+            esp = _number_spans(et)
+            for j, (_a, _b, ev_v) in enumerate(esp):
+                if abs(ev_v - v) <= 1e-9 * max(1.0, abs(v)):
+                    carrying.append(set(_families_near(et, esp, j, 8, False)))
+        if not carrying:
+            continue  # check_numbers reads a number the story does not carry
+        if not any(want <= fams for fams in carrying):
+            return (f"number {v:g} is said beside {'/'.join(sorted(want))}, and no "
+                    f"story sentence carrying it says so")
+    return None
+
+
 def check_headline(headline: str, ev: Evidence) -> str | None:
     """The first reason a headline cannot ship against its story, or None.
 
@@ -674,7 +778,7 @@ def sentence_problem(sent: str, ev: Evidence, prev: str | None = None) -> str | 
     if check_quote_closed(sent):
         return check_quote_closed(sent)
     for fn in (check_numbers, check_names, check_dates, check_quotes,
-               check_lifted_quote):
+               check_lifted_quote, check_predicate):
         why = fn(sent, ev)
         if why:
             return why
@@ -880,6 +984,21 @@ def repair_card(summary: str, sources=None, *, title: str = "",
     kept: list[str] = []
     cuts: list[Cut] = []
     for sent in _sentences(summary):
+        # Two measures joined as one that do not convert: the second figure
+        # is cut, the sentence kept (A1, 2026-12-25, the FP-7 "250km, or up
+        # to 186 miles"). Subtraction only; nothing is written in its place.
+        for _span, second in std.unit_conversion_problems(sent):
+            frag = second
+            if frag.lstrip().startswith("("):
+                close = sent.find(")", sent.find(frag) + len(frag))
+                if close >= 0:
+                    frag = sent[sent.find(frag):close + 1]
+            if frag in sent:
+                at = sent.find(frag) + len(frag)
+                if frag.lstrip().startswith(",") and sent[at:at + 1] == ",":
+                    frag += ","  # the clause's closing comma goes with it
+                sent = re.sub(r"\s+([,.;:])", r"\1", sent.replace(frag, "", 1))
+                cuts.append(Cut("card", frag.strip(), "E-13 two measures that do not convert"))
         names = list(G.proper_names(sent))
         for m in std._DEFINITE.finditer(sent):
             for nm in reversed(seen):
@@ -1072,6 +1191,25 @@ def repair_lede(title: str, summary: str, consensus_points=None) -> tuple[str, s
     return f"{lede} {summary.lstrip()}", lede
 
 
+# A bare referent (A1, 2026-12-25). The HBO card opened "The company carries
+# $87 billion in debt": the one source of the figure gives it to Skydance, and
+# with the sentence that named Skydance gone, "The company" read as HBO. E-20
+# found the lede and could not repair it (consensus point 1 is a coverage
+# line). When sentence 1 opens on one of these nouns, E-20 fires and the
+# repair changes nothing, sentence 1 is cut; nothing is written in its place.
+_BARE_REFERENT = re.compile(
+    r"^\W*The\s+(?:company|firm|group|agency|organization|organisation)\b")
+
+
+def bare_referent_lede(title: str, summary: str) -> str | None:
+    """Sentence 1, when it opens on a bare referent that E-20 says points back
+    at nothing; None otherwise."""
+    sents = std.sentences(summary or "")
+    if not sents or not _BARE_REFERENT.match(sents[0]):
+        return None
+    return sents[0] if std.orphan_lede(title, summary) else None
+
+
 def after_cut(title: str, summary: str, consensus_points=None, *,
               cut: bool = False) -> tuple[str, list[Cut], str | None]:
     """The post-condition every cut path runs: the kill list, then the lede.
@@ -1083,6 +1221,10 @@ def after_cut(title: str, summary: str, consensus_points=None, *,
     """
     new, kcuts = cut_kill_list(summary)
     lede = None
-    if cut or kcuts:
+    bare = bare_referent_lede(title, new)
+    if cut or kcuts or bare:
         new, lede = repair_lede(title, new, consensus_points)
+    if bare and not lede and len(std.sentences(new)) > 1:
+        new = _drop_sentence(new, bare)
+        kcuts = kcuts + [Cut("card", bare, "E-20 bare referent lede, no repair")]
     return new, kcuts, lede

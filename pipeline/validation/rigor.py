@@ -192,6 +192,7 @@ _REASONS = (
     # a word another class keys on.
     ("kill list", "kill list"),
     ("removed", "removed member"), ("e-16", "other story"),
+    ("e-20", "orphan lede"),
     ("names another story", "other story"), ("e-13", "number"),
     ("e-14", "quotation"), ("number", "number"), ("weekday", "date"),
     ("date", "date"), ("interval", "date"), ("name", "name"),
@@ -303,6 +304,8 @@ def _kind(f) -> str:
     if f.id == "E-16":
         return "shift"
     if f.id == "E-13":
+        if "do not convert" in m:
+            return "conversion"
         return "misattached" if " puts " in f" {m}" else "absent"
     if f.id == "E-14":
         return "punctuation" if "punctuation no source" in m else "absent"
@@ -328,7 +331,8 @@ def audit_text(title: str, summary: str, verifier, *, where: str,
     out = []
     for f in found:
         kind = _kind(f)
-        if f.id == "E-16":
+        if f.id == "E-16" or kind == "conversion":
+            # Read from the card's own words: no index is asked.
             status = "confirmed"
         elif point and kind == "misattached":
             status = "advisory"

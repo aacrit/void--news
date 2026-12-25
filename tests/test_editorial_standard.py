@@ -1154,10 +1154,63 @@ def test_e13_reads_numbers_as_written() -> None:
           "both ways")
 
 
+def test_a1_gates() -> None:
+    """A1 (2026-12-25): the five gates for the 2026-12-20 and 12-24 errors,
+    planted with synthetic one-line sources."""
+    from pipeline.editorial import standard as std
+    from pipeline.editorial import derived_grounding as dg
+    # Unit conversion: two source figures joined as one measure.
+    bad = "Officials said it can hit targets within 250km, or up to 186 miles, of the border."
+    assert std.unit_conversion_problems(bad)
+    for ok in ("It can hit targets within 250km (155 miles).", "It weighs 50 kg (110 pounds).",
+               "It reached 40C (104F).", "The trail runs 15 km (9 miles)."):
+        assert not std.unit_conversion_problems(ok), ok
+    assert std.unit_conversion_problems("It reached 40C (120F).")
+    assert not std.unit_conversion_problems("The trail runs 15 kilometers (10 miles).")
+    src = "Officials said it can hit targets within 250km of the border.\nA caption said up to 186 miles."
+    ids = [f.message for f in std.e13_numbers_are_sourced("", bad, src)]
+    assert any("do not convert" in m for m in ids), ids
+    kept, cuts = dg.repair_card(bad, src)
+    assert kept == "Officials said it can hit targets within 250km of the border.", kept
+    assert cuts and "186" in cuts[0].sentence, cuts
+    # Bare referent: cut when E-20 fires and the repair changes nothing.
+    head = "Streamer Debuts New Fantasy Series Amid Protests"
+    summ = "The company carries $87 billion in debt after its merger. The series retells the books."
+    new, kcuts, lede = dg.after_cut(head, summ, ["All sources report the streamer debuted a series."])
+    assert new == "The series retells the books." and kcuts and lede is None, (new, kcuts)
+    new, kcuts, lede = dg.after_cut(head, summ, ["The streamer debuted a new fantasy series on Thursday."])
+    assert lede and "The company" in new and not kcuts, (new, kcuts, lede)
+    assert dg.bare_referent_lede(head, "The streamer debuted it. The company said more.") is None
+    # E-16 on points: a point that calls its own subject separate or unrelated.
+    for p in ("One outlet featured a separate military test of a ballistic missile.",
+              "One outlet covered licensing issues unrelated to the ban.",
+              "One outlet covered a deportation drive, which was unlinked to the strikes."):
+        assert [f.id for f in std.validate_point(p)] == ["E-16"], p
+    for p in ("Police said the fire was not linked to the protest.",
+              "One outlet gave the seismic readings, which other outlets omitted.",
+              "Reuters reported two separate attacks on the convoy."):
+        assert not std.validate_point(p), p
+    # A number on another verb (derived products).
+    ev = dg.Evidence("Rioters injured 43 officers, police said. Thirteen were taken to hospital.")
+    assert dg.check_predicate("Police were hospitalizing forty-three injured officers.", ev)
+    assert dg.check_predicate("Rioters left forty-three officers injured.", ev) is None
+    assert dg.check_predicate("Thirteen officers were hospitalized.", ev) is None
+    # A false consensus.
+    pt = "All sources report arms sales totaling nearly seven billion dollars."
+    assert std.consensus_overclaim(pt, ["Plan for $6bn sale", "$6 billion in arms approved",
+                                        "Nearly $7bn package"])
+    assert not std.consensus_overclaim(pt, ["Nearly $7bn package", "$6bn sale"])
+    assert not std.consensus_overclaim("The sales total nearly seven billion dollars.",
+                                       ["Plan for $6bn sale", "$6 billion in arms approved"])
+    print("PASS  A1 gates: unit conversion, bare referent, point off story, predicate, "
+          "false consensus")
+
+
 ALL_TESTS = (
     test_csam_gate_reads_the_cluster_not_one_passing_mention,
     test_e13_name_test_spares_true_shapes,
     test_e13_reads_numbers_as_written,
+    test_a1_gates,
     test_e13_catches_a_fabricated_number,
     test_e13_appositive_age_is_attached_to_its_name,
     test_e13_title_case_head_is_not_one_long_name,
