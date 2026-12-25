@@ -4665,6 +4665,11 @@ def main():
             / (summary_metrics["summarized"] + summary_metrics["cached"]),
             3,
         )
+    try:
+        from fetchers.rss_fetcher import rate_limit_report as _rate_limit_report
+        _rate_limits = {} if recluster_only else _rate_limit_report()
+    except Exception:
+        _rate_limits = {}
     llm_metrics = {
         "summaries_total": summary_metrics["summarized"],
         "cached_skips": summary_metrics["cached"],
@@ -4688,6 +4693,8 @@ def main():
         "duration_minutes": round(duration / 60.0, 1),
         "gemini_usage": _gemini_usage,
         "phrase_counts": _phrase_report,
+        # A9: the fetch's 429s (engine_health copies them into engine.json)
+        "rate_limits": _rate_limits,
     }
 
     if run_id:

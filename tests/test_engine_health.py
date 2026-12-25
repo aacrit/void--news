@@ -556,6 +556,32 @@ check("phrase_counts halted at its ceiling fails",
       any("HALTED" in p for p in eh.budget_problems(pch)))
 check("an engine.json without the blocks raises nothing",
       eh.budget_problems({}) == [] and eh.budget_warnings({}) == [])
+# A9: the fetch's 429s reach engine.json, read defensively
+rl_raw = {"http_429": 6, "recovered": 6, "failed": 0, "over_budget": 0, "concurrency": 4,
+          "by_group": {"google_news": 5, "townnews_search": 1},
+          "feeds_by_group": {"google_news": 301, "townnews_search": 17}}
+hr = run_fixture(60 * 60, {"rate_limits": rl_raw})
+check("engine.json carries the run's 429 count, per group, and how many the retry recovered",
+      hr.get("rate_limits", {}).get("http_429") == 6 and hr["rate_limits"]["by_group"] == rl_raw["by_group"]
+      and hr["rate_limits"]["recovered"] == 6 and hr["rate_limits"]["concurrency"] == 4, str(hr.get("rate_limits")))
+check("429s the retry recovered raise nothing",
+      eh.budget_problems(hr) == [] and eh.budget_warnings(hr) == [])
+hf = run_fixture(60 * 60, {"rate_limits": dict(rl_raw, recovered=4, failed=2)})
+check("a feed still refused after the retry warns and fails nothing",
+      eh.budget_problems(hf) == [] and any("429" in w for w in eh.budget_warnings(hf)), str(eh.budget_warnings(hf)))
+check("a run from before A9 has no rate_limits block", "rate_limits" not in h6 and "rate_limits" not in legacy)
+for bad in ("6", ["x"], {"http_429": "lots", "by_group": "google", "failed": -3}, {}):
+    try:
+        hb = run_fixture(60 * 60, {"rate_limits": bad})
+        blk = hb.get("rate_limits")
+        ok = (blk is None if not isinstance(bad, dict) or not bad
+              else blk["http_429"] == 0 and blk["by_group"] == {} and blk["failed"] == 0)
+        ok = ok and eh.budget_problems(hb) == [] and isinstance(eh.format_summary(hb), str)
+    except Exception as exc:  # noqa: BLE001
+        ok, blk = False, exc
+    check(f"a malformed rate_limits record ({bad!r}) is read without error", ok, str(blk))
+check("a rate_limits block that is not a dict in engine.json raises nothing",
+      eh.budget_warnings({"rate_limits": "x"}) == [] and eh.budget_warnings({"rate_limits": None}) == [])
 if ENGINE_JSON.exists():
     e = json.loads(ENGINE_JSON.read_text(encoding="utf-8"))
     if "runtime" in e:
@@ -569,6 +595,8 @@ if ENGINE_JSON.exists():
 _main = (ROOT / "pipeline" / "main.py").read_text(encoding="utf-8")
 check("main.py records phase timings and the meter into llm_metrics",
       '"phases": phase_durations(_PHASE_MARKS' in _main and '"gemini_usage": _gemini_usage' in _main)
+check("main.py records the fetch's 429s into llm_metrics (A9)",
+      '"rate_limits": _rate_limits' in _main and "rate_limit_report" in _main)
 _gc = (ROOT / "pipeline" / "summarizer" / "gemini_client.py").read_text(encoding="utf-8")
 check("gemini_client sends every request through the meter (one generate_content call site)",
       _gc.count("generate_content(") == 1 and "def _send(" in _gc)
