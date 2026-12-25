@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Friday 25 December 2026",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 23.899
+  },
+  {
+   "startTime": 23.899,
+   "title": "Finnish Jets Intercept Russian Missile",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "b622307b-1af1-49b6-aaa1-a03304e415ab",
+   "endTime": 113.879
+  },
+  {
+   "startTime": 113.879,
+   "title": "United Nations Appoints Caretaker Leader",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "8989409f-6841-4474-a7cb-28f5ad5a9785",
+   "endTime": 178.309
+  },
+  {
+   "startTime": 178.309,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 315.915
+  },
+  {
+   "startTime": 315.915,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "A stray missile forces Europe to face the cost of war",
+   "endTime": 478.301
+  },
+  {
+   "startTime": 478.301,
+   "endTime": 492.502,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Void News",
+   "promo": "site-02-outlets"
+  }
+ ]
+}
