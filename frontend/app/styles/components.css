@@ -3705,6 +3705,11 @@ button:focus-visible .sigil-word__beam {
 @media (max-width: 767px) {
   .nav-nameplate { font-size: var(--text-base); padding-left: var(--space-2); }
 }
+/* 1024 to 1199: the nameplate gives up its padding to the section links. With
+   CI's fonts "History" met "Audio" by 1px at 1024 (verify-responsive.mjs). */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .nav-nameplate { padding-left: var(--space-2); font-size: var(--text-base); }
+}
 
 /* Section links (On Air, History, Weekly, Listen) sit before the page links.
    Hidden on phones, where the tab bar and the drawer carry them. */
