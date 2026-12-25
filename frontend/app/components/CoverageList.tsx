@@ -61,7 +61,8 @@ export default function CoverageList({
   /** 2 on the standalone page and the phone Deep Dive, 3 in the inline one. */
   headingLevel?: 2 | 3;
   /** The story's stored source count. When the list carries fewer (an
-   *  archive row keeps 60 members), the heading says "60 of 68 shown". */
+   *  archive row keeps at most print_archive.MEMBER_CAP members), the heading
+   *  says "60 of 68 shown". */
   total?: number;
 }) {
   const [showAll, setShowAll] = useState(false);
