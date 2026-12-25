@@ -2074,6 +2074,26 @@ async function brandChecks(browser) {
     });
   }
 
+  /* NO BROKEN HISTORY THUMBNAIL. The landing and the browse routes hotlink
+     Wikimedia Commons, which refuses a browser's burst (one to three cards a
+     load, UX audit 2026-12-24, N3). Every Commons image is refused here, and
+     every card must draw its typographic face instead of a broken image. */
+  for (const route of ["/history/", "/history/threads/"]) {
+    await withPage(browser, { width: 1440, route }, `history-thumb-fallback ${route}`, async (page) => {
+      await page.route("**/upload.wikimedia.org/**", (r) => r.abort());
+      await page.goto(`${ORIGIN}${BASE}${route}`, { waitUntil: "networkidle", timeout: 60_000 });
+      await page.waitForTimeout(1200);
+      const r = await page.evaluate(() => {
+        const imgs = [...document.querySelectorAll(".hist-tl-card img, .hist-event-card img")];
+        const broken = imgs.filter((i) => i.complete && i.naturalWidth === 0 && getComputedStyle(i).display !== "none");
+        const faces = document.querySelectorAll(".hist-tl-card__photo-fallback, .hist-event-card__image > div").length;
+        return { imgs: imgs.length, broken: broken.length, faces, sample: broken.slice(0, 2).map((i) => i.alt.slice(0, 30)) };
+      });
+      assert(r.broken === 0 && r.faces > 0, "history-thumb-fallback",
+        r.broken ? `${r.broken} card(s) left a broken image: ${r.sample.join("; ")}` : `${r.faces} card face(s) drawn, no broken image`);
+    });
+  }
+
   /* NO EMPTY MARKS ON /sources (P1-17). Every logo request is refused, the
      way a rate limit refused 582 of 1,610 on the live page, and every roster
      mark must still name its outlet with a letter. */

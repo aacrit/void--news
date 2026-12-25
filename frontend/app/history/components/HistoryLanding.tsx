@@ -405,6 +405,18 @@ function PosterImage({ event, eager, year }: { event: HistoricalEvent; eager?: b
     }
   }, [fallbackUrls]);
 
+  /* The first cards are prerendered and eager, so their request can fail
+     before React hydrates and attaches onError, and React does not replay
+     it: Wikimedia refuses a browser's burst (ERR_BLOCKED_BY_ORB on one to
+     three thumbnails a load, UX audit 2026-12-24, N3) and the card kept a
+     broken image. A request that has already failed is caught here. The
+     headless history-thumb-fallback scenario refuses every Commons image
+     and asserts no card is left broken. */
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) handleError();
+  }, [handleError]);
+
   if (allFailed) {
     return (
       <div className="hist-tl-card__photo-fallback" aria-hidden="true">
