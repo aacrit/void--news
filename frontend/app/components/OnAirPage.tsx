@@ -17,6 +17,7 @@ import {
 import { useTodayUTC } from "../lib/useTodayUTC";
 import ScaleIcon from "./ScaleIcon";
 import CorrectionNotice from "./CorrectionNotice";
+import { opinionLensLabel } from "../lib/opinionLens";
 
 /* ---------------------------------------------------------------------------
    OnAirPage — dedicated On Air broadcast interface (/onair).
@@ -40,13 +41,6 @@ function fmt(s: number): string {
   return `${m}:${sec.toString().padStart(2, "0")}`;
 }
 
-const LEAN_LABEL: Record<string, string> = {
-  left: "Left",
-  "center-left": "Center-left",
-  center: "Center",
-  "center-right": "Center-right",
-  right: "Right",
-};
 
 function episodeDate(iso: string | null): string {
   if (!iso) return "";
@@ -152,8 +146,8 @@ export default function OnAirPage() {
     : "World";
   const dateLabel = fullDate(brief?.created_at ?? null);
 
-  const leanKey = (brief?.opinion_lean || "").toLowerCase();
-  const leanLabel = LEAN_LABEL[leanKey] || null;
+  /* One lens map for every surface (lib/opinionLens.ts). */
+  const leanLabel = opinionLensLabel(brief?.opinion_lean);
 
   /* ---- Chapter rail ----
      A chaptered episode replaces the two-tab News / Opinion group with the

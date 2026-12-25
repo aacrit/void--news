@@ -319,6 +319,25 @@ const calledWrong = files.flatMap((p) => {
 });
 ok("/standards never calls a cut confirmed wrong", calledWrong.length === 0, calledWrong.join(", "));
 
+// Q. The daily Opinion's lens named three ways (UX audit 2026-12-24, N2): the
+//    home banner "Conservative", /onair "Right" (a rung of the outlet lean
+//    ladder) and the On Air panel the raw "right". lib/opinionLens.ts is the
+//    one map; no component may compare opinion_lean to a word or print it raw.
+//    The vocabulary is a pending CEO decision and changes in that file only.
+//    A class name built from the key (`fp__bcast-lean--${lean}`) is not a label.
+const LENS_INLINE = /opinion_lean\s*===\s*["'`]\w+["'`]\s*\?\s*["'`][A-Z]|(?<!\$)\{\s*(?:brief|ep|b)\??\.opinion_lean\s*\}/;
+ok("planted: an inline lens label is refused",
+   LENS_INLINE.test('brief.opinion_lean === "left" ? "Progressive"') && LENS_INLINE.test("<span>{brief.opinion_lean}</span>")
+   && !LENS_INLINE.test("opinionLensLabel(brief.opinion_lean)")
+   && !LENS_INLINE.test('className={`fp__bcast-lean--${brief.opinion_lean}`}')
+   && !LENS_INLINE.test('brief.opinion_lean === "left" ? "skb-lean--left"'));
+const lensInline = files.flatMap((p) => {
+  if (p.includes("/app/weekly/") || p.endsWith("/lib/opinionLens.ts")) return [];
+  return strippable(read(p)).split("\n").flatMap((line, n) =>
+    LENS_INLINE.test(line) ? [`${p.replace(ROOT, "")}:${n + 1}`] : []);
+});
+ok("the Opinion's lens is named by lib/opinionLens.ts alone", lensInline.length === 0, lensInline.join(", "));
+
 if (fail.length) {
   console.error("\n" + fail.map((f) => `FAIL  ${f}`).join("\n"));
   console.error(`\n${fail.length} copy-fact failure(s)`);

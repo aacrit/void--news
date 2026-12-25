@@ -19,6 +19,7 @@ import {
   formatChapterTime,
 } from "../lib/chapters";
 import { useTodayUTC } from "../lib/useTodayUTC";
+import { opinionLensLabel } from "../lib/opinionLens";
 
 /* ---------------------------------------------------------------------------
    OnAirPanel: the player opens where the reader is.
@@ -569,9 +570,9 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
                       <div className="fp__bcast-section-head">
                         <span className="fp__bcast-section-label">Opinion</span>
                         {isUnverified(brief, "opinion") && <UnverifiedLabel />}
-                        {brief.opinion_lean && (
+                        {opinionLensLabel(brief.opinion_lean) && (
                           <span className={`fp__bcast-lean fp__bcast-lean--${brief.opinion_lean}`}>
-                            {brief.opinion_lean}
+                            {opinionLensLabel(brief.opinion_lean)}
                           </span>
                         )}
                       </div>
