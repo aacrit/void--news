@@ -2,9 +2,8 @@
 
 import { useCallback } from "react";
 import ChromeLink from "./ChromeLink";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "../lib/routePath";
 import { hapticMicro, hapticMedium } from "../lib/haptics";
-import { BASE_PATH } from "../lib/utils";
 import { useAudio } from "./AudioProvider";
 import ScaleIcon from "./ScaleIcon";
 
@@ -37,10 +36,9 @@ interface MobileTabBarProps {
 }
 
 export default function MobileTabBar({ onMoreTap, moreOpen }: MobileTabBarProps) {
-  const pathname = usePathname();
   const { isPlaying, nowPlaying, setPanelOpen } = useAudio();
 
-  const path = pathname.replace(BASE_PATH, "") || "/";
+  const path = useRoutePath();
   const homeActive =
     path === "/" || path === "" || /^\/(world)\/?$/.test(path);
 

@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { BASE_PATH } from "../lib/utils";
+import { useRoutePath } from "../lib/routePath";
 import { CaretRight } from "@phosphor-icons/react";
 import { useAudio } from "./AudioProvider";
 import ScaleIcon from "./ScaleIcon";
@@ -97,8 +96,7 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
   const dragRef = useRef<{ startY: number; current: number } | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
 
-  const pathname = usePathname() ?? "/";
-  const route = pathname.replace(BASE_PATH, "") || "/";
+  const route = useRoutePath();
   const onAudioRoute = route === "/audio" || route.startsWith("/audio/");
   const open = inline ? !!nowPlaying : isPanelOpen && !!nowPlaying && !onAudioRoute;
   /* Everything a DIALOG does (Escape, Back, focus in and out, scroll lock,

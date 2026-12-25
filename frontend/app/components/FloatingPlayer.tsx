@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "../lib/routePath";
 import { useAudio } from "./AudioProvider";
 import LogoIcon from "./LogoIcon";
 import { hapticLight, hapticConfirm } from "../lib/haptics";
-import { BASE_PATH } from "../lib/utils";
 import { chapterTitle } from "../lib/chapters";
 import { useTodayUTC } from "../lib/useTodayUTC";
 import { episodeMinutes } from "../lib/episode";
@@ -59,8 +58,7 @@ export default function FloatingPlayer() {
   } = useAudio();
   const todayUTC = useTodayUTC();
 
-  const pathname = usePathname();
-  const route = pathname.replace(BASE_PATH, "") || "/";
+  const route = useRoutePath();
   const isWeekly = contentType === "weekly";
   const isHistory = contentType === "history";
   /* The programme in the element, never a constant: the pill read "Weekly",

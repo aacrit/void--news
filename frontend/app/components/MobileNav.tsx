@@ -2,11 +2,10 @@
 
 import { useState, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "../lib/routePath";
 import MobileTabBar from "./MobileTabBar";
 import { useAudio } from "./AudioProvider";
 import { AUDIO_ENABLED } from "../lib/audioGate";
-import { BASE_PATH } from "../lib/utils";
 
 // The hamburger "Menu" tab opens the MobileSidePanel — a right-edge side drawer
 // that is the complete secondary nav + info surface (carries the masthead info
@@ -41,8 +40,7 @@ const OnAirPanel = dynamic(() => import("./OnAirPanel"), { ssr: false });
  *  and then print the reader's current hour as the edition time. */
 export default function MobileNav({ editionBuiltAt = null }: { editionBuiltAt?: string | null } = {}) {
   const [moreSheetOpen, setMoreSheetOpen] = useState(false);
-  const pathname = usePathname();
-  const route = pathname.replace(BASE_PATH, "") || "/";
+  const route = useRoutePath();
   // The /ship "Mission Control" dashboard owns the viewport and has no place for
   // the On Air player chrome — suppress both audio players there. The global
   // MobileTabBar / side panel (site navigation, not audio) stay.

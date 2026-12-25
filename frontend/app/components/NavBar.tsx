@@ -2,13 +2,13 @@
 
 import { useState, useEffect, useRef } from "react";
 import ChromeLink from "./ChromeLink";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "../lib/routePath";
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import ThemeToggle from "./ThemeToggle";
 import LogoFull from "./LogoFull";
 import ExperimentalBadge from "./ExperimentalBadge";
 import { useAudio } from "./AudioProvider";
-import { BASE_PATH, getEditionTimestampLocal, getEditionDatelineUTC } from "../lib/utils";
+import { getEditionTimestampLocal, getEditionDatelineUTC } from "../lib/utils";
 
 /* ---------------------------------------------------------------------------
    NavBar: the one masthead, mounted once in the root layout.
@@ -136,8 +136,7 @@ export default function NavBar({
   editionDateline,
   editionTimestamp,
 }: NavBarProps) {
-  const pathname = usePathname() || "/";
-  const route = pathname.replace(BASE_PATH, "") || "/";
+  const route = useRoutePath();
   const section = sectionForPath(route);
   const nameplate = NAMEPLATES[section];
   const dated = DATED_SECTIONS.has(section);

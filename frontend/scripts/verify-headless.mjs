@@ -1562,6 +1562,24 @@ async function brandChecks(browser) {
     const links = await page.evaluate(() => [...document.querySelectorAll(".notfound__sections a")].map((a) => a.textContent.trim()));
     assert(["History", "Weekly", "On Air"].every((l) => links.includes(l)), "404-sections", `links: ${links.join(", ")}`);
   });
+  /* The 404 under a section's path hydrates as it was served. Pages serves
+     404.html (prerendered at /_not-found, no section) for every unknown path,
+     and the chrome read the section from the URL the reader typed, so
+     /story/<unknown>/ threw React #418 on every load (UX audit 2026-12-24,
+     N4). The three section families, at both widths the chrome forks on. */
+  for (const route of ["/story/00000000-0000-0000-0000-000000000000/", "/history/no-such-event/", "/weekly/no-such-issue/"]) {
+    for (const width of [1440, 390]) {
+      await withPage(browser, { width, route }, `not-found-hydrates ${route} @${width}`, async (page, log) => {
+        await page.waitForTimeout(500);
+        const served = await page.locator("[data-void-not-found]").count();
+        if (!assert(served === 1, "not-found-served", `${route} serves the 404 page`)) return;
+        const hydration = [...log.errors, ...log.console].filter((m) => /hydrat|#418\b|#423\b|#425\b/i.test(m));
+        assert(hydration.length === 0, "not-found-hydrates", hydration.length ? hydration[0].slice(0, 160) : "no hydration error");
+        const nameplate = await page.locator(".nav-nameplate").count();
+        assert(nameplate === 0, "not-found-no-section", `${nameplate} section nameplate(s) over the 404`);
+      });
+    }
+  }
   /* Scrollbar and selection wear the section's colour, through tokens. */
   for (const [route, scheme] of [["/", "dark"], ["/", "light"], ["/history/", "dark"], ["/weekly/", "light"]]) {
     await withPage(browser, { width: 1440, route, scheme }, `chrome-colour ${route} ${scheme}`, async (page) => {
