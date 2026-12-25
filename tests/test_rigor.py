@@ -8,7 +8,7 @@ against source evidence, and holds the floors a run must clear before its data
 commit. Internal only from 2026-10-03 until the CEO approved publishing it
 (Move 2): rigor.json, cuts.json and the series are now read at
 build time by /standards (frontend/app/lib/standards.ts), and
-scripts/verify_sections.py ST-01..ST-05 check the served page against them.
+scripts/verify_sections.py ST-01..ST-06 check the served page against them.
 
 Default mode (auto-merge):
   - the committed rigor.json carries no string over twelve words, and when it
@@ -412,6 +412,18 @@ out = vp.check_served_grounding(page, tree([card(cid, planted_number)],
 check("against a stub record it is reported, never failed",
       not out and any("cannot confirm" in x for x in vp.GROUNDING_REPORT), str(vp.GROUNDING_REPORT))
 vp.GROUNDING_REPORT.clear()
+
+print("\n-- verify_sections ST-06: /standards never calls a cut confirmed wrong")
+import verify_sections as vs  # noqa: E402
+
+check("ST-06 fails the old cut line",
+      vs.confirmed_wrong_of_cut("At the final check: 6 lines confirmed wrong and cut, from these stories."))
+check("ST-06 fails a cut sentence it confirms as wrong",
+      vs.confirmed_wrong_of_cut("A sentence it confirms as wrong is cut and the rest of the story ships."))
+check("ST-06 holds on F-1's own floor and the new cut line",
+      not vs.confirmed_wrong_of_cut(
+          "F-1 No number, quotation or change of subject on a shipped story is confirmed wrong. "
+          "6 lines the check could not stand behind were cut, from these stories."))
 
 # ===================================================================== committed
 print("\n-- the committed rigor.json and series")

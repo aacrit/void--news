@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useAudio, type EpisodeMeta } from "./AudioProvider";
-import { episodeFromBrief, sameEpisode } from "../lib/episode";
+import { episodeFromBrief, episodeMinutes, sameEpisode } from "../lib/episode";
 import { hapticLight, hapticMicro } from "../lib/haptics";
 import { splitBriefParagraphs } from "../lib/briefText";
 import { isUnverified } from "../lib/verification";
@@ -17,6 +17,7 @@ import {
 import { useTodayUTC } from "../lib/useTodayUTC";
 import ScaleIcon from "./ScaleIcon";
 import CorrectionNotice from "./CorrectionNotice";
+import { opinionLensLabel } from "../lib/opinionLens";
 
 /* ---------------------------------------------------------------------------
    OnAirPage — dedicated On Air broadcast interface (/onair).
@@ -40,13 +41,6 @@ function fmt(s: number): string {
   return `${m}:${sec.toString().padStart(2, "0")}`;
 }
 
-const LEAN_LABEL: Record<string, string> = {
-  left: "Left",
-  "center-left": "Center-left",
-  center: "Center",
-  "center-right": "Center-right",
-  right: "Right",
-};
 
 function episodeDate(iso: string | null): string {
   if (!iso) return "";
@@ -132,7 +126,7 @@ export default function OnAirPage() {
      position on today's seek bar would be a second kind of lie. */
   const currentTime = owns ? a.currentTime : 0;
   const progress = displayDuration > 0 ? (currentTime / displayDuration) * 100 : 0;
-  const durationMin = displayDuration ? Math.ceil(displayDuration / 60) : null;
+  const durationMin = episodeMinutes(displayDuration);
 
   const opinionStart = brief?.opinion_start_seconds ?? null;
   const opinionPct =
@@ -152,8 +146,8 @@ export default function OnAirPage() {
     : "World";
   const dateLabel = fullDate(brief?.created_at ?? null);
 
-  const leanKey = (brief?.opinion_lean || "").toLowerCase();
-  const leanLabel = LEAN_LABEL[leanKey] || null;
+  /* One lens map for every surface (lib/opinionLens.ts). */
+  const leanLabel = opinionLensLabel(brief?.opinion_lean);
 
   /* ---- Chapter rail ----
      A chaptered episode replaces the two-tab News / Opinion group with the
@@ -559,7 +553,7 @@ export default function OnAirPage() {
                             </span>
                             <span className="onair__ep-meta">
                               {ep.audio_duration_seconds
-                                ? `${Math.round(ep.audio_duration_seconds / 60)} min`
+                                ? `${episodeMinutes(ep.audio_duration_seconds)} min`
                                 : ""}
                               {current ? " · Now playing" : ""}
                             </span>

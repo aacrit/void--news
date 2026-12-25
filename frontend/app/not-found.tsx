@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main className="notfound" id="main-content">
+    <main className="notfound" id="main-content" data-void-not-found="">
       <Link href="/" className="notfound__mark" aria-label="Void News, back to the front page">
         <LogoFull height={34} />
       </Link>

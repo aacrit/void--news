@@ -294,6 +294,62 @@ const sundays = files.flatMap((p) => {
 });
 ok("The Argument's cadence is read from the issues, never typed", sundays.length === 0, sundays.join(", "));
 
+// P. A cut called "confirmed wrong" on /standards (2026-12-24, fable3 A2).
+//    The page said "6 lines confirmed wrong and cut" while the final check's
+//    name test was wrong 10 times in 10 where the source could be read: the
+//    check cuts what it cannot MATCH to the sources, which is not proof that a
+//    line was false. Refused in the page's copy and in the module it reads.
+//    The one sentence allowed is F-1's own floor, which is about what SHIPPED
+//    ("on a shipped story is confirmed wrong"), not about a cut. The served
+//    page is held to the same rule by scripts/verify_sections.py ST-06.
+const CONFIRMED_WRONG = /\bconfirm(?:s|ed)?\s+(?:as\s+)?wrong\b/i;
+const F1_ALLOWED = /on a shipped story is confirmed wrong/i;
+const confirmedWrongHits = (text) =>
+  text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+|["`]\s*[,:)]/)
+    .filter((s) => CONFIRMED_WRONG.test(s) && !F1_ALLOWED.test(s));
+ok("planted: a cut called confirmed wrong is refused",
+   confirmedWrongHits("6 lines confirmed wrong and cut, from these stories.").length === 1
+   && confirmedWrongHits("A sentence it confirms as\n wrong is cut.").length === 1);
+ok("planted: F-1's own floor sentence is allowed",
+   confirmedWrongHits("No number, quotation or change of subject on a shipped story is confirmed wrong").length === 0);
+const STANDARDS_COPY = [join(ROOT, "app/standards"), join(ROOT, "app/lib/standards.ts")];
+const calledWrong = files.flatMap((p) => {
+  if (!STANDARDS_COPY.some((d) => p === d || p.startsWith(d + "/"))) return [];
+  return confirmedWrongHits(uncommented(read(p))).map((s) => `${p.replace(ROOT, "")}: "${s.trim().slice(0, 80)}"`);
+});
+ok("/standards never calls a cut confirmed wrong", calledWrong.length === 0, calledWrong.join(", "));
+
+// Q. The daily Opinion's lens named three ways (UX audit 2026-12-24, N2): the
+//    home banner "Conservative", /onair "Right" (a rung of the outlet lean
+//    ladder) and the On Air panel the raw "right". lib/opinionLens.ts is the
+//    one map; no component may compare opinion_lean to a word or print it raw.
+//    The vocabulary is a pending CEO decision and changes in that file only.
+//    A class name built from the key (`fp__bcast-lean--${lean}`) is not a label.
+const LENS_INLINE = /opinion_lean\s*===\s*["'`]\w+["'`]\s*\?\s*["'`][A-Z]|(?<!\$)\{\s*(?:brief|ep|b)\??\.opinion_lean\s*\}/;
+ok("planted: an inline lens label is refused",
+   LENS_INLINE.test('brief.opinion_lean === "left" ? "Progressive"') && LENS_INLINE.test("<span>{brief.opinion_lean}</span>")
+   && !LENS_INLINE.test("opinionLensLabel(brief.opinion_lean)")
+   && !LENS_INLINE.test('className={`fp__bcast-lean--${brief.opinion_lean}`}')
+   && !LENS_INLINE.test('brief.opinion_lean === "left" ? "skb-lean--left"'));
+const lensInline = files.flatMap((p) => {
+  if (p.includes("/app/weekly/") || p.endsWith("/lib/opinionLens.ts")) return [];
+  return strippable(read(p)).split("\n").flatMap((line, n) =>
+    LENS_INLINE.test(line) ? [`${p.replace(ROOT, "")}:${n + 1}`] : []);
+});
+ok("the Opinion's lens is named by lib/opinionLens.ts alone", lensInline.length === 0, lensInline.join(", "));
+
+// R. A daily read of the whole roster. /about said "Every day Void reads
+//    1,061 sources" while hundreds of its feeds were paused (broken or
+//    blocked); /sources prints the measured count that reported. Copy may
+//    state the roster's size, never that all of it is read each day.
+const READS_ROSTER = /\breads\s+\$\{\s*(?:SOURCE_TIERS|ROSTER|roster)[\w.]*total|\breads\s+(?:all\s+)?1,?\d{3}\s+sources\b/i;
+ok("planted: a daily read of the whole roster is refused",
+   READS_ROSTER.test("Every day Void reads ${SOURCE_TIERS.total.toLocaleString()} sources")
+   && !READS_ROSTER.test("Void's roster holds ${SOURCE_TIERS.total.toLocaleString()} sources"));
+const readsRoster = files.flatMap((p) => strippable(read(p)).split("\n").flatMap((line, n) =>
+  READS_ROSTER.test(line) ? [`${p.replace(ROOT, "")}:${n + 1}`] : []));
+ok("no copy says the whole roster is read every day", readsRoster.length === 0, readsRoster.join(", "));
+
 if (fail.length) {
   console.error("\n" + fail.map((f) => `FAIL  ${f}`).join("\n"));
   console.error(`\n${fail.length} copy-fact failure(s)`);

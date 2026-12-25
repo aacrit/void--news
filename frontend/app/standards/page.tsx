@@ -35,8 +35,11 @@ export const metadata: Metadata = pageMetadata({
    pipeline commits (app/lib/standards.ts names each one). A server component
    with no client JavaScript. Every number below is read from data; the only
    literals are dates of decisions, which do not change. The page never prints
-   the text of a cut sentence: it was wrong, and printing it again would
-   publish the error a second time. scripts/verify_sections.py ST-01..ST-05
+   the text of a cut sentence: the check could not stand behind it, and
+   printing it again would publish it a second time. A cut is never called
+   "confirmed wrong" here (ST-06, copy-facts): the final check cuts what it
+   cannot match, which is not the same as proving it false.
+   scripts/verify_sections.py ST-01..ST-06
    checks the served page against the same files. */
 
 function CutList({ by }: { by: Record<string, number> | undefined }) {
@@ -55,6 +58,14 @@ function CutList({ by }: { by: Record<string, number> | undefined }) {
 
 function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "6 lines the check could not stand behind were cut,": never "confirmed
+    wrong" (ST-06). The check cuts what it cannot match to the sources. */
+function cutLines(n: number): string {
+  return n === 1
+    ? "1 line the check could not stand behind was cut,"
+    : `${n} lines the check could not stand behind were cut,`;
 }
 
 export default function StandardsPage() {
@@ -137,10 +148,10 @@ export default function StandardsPage() {
         <p>
           A sentence that fails while it is being written is cut, or the
           summary is written again. At the end of each build the check runs
-          once more over everything about to ship. A sentence it confirms as
-          wrong is cut and the rest of the story ships. Nothing is written in
-          its place. A headline confirmed wrong is not cut: it stops the
-          edition.
+          once more over everything about to ship. A sentence it could not
+          stand behind is cut and the rest of the story ships. Nothing is
+          written in its place. A headline it could not stand behind is not
+          cut: it stops the edition.
         </p>
         <p>
           <strong>&ldquo;Cannot confirm.&rdquo;</strong> Void keeps a compact
@@ -263,8 +274,8 @@ export default function StandardsPage() {
               <p>
                 <strong>At the final check{sameRunCuts ? "" : ` (build of ${longDate(exportCuts.builtAt)})`}:</strong>{" "}
                 {exportCuts.cards.length === 0
-                  ? "nothing was confirmed wrong, so nothing was cut."
-                  : `${plural(exportCuts.cards.reduce((a, c) => a + c.sentences + c.points, 0), "line", "lines")} confirmed wrong and cut, from these stories. We do not reprint what was cut.`}
+                  ? "nothing was cut."
+                  : `${cutLines(exportCuts.cards.reduce((a, c) => a + c.sentences + c.points, 0))} from these stories. We do not reprint what was cut.`}
               </p>
               {exportCuts.cards.length > 0 && (
                 <ul className="st-cutcards">

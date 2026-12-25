@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
-import { BASE_PATH } from "../lib/utils";
+import { useRoutePath } from "../lib/routePath";
 import { CaretRight } from "@phosphor-icons/react";
 import { useAudio } from "./AudioProvider";
 import ScaleIcon from "./ScaleIcon";
@@ -19,6 +18,8 @@ import {
   formatChapterTime,
 } from "../lib/chapters";
 import { useTodayUTC } from "../lib/useTodayUTC";
+import { opinionLensLabel } from "../lib/opinionLens";
+import { episodeMinutes } from "../lib/episode";
 
 /* ---------------------------------------------------------------------------
    OnAirPanel: the player opens where the reader is.
@@ -95,8 +96,7 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
   const dragRef = useRef<{ startY: number; current: number } | null>(null);
   const [dragOffset, setDragOffset] = useState(0);
 
-  const pathname = usePathname() ?? "/";
-  const route = pathname.replace(BASE_PATH, "") || "/";
+  const route = useRoutePath();
   const onAudioRoute = route === "/audio" || route.startsWith("/audio/");
   const open = inline ? !!nowPlaying : isPanelOpen && !!nowPlaying && !onAudioRoute;
   /* Everything a DIALOG does (Escape, Back, focus in and out, scroll lock,
@@ -293,7 +293,7 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
 
   const displayDuration = nowPlaying.durationSeconds || duration;
   const progress = displayDuration > 0 ? (currentTime / displayDuration) * 100 : 0;
-  const durationMin = displayDuration ? Math.ceil(displayDuration / 60) : null;
+  const durationMin = episodeMinutes(displayDuration);
   const marks = chapterMarks(chapters, displayDuration);
 
   /* Everything the panel says comes off the loaded episode. Only the daily
@@ -569,9 +569,9 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
                       <div className="fp__bcast-section-head">
                         <span className="fp__bcast-section-label">Opinion</span>
                         {isUnverified(brief, "opinion") && <UnverifiedLabel />}
-                        {brief.opinion_lean && (
+                        {opinionLensLabel(brief.opinion_lean) && (
                           <span className={`fp__bcast-lean fp__bcast-lean--${brief.opinion_lean}`}>
-                            {brief.opinion_lean}
+                            {opinionLensLabel(brief.opinion_lean)}
                           </span>
                         )}
                       </div>
@@ -599,7 +599,7 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
                       /* Against the LOADED episode, not the daily brief: the
                          row that is playing must be the one marked. */
                       const isCurrent = !!ep.audio_url && nowPlaying.audioUrl === ep.audio_url;
-                      const epDuration = ep.audio_duration_seconds ? Math.ceil(ep.audio_duration_seconds / 60) : null;
+                      const epDuration = episodeMinutes(ep.audio_duration_seconds);
                       return (
                         <button
                           key={ep.id}

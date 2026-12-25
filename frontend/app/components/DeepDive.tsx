@@ -125,6 +125,7 @@ export default function DeepDive({
   const [retryCount, setRetryCount] = useState(0);
   const [shareCopied, setShareCopied] = useState(false);
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const headlineRef = useRef<HTMLHeadingElement>(null);
 
   // Stable ref for onClose — used by the popstate listener without re-binding.
   const onCloseRef = useRef(onClose);
@@ -365,6 +366,12 @@ export default function DeepDive({
     setShareCopied(false);
     if (shareTimer.current) clearTimeout(shareTimer.current);
     window.scrollTo(0, 0);
+    /* Focus moves to the story's headline, as the desktop Deep Dive does on
+       open: at 390 it stayed on <body> after the page opened, so a keyboard
+       or screen-reader user was left behind the page they had just opened
+       (UX audits 12-20 and 12-24, F13). Again on prev/next, which do not
+       remount. The headless deep-dive-phone scenario asserts it. */
+    headlineRef.current?.focus({ preventScroll: true });
   }, [story.id]);
 
   /* History is owned by HomeContent (lib/deepDiveHistory): it pushed this
@@ -465,7 +472,7 @@ export default function DeepDive({
         </div>
 
         {/* Headline + meta + primary bias snapshot */}
-        <h1 className="dd-headline dd-page__headline">{story.title}</h1>
+        <h1 ref={headlineRef} tabIndex={-1} className="dd-headline dd-page__headline">{story.title}</h1>
         <div className="deep-dive-meta">
           <span className="category-tag">{story.category}</span>
           <span className="dot-separator" aria-hidden="true" />
@@ -473,7 +480,11 @@ export default function DeepDive({
             {sourceCount} {sourceCount === 1 ? "source" : "sources"}
           </span>
           <span className="dot-separator" aria-hidden="true" />
-          <span className="time-tag">{timeAgo(story.publishedAt)}</span>
+          {/* Since the story last took an article, not since its first one:
+              "1d ago" on today's lead read as a stale story (N5). */}
+          <time className="time-tag" dateTime={story.updatedAt || story.publishedAt}>
+            {timeAgo(story.updatedAt || story.publishedAt)}
+          </time>
         </div>
 
         {story.sigilData && !story.sigilData.pending && (

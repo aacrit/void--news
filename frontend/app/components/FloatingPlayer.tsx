@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "../lib/routePath";
 import { useAudio } from "./AudioProvider";
 import LogoIcon from "./LogoIcon";
 import { hapticLight, hapticConfirm } from "../lib/haptics";
-import { BASE_PATH } from "../lib/utils";
 import { chapterTitle } from "../lib/chapters";
 import { useTodayUTC } from "../lib/useTodayUTC";
+import { episodeMinutes } from "../lib/episode";
 
 /* ---------------------------------------------------------------------------
    FloatingPlayer: the pill.
@@ -58,8 +58,7 @@ export default function FloatingPlayer() {
   } = useAudio();
   const todayUTC = useTodayUTC();
 
-  const pathname = usePathname();
-  const route = pathname.replace(BASE_PATH, "") || "/";
+  const route = useRoutePath();
   const isWeekly = contentType === "weekly";
   const isHistory = contentType === "history";
   /* The programme in the element, never a constant: the pill read "Weekly",
@@ -88,7 +87,7 @@ export default function FloatingPlayer() {
 
   const displayDuration = nowPlaying.durationSeconds || duration;
   const progress = displayDuration > 0 ? (currentTime / displayDuration) * 100 : 0;
-  const durationMin = displayDuration ? Math.ceil(displayDuration / 60) : null;
+  const durationMin = episodeMinutes(displayDuration);
 
   /* The opinion firewall belongs to the daily programme. A null start means no
      label: the old code guessed the editorial began at 60% of the episode and

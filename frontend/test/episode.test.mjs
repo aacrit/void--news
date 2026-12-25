@@ -251,6 +251,26 @@ for (const [kind, label] of Object.entries(ep.PROGRAMME_LABEL)) {
   check(`${kind}'s label carries no dash`, !/[–—]/.test(label), label);
 }
 
+/* One length, one rounding (F15): 660.8 s was "12 min" in the On Air header
+   (Math.ceil) and "11 min" in its episode list (Math.round), beside an 11:00
+   scrubber. Every surface calls episodeMinutes, and none rounds by hand. */
+check("660.8 s is 11 min", ep.episodeMinutes(660.8) === 11, String(ep.episodeMinutes(660.8)));
+check("10:44 is 11 min", ep.episodeMinutes(644) === 11);
+check("a 20 s clip is 1 min, not 0", ep.episodeMinutes(20) === 1);
+check("an unknown length is null", ep.episodeMinutes(null) === null && ep.episodeMinutes(0) === null);
+{
+  const { readdirSync: rd, statSync: st } = await import("node:fs");
+  const walk = (d) => rd(d).flatMap((f) => {
+    const p = join(d, f);
+    return st(p).isDirectory() ? walk(p) : /\.tsx?$/.test(f) ? [p] : [];
+  });
+  const byHand = walk(join(ROOT, "app/components")).flatMap((p) =>
+    readFileSync(p, "utf8").split("\n").flatMap((line, n) =>
+      /Math\.(?:ceil|round|floor)\([^)]*(?:[Dd]uration|duration_seconds)[^)]*\/\s*60\)/.test(line)
+        ? [`${p.replace(ROOT + "/", "")}:${n + 1}`] : []));
+  check("no component rounds an episode length to minutes by hand", byHand.length === 0, byHand.join(", "));
+}
+
 rmSync(out, { recursive: true, force: true });
 
 if (failures) {

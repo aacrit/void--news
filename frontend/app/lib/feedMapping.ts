@@ -285,6 +285,10 @@ export function mapClustersToStories(
         cluster.first_published ||
         cluster.last_updated ||
         "",
+      updatedAt:
+        cluster.last_updated ||
+        cluster.first_published ||
+        "",
       biasScores,
       biasSpread,
       lensData,

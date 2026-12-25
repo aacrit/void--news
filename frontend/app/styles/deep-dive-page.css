@@ -102,7 +102,7 @@
   font-size: var(--text-xxs, 0.7rem);
   color: var(--fg-secondary);
   background: var(--bg-elevated, var(--bg-secondary));
-  border: 1px solid var(--border-subtle, var(--border-color));
+  border: 1px solid var(--border-subtle);
   /* stylelint-disable-next-line declaration-property-value-allowed-list -- literal radius, predates the scale */
   border-radius: 6px;
   padding: 2px 8px;
@@ -112,6 +112,15 @@
 /* Headline + meta */
 .dd-page__headline {
   margin: var(--space-2) 0 var(--space-2);
+}
+/* Focus lands here when the page opens (DeepDive.tsx), as it does on the
+   inline headline: no ring for a tap, the ring for a keyboard. */
+.dd-page__headline:focus {
+  outline: none;
+}
+.dd-page__headline:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 4px;
 }
 
 /* Compact segmented switch — a slim underline-pill toggle. Deliberately low,

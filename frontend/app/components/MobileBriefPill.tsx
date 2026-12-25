@@ -11,7 +11,7 @@ import { timeAgo } from "../lib/utils";
 import { splitBriefParagraphs } from "../lib/briefText";
 import { isUnverified, writtenAt, carriedLabel } from "../lib/verification";
 import UnverifiedLabel from "./UnverifiedLabel";
-import { episodeFromBrief, sameEpisode } from "../lib/episode";
+import { episodeFromBrief, episodeMinutes, sameEpisode } from "../lib/episode";
 import { AUDIO_ENABLED } from "../lib/audioGate";
 
 const PlayIcon = () => (
@@ -230,7 +230,7 @@ export default function MobileBriefPill({ state, className }: { state: DailyBrie
               <div className="mbp__episodes">
                 {previousEpisodes.filter(ep => ep.audio_url).map((ep) => {
                   const isCurrent = brief?.audio_url === ep.audio_url;
-                  const dur = ep.audio_duration_seconds ? Math.ceil(ep.audio_duration_seconds / 60) : null;
+                  const dur = episodeMinutes(ep.audio_duration_seconds);
                   return (
                     <button
                       key={ep.id}

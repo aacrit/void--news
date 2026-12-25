@@ -178,9 +178,9 @@ async function shot(page, name) {
 const DASH = /[–—]/;
 
 /* ── A page with its console, its network and its colour mode wired ── */
-async function openPage(browser, { width, scheme, route, storage = {}, session = {}, reducedMotion = "no-preference", permissions = [] }) {
+async function openPage(browser, { width, height, scheme, route, storage = {}, session = {}, reducedMotion = "no-preference", permissions = [] }) {
   const context = await browser.newContext({
-    viewport: { width, height: width < 768 ? 844 : 900 },
+    viewport: { width, height: height ?? (width < 768 ? 844 : 900) },
     colorScheme: scheme,
     reducedMotion,
     isMobile: width < 768,
@@ -553,6 +553,62 @@ function hexOf(rgb) {
   return "#" + m.slice(0, 3).map((n) => Math.round(Number(n)).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
+/* The contrast of every element matching `sel` against the paper it sits on,
+   with the element's own opacity flattened onto that paper. Run in the page
+   (page.evaluate(contrastRows, sel)); used by lean-label-contrast for the
+   feed's lean labels and the Bench's column tallies. */
+function contrastRows(sel) {
+    /* getComputedStyle hands back rgb(), rgba() OR color(srgb a b c) here,
+       because the lean colour is a color-mix() of two tokens and Chromium
+       serialises that in the srgb colour space with 0..1 channels. Reading
+       all three shapes with one "first three numbers" regex multiplied
+       every mixed colour by 255 and produced ratios like 1.21:1. */
+    const chan = (str) => {
+      const nums = (str.match(/-?\d*\.?\d+(e[-+]?\d+)?/gi) ?? []).map(Number);
+      if (nums.length < 3) return null;
+      const [a, b, c] = nums;
+      return /^color\(/i.test(str.trim())
+        ? [a * 255, b * 255, c * 255]
+        : [a, b, c];
+    };
+    const lum = (ch) => {
+      const [r, g, b] = ch.map((v) => {
+        const c = Math.min(255, Math.max(0, v)) / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const paperOf = (el) => {
+      for (let n = el; n; n = n.parentElement) {
+        const bg = getComputedStyle(n).backgroundColor;
+        const a = bg.match(/-?\d*\.?\d+/g);
+        if (a && (a.length < 4 || Number(a[3]) > 0.9)) return bg;
+      }
+      /* Every ancestor is transparent on the feed, so the paper is the
+         body's. documentElement is not it: it is transparent too, and
+         falling through to it returned the UA default white and read the
+         dark mode as a light one. */
+      const b = getComputedStyle(document.body).backgroundColor;
+      const a = b.match(/-?\d*\.?\d+/g);
+      return a && (a.length < 4 || Number(a[3]) > 0.9)
+        ? b : getComputedStyle(document.documentElement).backgroundColor;
+    };
+    return [...document.querySelectorAll(sel)].map((el) => {
+      const cs = getComputedStyle(el);
+      const op = Number(cs.opacity);
+      const fg = chan(cs.color);
+      const bg = chan(paperOf(el));
+      if (!fg || !bg) return { text: el.textContent.trim().slice(0, 24), ratio: -1, op, raw: cs.color };
+      /* Flatten the element's own opacity onto its paper, which is what
+         the reader's eye receives. */
+      const mixed = fg.map((c, i) => c * op + bg[i] * (1 - op));
+      const L1 = lum(mixed);
+      const L2 = lum(bg);
+      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      return { text: el.textContent.trim().slice(0, 24), ratio: Math.round(ratio * 100) / 100, op, raw: cs.color };
+    });
+  }
+
 async function scenarios(browser) {
   /* Deep Dive, desktop: inline under the card. */
   await withPage(browser, { width: 1440, route: "/" }, "deep-dive-inline", async (page) => {
@@ -631,6 +687,19 @@ async function scenarios(browser) {
       const placed = Number((read.count.match(/^(\d+)/) ?? [])[1] ?? -1);
       assert(placed === read.tallies.reduce((a, b) => a + b, 0), "bench-count-agrees",
         `"${read.count}" vs tallies summing to ${read.tallies.reduce((a, b) => a + b, 0)}`);
+      /* The summary's dotted clauses add up to the story's sources: placed,
+         not measured and state-affiliated are disjoint, and the headline-only
+         count is a subset of the placed, so it is bracketed (F8: "39 placed ·
+         15 from headlines only · 13 not measured · 2 state-affiliated" made
+         69 against 54). */
+      const metaSources = await page.evaluate(() =>
+        Number((document.querySelector(".dd-meta-sources")?.textContent ?? "").match(/\d+/)?.[0] ?? NaN));
+      const clause = (re) => Number((read.count.match(re) ?? [])[1] ?? 0);
+      if (!/listed here/.test(read.count) && Number.isFinite(metaSources)) {
+        const sum = placed + clause(/(\d+) not measured/) + clause(/(\d+) state-affiliated/);
+        assert(sum === metaSources && !/·\s*\d+ from (?:the )?headlines? only/.test(read.count), "bench-summary-adds-up",
+          `"${read.count}" sums to ${sum} against ${metaSources} sources`);
+      }
       assert(read.overflow <= 0, "bench-no-overflow", `${read.overflow}px past the viewport`);
       /* A mark names its source. On a phone the marks are buttons, so press;
          on a desktop they are links, so hover. */
@@ -712,6 +781,91 @@ async function scenarios(browser) {
     assert(bad.length === 0 && read + outletOnly === n, "bench-mark-shows-work",
       bad.length ? bad.slice(0, 3).join("; ") : `${n} marks: ${read} show baseline plus shift, ${outletOnly} placed from the outlet alone`);
   });
+  /* 24px targets on a phone (WCAG 2.5.8). Each of these measured under 24 at
+     390 (UX audits 12-20 and 12-24, F14). A target's size is its own box or an
+     absolutely placed ::before/::after hit area, whichever is larger. */
+  {
+    const TAP = [".bench__mark", ".audio-prog__open", ".press-copy", ".fp__seek-input", ".meth__skip-link",
+      ".hist-hr-turn__name-link", ".more-stories__link", ".coverage__headline"];
+    const story = dynamicRoutes().find((r) => r.startsWith("/story/"));
+    const routes = ["/", "/audio/", "/sources/", ...(story ? [story] : []),
+      ...(existsSync(join(OUT, "history/apartheid/index.html")) ? ["/history/apartheid/"] : [])];
+    for (const route of routes) {
+      await withPage(browser, { width: 390, route }, `tap-targets-24 ${route}`, async (page) => {
+        await page.waitForTimeout(600);
+        const r = await page.evaluate((sels) => {
+          const small = [];
+          let n = 0;
+          for (const sel of sels) {
+            for (const el of document.querySelectorAll(sel)) {
+              const b = el.getBoundingClientRect();
+              if (b.width === 0 || b.height === 0) continue;
+              n += 1;
+              let w = b.width, h = b.height;
+              for (const ps of ["::before", "::after"]) {
+                const cs = getComputedStyle(el, ps);
+                if (cs.content && cs.content !== "none" && cs.position === "absolute") {
+                  w = Math.max(w, parseFloat(cs.width) || 0);
+                  h = Math.max(h, parseFloat(cs.height) || 0);
+                }
+              }
+              if (Math.min(w, h) < 23.5) small.push(`${sel} ${Math.round(w)}x${Math.round(h)}`);
+            }
+          }
+          return { n, small };
+        }, TAP);
+        if (r.n === 0) { skip("tap-targets-24", `none of the measured controls on ${route}`); return; }
+        assert(r.small.length === 0, "tap-targets-24",
+          r.small.length ? `${r.small.length} under 24px: ${[...new Set(r.small)].slice(0, 4).join("; ")}` : `${r.n} targets, all at least 24px`);
+      });
+    }
+  }
+
+  /* The Weekly's type cover on a phone: no blank band. With no photograph the
+     cover kept 88svh and pushed the headline under a 292px empty band at 390
+     (UX audits 12-20 and 12-24, F11). The gap from the issue line to the
+     headline may not be a screen's worth of nothing. */
+  await withPage(browser, { width: 390, route: "/weekly/" }, "weekly-cover-no-band @390", async (page) => {
+    const r = await page.evaluate(() => {
+      const cover = document.querySelector(".wk-cover--type");
+      if (!cover) return null;
+      const issue = cover.querySelector(".wk-cover__issue")?.getBoundingClientRect();
+      const head = cover.querySelector(".wk-cover__headline")?.getBoundingClientRect();
+      return issue && head ? { gap: Math.round(head.top - issue.bottom) } : null;
+    });
+    if (!r) { skip("weekly-cover-no-band", "this issue's cover carries a photograph"); return; }
+    assert(r.gap <= 120, "weekly-cover-no-band", `${r.gap}px between the issue line and the headline`);
+  });
+
+  /* A count never breaks from its words. At 768 and 1024 "15 left of centre,
+     13 / right of centre" broke inside a phrase on most cards (UX audits
+     12-20 and 12-24, F7). Each run (a split's clause; a lean's "11 of 34" and
+     its wing words) is unbreakable now, and no run may stick out of its card:
+     whole lean clauses did at 1024, which is why a lean is two runs. */
+  for (const width of [768, 1024]) {
+    await withPage(browser, { width, route: "/" }, `tally-clauses-whole @${width}`, async (page) => {
+      const r = await page.evaluate(() => {
+        const clauses = [...document.querySelectorAll(".sigil__tally-clause")];
+        const broken = clauses.filter((c) => {
+          const lines = new Set([...c.getClientRects()].map((x) => Math.round(x.top)));
+          return lines.size > 1;
+        }).map((c) => c.textContent);
+        const outside = clauses.filter((c) => {
+          const card = c.closest(".story-card, .lead-story, .msc");
+          if (!card) return false;
+          const a = c.getBoundingClientRect(), b = card.getBoundingClientRect();
+          return a.right > b.right + 1 || a.left < b.left - 1;
+        }).map((c) => c.textContent);
+        return { n: clauses.length, broken, outside };
+      });
+      if (!assert(r.n > 0, "tally-clauses-present", "the cards print lean counts")) return;
+      assert(r.broken.length === 0 && r.outside.length === 0, "tally-clauses-whole",
+        r.broken.length || r.outside.length
+          ? `broken: ${r.broken.slice(0, 3).join(" | ")}; outside the card: ${r.outside.slice(0, 3).join(" | ")}`
+          : `${r.n} clauses, each on one line inside its card`);
+    });
+  }
+
   /* Every lean label on the feed clears AA against the paper it sits on.
      The bias tokens are tuned to clear it at FULL strength and nothing more
      (--bias-far-right is 4.7:1 on the dark paper), so any opacity fade on the
@@ -738,62 +892,43 @@ async function scenarios(browser) {
           .map((a) => a.finished.catch(() => {}))),
         new Promise((r) => setTimeout(r, 2500)),
       ])).catch(() => {});
-      const rows = await page.evaluate(() => {
-        /* getComputedStyle hands back rgb(), rgba() OR color(srgb a b c) here,
-           because the lean colour is a color-mix() of two tokens and Chromium
-           serialises that in the srgb colour space with 0..1 channels. Reading
-           all three shapes with one "first three numbers" regex multiplied
-           every mixed colour by 255 and produced ratios like 1.21:1. */
-        const chan = (str) => {
-          const nums = (str.match(/-?\d*\.?\d+(e[-+]?\d+)?/gi) ?? []).map(Number);
-          if (nums.length < 3) return null;
-          const [a, b, c] = nums;
-          return /^color\(/i.test(str.trim())
-            ? [a * 255, b * 255, c * 255]
-            : [a, b, c];
-        };
-        const lum = (ch) => {
-          const [r, g, b] = ch.map((v) => {
-            const c = Math.min(255, Math.max(0, v)) / 255;
-            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-          });
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        };
-        const paperOf = (el) => {
-          for (let n = el; n; n = n.parentElement) {
-            const bg = getComputedStyle(n).backgroundColor;
-            const a = bg.match(/-?\d*\.?\d+/g);
-            if (a && (a.length < 4 || Number(a[3]) > 0.9)) return bg;
-          }
-          /* Every ancestor is transparent on the feed, so the paper is the
-             body's. documentElement is not it: it is transparent too, and
-             falling through to it returned the UA default white and read the
-             dark mode as a light one. */
-          const b = getComputedStyle(document.body).backgroundColor;
-          const a = b.match(/-?\d*\.?\d+/g);
-          return a && (a.length < 4 || Number(a[3]) > 0.9)
-            ? b : getComputedStyle(document.documentElement).backgroundColor;
-        };
-        return [...document.querySelectorAll(".sigil__lean-label")].map((el) => {
-          const cs = getComputedStyle(el);
-          const op = Number(cs.opacity);
-          const fg = chan(cs.color);
-          const bg = chan(paperOf(el));
-          if (!fg || !bg) return { text: el.textContent.trim().slice(0, 24), ratio: -1, op, raw: cs.color };
-          /* Flatten the element's own opacity onto its paper, which is what
-             the reader's eye receives. */
-          const mixed = fg.map((c, i) => c * op + bg[i] * (1 - op));
-          const L1 = lum(mixed);
-          const L2 = lum(bg);
-          const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
-          return { text: el.textContent.trim().slice(0, 24), ratio: Math.round(ratio * 100) / 100, op, raw: cs.color };
-        });
-      });
+      const rows = await page.evaluate(contrastRows, ".sigil__lean-label");
       if (!assert(rows.length > 0, "lean-label-present", "the feed carries lean labels")) return;
       const bad = rows.filter((r) => r.ratio < 4.5);
       assert(bad.length === 0, "lean-label-contrast",
         bad.length ? bad.slice(0, 4).map((r) => `"${r.text}" ${r.ratio}:1 (${r.raw}) at opacity ${r.op}`).join("; ")
                    : `${rows.length} labels, lowest ${Math.min(...rows.map((r) => r.ratio))}:1`);
+
+      /* The Bench's column tallies, in the Deep Dive. Three of seven measured
+         under 4.5:1 in light mode (centre-left 3.85, centre-right 3.76,
+         centre 4.42, UX audit 2026-12-24 F4) and axe passed them, because it
+         reports text over the grain as "incomplete". They read the rung's
+         -text token now (tokens.css); this measures every non-zero one. */
+      await page.locator("[data-story-index='0'] .story-card__stretch-link, .lead-story a.story-card__stretch-link, .story-card__stretch-link").first().click();
+      await page.locator(".bench__tally").first().waitFor({ state: "attached", timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(800);
+      await page.evaluate(() => Promise.race([
+        Promise.all(document.getAnimations()
+          .filter((a) => a.effect?.getTiming?.().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 2500)),
+      ])).catch(() => {});
+      const tallies = await page.evaluate(contrastRows, ".bench__tally:not([data-zero='true'])");
+      if (!assert(tallies.length > 0, "bench-tally-present", "the Deep Dive's Bench prints its tallies")) return;
+      const low = tallies.filter((r) => r.ratio < 4.5);
+      assert(low.length === 0, "bench-tally-contrast",
+        low.length ? low.slice(0, 4).map((r) => `tally "${r.text}" ${r.ratio}:1 (${r.raw}) at opacity ${r.op}`).join("; ")
+                   : `${tallies.length} tallies, lowest ${Math.min(...tallies.map((r) => r.ratio))}:1`);
+
+      /* The rigor bar's track: a non-text boundary, so 3:1 (WCAG 1.4.11). At
+         --border-subtle it was 1.08:1 in light and the bar read as a dash
+         (N6). The track is drawn in currentColor, so its colour is measured. */
+      const tracks = await page.evaluate(contrastRows, ".bias-snapshot__bar");
+      if (tracks.length) {
+        const faint = tracks.filter((r) => r.ratio < 3);
+        assert(faint.length === 0, "rigor-bar-track",
+          faint.length ? `track ${faint[0].ratio}:1 (${faint[0].raw})` : `${tracks.length} track(s), lowest ${Math.min(...tracks.map((r) => r.ratio))}:1`);
+      }
     });
   }
 
@@ -804,6 +939,14 @@ async function scenarios(browser) {
     await dd.first().waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     if (!assert(await dd.count() > 0, "deep-dive-page-opens", "tap on the first card renders .dd-page")) return;
     assert(await page.locator(".nav-header").count() === 1, "deep-dive-page-masthead", "the one masthead stays mounted");
+    /* Focus moves into the page it opened, as on desktop (F13: it stayed on
+       <body> at 390). */
+    await page.waitForTimeout(300);
+    const focused = await page.evaluate(() => {
+      const a = document.activeElement;
+      return { inPage: !!a?.closest(".dd-page"), tag: a?.tagName ?? "", cls: (a?.className ?? "").toString().slice(0, 40) };
+    });
+    assert(focused.inPage, "deep-dive-page-focus", `focus on ${focused.tag}.${focused.cls}`);
     await page.locator(".dd-page__back").first().click();
     await page.locator(".dd-page").first().waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
     assert(await page.locator(".dd-page").count() === 0 && await page.locator("[data-story-index]").count() > 0, "deep-dive-page-back", "Back to feed restores the cards");
@@ -1315,6 +1458,33 @@ async function journeys(browser) {
     const text = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
     assert(/\/story\/[0-9a-f-]+/.test(text), "deep-dive-share", `clipboard: ${JSON.stringify(text.slice(0, 80))}`);
   });
+  /* History: the fixed Browse plate covers no card on a laptop-height screen.
+     At 1440x780 and 1280x720 the bottom-left plate was drawn over the first
+     lower-row card's title and the second's year badge (UX audit 2026-12-24,
+     N1); under 860px of height it is one line now. */
+  for (const [w, h] of [[1440, 780], [1280, 720]]) {
+    await withPage(browser, { width: w, height: h, route: "/history/" }, `history-browse-plate @${w}x${h}`, async (page) => {
+      await page.locator(".hist-tl-masthead").first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const plate = document.querySelector(".hist-tl-masthead");
+        if (!plate) return null;
+        const p = plate.getBoundingClientRect();
+        const hits = [...document.querySelectorAll(".hist-tl-card__title, .hist-tl-card__year-badge")]
+          .filter((e) => {
+            const b = e.getBoundingClientRect();
+            return b.width > 0 && b.height > 0 && Math.min(b.right, p.right) - Math.max(b.left, p.left) > 1
+              && Math.min(b.bottom, p.bottom) - Math.max(b.top, p.top) > 1;
+          })
+          .map((e) => e.textContent.trim().slice(0, 32));
+        return { hits, cards: document.querySelectorAll(".hist-tl-card__title").length };
+      });
+      if (!assert(r && r.cards > 0, "history-browse-plate-present", "the landing draws the plate and its cards")) return;
+      assert(r.hits.length === 0, "history-browse-plate-clear",
+        r.hits.length ? `the plate covers ${r.hits.join("; ")}` : `the plate covers none of ${r.cards} card titles`);
+    });
+  }
+
   /* History: the landing's long-view toggle, and the event's Listen island. */
   await withPage(browser, { width: 1440, route: "/history/" }, "history-longview", async (page) => {
     const btns = page.locator(".hist-longview-toggle__btn");
@@ -1403,6 +1573,24 @@ async function brandChecks(browser) {
     const links = await page.evaluate(() => [...document.querySelectorAll(".notfound__sections a")].map((a) => a.textContent.trim()));
     assert(["History", "Weekly", "On Air"].every((l) => links.includes(l)), "404-sections", `links: ${links.join(", ")}`);
   });
+  /* The 404 under a section's path hydrates as it was served. Pages serves
+     404.html (prerendered at /_not-found, no section) for every unknown path,
+     and the chrome read the section from the URL the reader typed, so
+     /story/<unknown>/ threw React #418 on every load (UX audit 2026-12-24,
+     N4). The three section families, at both widths the chrome forks on. */
+  for (const route of ["/story/00000000-0000-0000-0000-000000000000/", "/history/no-such-event/", "/weekly/no-such-issue/"]) {
+    for (const width of [1440, 390]) {
+      await withPage(browser, { width, route }, `not-found-hydrates ${route} @${width}`, async (page, log) => {
+        await page.waitForTimeout(500);
+        const served = await page.locator("[data-void-not-found]").count();
+        if (!assert(served === 1, "not-found-served", `${route} serves the 404 page`)) return;
+        const hydration = [...log.errors, ...log.console].filter((m) => /hydrat|#418\b|#423\b|#425\b/i.test(m));
+        assert(hydration.length === 0, "not-found-hydrates", hydration.length ? hydration[0].slice(0, 160) : "no hydration error");
+        const nameplate = await page.locator(".nav-nameplate").count();
+        assert(nameplate === 0, "not-found-no-section", `${nameplate} section nameplate(s) over the 404`);
+      });
+    }
+  }
   /* Scrollbar and selection wear the section's colour, through tokens. */
   for (const [route, scheme] of [["/", "dark"], ["/", "light"], ["/history/", "dark"], ["/weekly/", "light"]]) {
     await withPage(browser, { width: 1440, route, scheme }, `chrome-colour ${route} ${scheme}`, async (page) => {
@@ -2017,6 +2205,26 @@ async function brandChecks(browser) {
       const total = await page.evaluate(() => document.documentElement.scrollHeight);
       assert(y < total * 0.25, "weekly-audio-withdrawn-near-top", `line at ${Math.round(y)}px of ${total}px`);
       assert(await page.locator("#corrections").count() === 1, "weekly-audio-withdrawn-links", "the line's anchor exists");
+    });
+  }
+
+  /* NO BROKEN HISTORY THUMBNAIL. The landing and the browse routes hotlink
+     Wikimedia Commons, which refuses a browser's burst (one to three cards a
+     load, UX audit 2026-12-24, N3). Every Commons image is refused here, and
+     every card must draw its typographic face instead of a broken image. */
+  for (const route of ["/history/", "/history/threads/"]) {
+    await withPage(browser, { width: 1440, route }, `history-thumb-fallback ${route}`, async (page) => {
+      await page.route("**/upload.wikimedia.org/**", (r) => r.abort());
+      await page.goto(`${ORIGIN}${BASE}${route}`, { waitUntil: "networkidle", timeout: 60_000 });
+      await page.waitForTimeout(1200);
+      const r = await page.evaluate(() => {
+        const imgs = [...document.querySelectorAll(".hist-tl-card img, .hist-event-card img")];
+        const broken = imgs.filter((i) => i.complete && i.naturalWidth === 0 && getComputedStyle(i).display !== "none");
+        const faces = document.querySelectorAll(".hist-tl-card__photo-fallback, .hist-event-card__image > div").length;
+        return { imgs: imgs.length, broken: broken.length, faces, sample: broken.slice(0, 2).map((i) => i.alt.slice(0, 30)) };
+      });
+      assert(r.broken === 0 && r.faces > 0, "history-thumb-fallback",
+        r.broken ? `${r.broken} card(s) left a broken image: ${r.sample.join("; ")}` : `${r.faces} card face(s) drawn, no broken image`);
     });
   }
 

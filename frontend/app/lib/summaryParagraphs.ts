@@ -21,6 +21,21 @@
        cut across two paragraphs.
    =========================================================================== */
 
+/** The abbreviation list: a WHOLE whitespace token before a full stop that is
+ *  never a sentence end. A title or short capitalised token ("Dr", "Lt",
+ *  "St"), an initial or dotted initials ("M", "U.S"), "No"/"Nos", "vs",
+ *  "etc". Matched against the whole token, so "mid-May" is not "May" and a
+ *  break after "mid-May." is a real sentence end. Exported so
+ *  test/summary-paragraphs.test.mjs checks breaks against this list and no
+ *  other (it once used a word-boundary regex and failed "mid-May."). */
+export const ABBREV_TOKEN = /^(?:[A-Z][a-z]{0,2}|(?:[A-Za-z]\.)+[A-Za-z]|No|Nos|vs|etc)$/;
+
+/** True when `para` ends on an abbreviation from ABBREV_TOKEN plus its stop. */
+export function endsOnAbbreviation(para: string): boolean {
+  const m = para.match(/(\S+)\.$/);
+  return !!m && ABBREV_TOKEN.test(m[1]);
+}
+
 /** Offsets just past each sentence end in `text` (after the closing quote or
  *  bracket, before the whitespace), skipping abbreviations and initials. */
 export function sentenceEnds(text: string): number[] {
@@ -29,7 +44,7 @@ export function sentenceEnds(text: string): number[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {
     const before = text.slice(0, m.index).match(/(\S+)$/)?.[1] ?? "";
-    if (/^(?:[A-Z][a-z]{0,2}|(?:[A-Za-z]\.)+[A-Za-z]|No|Nos|vs|etc)$/.test(before)) continue;
+    if (ABBREV_TOKEN.test(before)) continue;
     ends.push(m.index + m[0].length);
   }
   return ends;

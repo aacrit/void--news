@@ -10,6 +10,7 @@ import { splitBriefParagraphs, briefTeaser, opensOnInitialism } from "../lib/bri
 import { useHeightMorph } from "../lib/useHeightMorph";
 import { isUnverified, writtenAt, carriedLabel } from "../lib/verification";
 import UnverifiedLabel from "./UnverifiedLabel";
+import { opinionLensLabel } from "../lib/opinionLens";
 
 type ExpandedSection = null | "tldr" | "opinion";
 
@@ -98,8 +99,7 @@ export default function SkyboxBanner({ state }: { state: DailyBriefState }) {
     </div>
   );
 
-  const leanLabel = brief.opinion_lean === "left" ? "Progressive"
-    : brief.opinion_lean === "right" ? "Conservative" : "Pragmatic";
+  const leanLabel = opinionLensLabel(brief.opinion_lean);
   const leanMod = brief.opinion_lean === "left" ? "skb-lean--left"
     : brief.opinion_lean === "right" ? "skb-lean--right" : "skb-lean--center";
 
@@ -163,7 +163,7 @@ export default function SkyboxBanner({ state }: { state: DailyBriefState }) {
                       <LogoIcon size={16} animation="idle" className="skb__compact-logo" />
                       <span className="skb__compact-cmd">Opinion</span>
                       <span className="skb__compact-desc">&middot; The day&rsquo;s coverage, argued from one lens</span>
-                      {brief.opinion_lean && <span className={`skb__lean-badge ${leanMod}`}>{leanLabel}</span>}
+                      {leanLabel && <span className={`skb__lean-badge ${leanMod}`}>{leanLabel}</span>}
                     </div>
                     {brief.opinion_headline && <h3 className="skb__compact-hl skb__compact-hl--opinion">{String(brief.opinion_headline)}</h3>}
                     <p className="skb__compact-preview skb__compact-preview--opinion">{String(brief.opinion_text)}</p>
@@ -210,7 +210,7 @@ export default function SkyboxBanner({ state }: { state: DailyBriefState }) {
                   <LogoIcon size={16} animation="idle" />
                   <span className="skb__section-label-cmd">Opinion</span>
                   <span className="skb__section-desc">&middot; The day&rsquo;s coverage, argued from one lens</span>
-                  {brief.opinion_lean && <span className={`skb__lean-badge ${leanMod}`}>{leanLabel}</span>}
+                  {leanLabel && <span className={`skb__lean-badge ${leanMod}`}>{leanLabel}</span>}
                   <button
                     ref={collapseRef}
                     className="skb__collapse-inline"

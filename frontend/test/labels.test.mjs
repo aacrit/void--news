@@ -565,6 +565,28 @@ if (existsSync(FEED)) {
    cluster below is `archiveRowToStory`'s, field for field.
 */
 {
+  /* N5 (UX audit 2026-12-24): the Deep Dive's relative time counts from the
+     story's last article, not its first. Today's lead, first filed the day
+     before, printed "1d ago" beside today's date. */
+  {
+    const fmN5 = await load("feedMapping.js");
+    const [st] = fmN5.mapClustersToStories([{
+      id: "n5", title: "t", summary: "s", category: "politics", section: "world", sections: ["world"],
+      importance_score: 1, source_count: 3, first_published: "2026-12-23T08:19:03+00:00",
+      last_updated: "2026-12-24T12:44:40+00:00",
+    }], true);
+    check("N5: updatedAt is the cluster's last_updated", st?.updatedAt === "2026-12-24T12:44:40+00:00", String(st?.updatedAt));
+    const [only] = fmN5.mapClustersToStories([{
+      id: "n5b", title: "t", summary: "s", category: "politics", section: "world", sections: ["world"],
+      importance_score: 1, source_count: 3, first_published: "2026-12-23T08:19:03+00:00",
+    }], true);
+    check("N5: with no last_updated, updatedAt falls back to first_published", only?.updatedAt === "2026-12-23T08:19:03+00:00", String(only?.updatedAt));
+    for (const f of ["app/components/InlineDeepDive.tsx", "app/components/DeepDive.tsx"]) {
+      const src = readFileSync(join(ROOT, f), "utf8");
+      check(`N5: ${f.split("/").pop()} times the story from updatedAt`,
+        /timeAgo\(story\.updatedAt \|\| story\.publishedAt\)/.test(src) && !/timeAgo\(story\.publishedAt\)/.test(src));
+    }
+  }
   const og = readFileSync(join(ROOT, "app/story/[id]/ogCard.tsx"), "utf8");
   check("the share card prints the card's word (storyShapeLabel)", /storyShapeLabel\(/.test(og));
   check("the share card no longer reads the confidence gate", !/leanLabelState\s*\(/.test(og));

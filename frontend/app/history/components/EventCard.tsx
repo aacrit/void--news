@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import type { HistoricalEvent } from "../types";
 import { commonsSrcSet } from "../../lib/commonsImage";
 import { ERAS, REGIONS } from "../types";
@@ -18,6 +19,15 @@ interface EventCardProps {
 export default function EventCard({ event }: EventCardProps) {
   const eraInfo = ERAS.find((e) => e.id === event.era);
   const primaryRegion = REGIONS.find((r) => r.id === event.regions[0]);
+  /* A hotlinked Commons thumbnail can be refused (UX audit 2026-12-24, N3):
+     the card then draws its typographic face instead of a broken image,
+     including when the request failed before hydration. */
+  const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setFailed(true);
+  }, []);
 
   return (
     <Link
@@ -26,8 +36,10 @@ export default function EventCard({ event }: EventCardProps) {
       aria-label={`${event.title}, ${event.datePrimary}`}
     >
       <div className="hist-event-card__image">
-        {event.heroImage ? (
+        {event.heroImage && !failed ? (
           <img
+            ref={imgRef}
+            onError={() => setFailed(true)}
             src={event.heroImage}
             srcSet={commonsSrcSet(event.heroImage, event.heroImageWidth)}
             sizes="(max-width: 767px) calc(100vw - 32px), 360px"

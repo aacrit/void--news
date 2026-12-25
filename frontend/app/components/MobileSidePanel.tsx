@@ -3,12 +3,12 @@
 import { FEED_DISPLAYED } from "../lib/feedConfig";
 import { useState, useEffect, useRef, useCallback } from "react";
 import ChromeLink from "./ChromeLink";
-import { usePathname } from "next/navigation";
+import { useRoutePath } from "../lib/routePath";
 import LogoWordmark from "./LogoWordmark";
 import ThemeToggle from "./ThemeToggle";
 import ScaleIcon from "./ScaleIcon";
 import { hapticLight } from "../lib/haptics";
-import { BASE_PATH, getEditionTimestampLocal } from "../lib/utils";
+import { getEditionTimestampLocal } from "../lib/utils";
 import { ROSTER_SOURCES_TEXT, ROSTER_COUNTRIES } from "../lib/rosterConfig";
 
 /* ---------------------------------------------------------------------------
@@ -192,8 +192,7 @@ export default function MobileSidePanel({ open, onClose, editionBuiltAt = null }
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const pathname = usePathname();
-  const route = pathname.replace(BASE_PATH, "") || "/";
+  const route = useRoutePath();
   const isActive = useCallback(
     (href: string) => (href === "/" ? route === "/" : route === href || route.startsWith(href + "/")),
     [route]

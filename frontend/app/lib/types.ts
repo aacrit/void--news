@@ -286,6 +286,11 @@ export interface Story {
   source: Source;
   category: Category;
   publishedAt: string;
+  /** When the story last took a new article (cluster.last_updated, else
+   *  first_published). The Deep Dive's relative time reads this: from
+   *  publishedAt, today's lead printed "1d ago" because its first article was
+   *  filed the day before (UX audit 2026-12-24, N5). */
+  updatedAt?: string;
   biasScores: BiasScores;
   biasSpread?: BiasSpread;
   lensData: ThreeLensData;

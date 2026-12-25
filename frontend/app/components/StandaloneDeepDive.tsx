@@ -47,6 +47,13 @@ interface StandaloneDeepDiveProps {
   spectrumSources: DeepDiveSpectrumSource[];
   /** All distinct sources for the Left/Center/Right roster columns. */
   columnSources: StorySource[];
+  /** The story's stored per-outlet lean histogram, far left to far right,
+   *  passed only when this page lists fewer outlets than the story's stored
+   *  count (the archive keeps 60 members). The Bench's columns come from it. */
+  storedHistogram?: number[] | null;
+  /** The roster's state-affiliated outlets among this story's sources: they
+   *  sit on their own rung, as in the live Deep Dive. */
+  stateOutlets?: string[];
   /** True when the archive row carries real bias diversity data. */
   hasBiasData: boolean;
   /** NavBar edition build time (ISO). Drives the masthead "as of" dateline. */
@@ -71,6 +78,8 @@ export default function StandaloneDeepDive({
   story,
   spectrumSources,
   columnSources,
+  storedHistogram = null,
+  stateOutlets = [],
   hasBiasData,
   datelineLabel,
   shareUrl,
@@ -80,9 +89,15 @@ export default function StandaloneDeepDive({
   const [shareCopied, setShareCopied] = useState(false);
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // One count for the meta line and the coverage list: the rows the list
-  // shows, falling back to the stored count only when no rows are carried.
-  const sourceCount = columnSources.length > 0 ? columnSources.length : story.source.count;
+  /* The story's own count, the one its card printed. The list below carries
+     at most the 60 members the archive keeps, so on a capped story it shows
+     "60 of 68": the page used to print the list's length here, and a shared
+     link said 60 under a card that said 68 (UX audit F2). The list's length
+     is the fallback only for a row with no stored count.
+     tests/test_truncation_lint.py asserts the served page prints the stored
+     count, and "N of M shown" wherever the list is shorter. */
+  const sourceCount = story.source.count > 0 ? story.source.count : columnSources.length;
+  const listed = { shown: columnSources.length, total: sourceCount };
   const hasSpread = hasBiasData || spectrumSources.length > 0;
 
 
@@ -215,7 +230,13 @@ export default function StandaloneDeepDive({
 
               {spectrumSources.length > 0 && (
                 <div className="dd-analysis-block__spectrum">
-                  <DeepDiveSpectrum sources={spectrumSources} spread={story.sigilData?.biasSpread} />
+                  <DeepDiveSpectrum
+                    sources={spectrumSources}
+                    spread={story.sigilData?.biasSpread}
+                    storedCounts={storedHistogram}
+                    stateOutlets={stateOutlets}
+                    listed={listed}
+                  />
                 </div>
               )}
             </section>
@@ -225,7 +246,7 @@ export default function StandaloneDeepDive({
               spectrum + agree/dispute panel carry the primary bias signal. */}
 
           {/* ---- The coverage: every source, open, on the Bench's seven rungs. */}
-          <CoverageList sources={columnSources} headingLevel={2} />
+          <CoverageList sources={columnSources} headingLevel={2} total={sourceCount} />
 
           {/* ---- The end: the next story in this story's own edition. ---- */}
           {editionNav && (
