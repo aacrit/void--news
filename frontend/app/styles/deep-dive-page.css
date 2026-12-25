@@ -113,6 +113,15 @@
 .dd-page__headline {
   margin: var(--space-2) 0 var(--space-2);
 }
+/* Focus lands here when the page opens (DeepDive.tsx), as it does on the
+   inline headline: no ring for a tap, the ring for a keyboard. */
+.dd-page__headline:focus {
+  outline: none;
+}
+.dd-page__headline:focus-visible {
+  outline: 2px solid var(--accent-warm);
+  outline-offset: 4px;
+}
 
 /* Compact segmented switch — a slim underline-pill toggle. Deliberately low,
    nothing like the old full-width tab band. Sticky under the toolbar so the

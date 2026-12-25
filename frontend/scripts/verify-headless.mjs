@@ -888,6 +888,14 @@ async function scenarios(browser) {
     await dd.first().waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     if (!assert(await dd.count() > 0, "deep-dive-page-opens", "tap on the first card renders .dd-page")) return;
     assert(await page.locator(".nav-header").count() === 1, "deep-dive-page-masthead", "the one masthead stays mounted");
+    /* Focus moves into the page it opened, as on desktop (F13: it stayed on
+       <body> at 390). */
+    await page.waitForTimeout(300);
+    const focused = await page.evaluate(() => {
+      const a = document.activeElement;
+      return { inPage: !!a?.closest(".dd-page"), tag: a?.tagName ?? "", cls: (a?.className ?? "").toString().slice(0, 40) };
+    });
+    assert(focused.inPage, "deep-dive-page-focus", `focus on ${focused.tag}.${focused.cls}`);
     await page.locator(".dd-page__back").first().click();
     await page.locator(".dd-page").first().waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
     assert(await page.locator(".dd-page").count() === 0 && await page.locator("[data-story-index]").count() > 0, "deep-dive-page-back", "Back to feed restores the cards");
