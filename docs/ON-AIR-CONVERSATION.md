@@ -182,6 +182,13 @@ and is still evidence for the grounding pass; nothing reads it aloud.
 | C-15 | A chapter title is at most seven words, no digits | warn |
 | C-16 | No coverage formula: "the outlets agree", "the coverage splits here", "and the roster", a count of outlets by lean (`COVERAGE_FORMULA_RE`). A disagreement in the story's own words passes | fail |
 | C-17 | Nothing said twice: no sentence the listener has already heard in this episode (`repeats_in`, the same measure `remove_repeats` cuts by) | fail |
+| C-18 | A story opens on its subject: the first sentence of COLD, LEAD, SECOND and each desk item uses no he/him/his/she/her or "the company" before a name (a singular person noun such as "a gunman" is a referent), and does not open on they/it/their/its (`orphan_openings`). Repaired by dropping the sentence (a desk item whole); also run after the grounding pass | fail |
+
+A6 (2026-12-24): a desk item whose first sentence the grounding pass cuts is
+dropped whole, never read from its second; the items after it keep their own
+ranks. An extent word from a closed list (round-the-clock, entirely,
+indefinitely, lifelong, lifetime) that the line's story does not carry (the
+Opinion against the day's stories) is logged as `[onair][advisory]`, never cut.
 
 Then the grounding pass (`ground_show`, `editorial/derived_grounding`): every
 line is read against its own story (LEAD and COLD against rank 1, SECOND

@@ -6,9 +6,12 @@ execution via ThreadPoolExecutor.
 """
 
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import ExitStack
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
 
 import defusedxml
 # Harden Python's stdlib XML parsers (sax, etree, expat, pulldom, etc.) against
@@ -229,6 +232,103 @@ MAX_WORKERS = 50
 # Most healthy feeds respond in <5s; 15s catches slow CDNs without blocking
 FEED_TIMEOUT = 15
 
+# RATE LIMITS (A9, 2026-12-20 / 12-24 audits). 50 workers sent ~300 Google News
+# searches at once and news.google.com answered 429 to 3 to 14 of them a day
+# (12-20: 14, 12-21: 14, 12-22: 0, 12-23: 3, 12-24: 6); the TownNews/BLOX
+# `/search/?f=rss` feeds (Lee papers: omaha.com, journalstar.com,
+# bismarcktribune.com, qctimes.com ...; and Dayton Daily News, WV Gazette,
+# Daily Post on the same CMS) answered 429 to 1 to 3 more. Nothing retried, so
+# each 429 was a feed missing from the edition. Each group now has its own
+# pool of RATE_LIMIT_CONCURRENCY workers (never blocking the main pool's
+# 50), a 429 is retried once after a backoff, and the run's count is written
+# to pipeline_runs.llm_metrics["rate_limits"], which engine_health copies into
+# engine.json. A group that is still running after RATE_GROUP_BUDGET_S (a
+# day on which every request hangs to its timeout) fetches nothing more and
+# records "timeout", a transient cause, so a slow day cannot lengthen the
+# fetch by more than the budget or quarantine anything.
+RATE_LIMIT_CONCURRENCY = 4
+RETRY_429_BACKOFF_S = 3.0         # without a Retry-After
+RETRY_429_MAX_WAIT_S = 10.0       # a Retry-After longer than this is capped
+RATE_GROUP_BUDGET_S = 300.0         # ~265 Google News feeds a run; at 0.2-0.6 s each (measured) four at a time take 15-40 s
+_TOWNNEWS_SEARCH_RE = re.compile(r"/search/\?f=rss", re.I)
+_sleep = time.sleep               # tests replace it
+
+_rate_lock = threading.Lock()
+_rate_stats: dict = {}
+
+
+def rate_group(rss_url: str | None) -> str | None:
+    """The rate-limited host group a feed belongs to, or None."""
+    if not rss_url:
+        return None
+    host = (urlparse(rss_url).hostname or "").lower()
+    if host == "news.google.com":
+        return "google_news"
+    if _TOWNNEWS_SEARCH_RE.search(rss_url):
+        return "townnews_search"
+    return None
+
+
+def _reset_rate_stats_unlocked() -> None:
+    _rate_stats.clear()
+    _rate_stats.update({"http_429": 0, "recovered": 0, "failed": 0, "over_budget": 0,
+                        "by_group": {}, "feeds_by_group": {},
+                        "concurrency": RATE_LIMIT_CONCURRENCY})
+
+
+def _reset_rate_stats() -> None:
+    with _rate_lock:
+        _reset_rate_stats_unlocked()
+
+
+def _note_rate(key: str, group: str | None = None) -> None:
+    with _rate_lock:
+        if not _rate_stats:
+            _reset_rate_stats_unlocked()
+        _rate_stats[key] = int(_rate_stats.get(key, 0)) + 1
+        if key == "http_429":
+            g = group or "other"
+            _rate_stats["by_group"][g] = int(_rate_stats["by_group"].get(g, 0)) + 1
+
+
+def rate_limit_report() -> dict:
+    """This run's 429s: how many feeds answered 429 (`http_429`, per group in
+    `by_group`), how many of those the one retry recovered and how many
+    still failed, and how many feeds a group's budget skipped."""
+    with _rate_lock:
+        if not _rate_stats:
+            _reset_rate_stats_unlocked()
+        out = dict(_rate_stats)
+        out["by_group"] = dict(_rate_stats.get("by_group") or {})
+        out["feeds_by_group"] = dict(_rate_stats.get("feeds_by_group") or {})
+        return out
+
+
+def _retry_wait(resp) -> float:
+    """Seconds to wait before the one retry: the server's Retry-After (in
+    seconds) when it gives one, capped, else the backoff."""
+    try:
+        ra = (getattr(resp, "headers", None) or {}).get("Retry-After")
+        if ra is not None:
+            return max(0.0, min(float(str(ra).strip()), RETRY_429_MAX_WAIT_S))
+    except (TypeError, ValueError):
+        pass
+    return RETRY_429_BACKOFF_S
+
+
+def _get_feed(rss_url: str):
+    """GET a feed; a 429 is retried once after a backoff and counted."""
+    resp = safe_get(rss_url, headers=HEADERS, timeout=FEED_TIMEOUT, allow_redirects=True)
+    if getattr(resp, "status_code", 200) != 429:
+        return resp
+    group = rate_group(rss_url)
+    _note_rate("http_429", group)
+    _sleep(_retry_wait(resp))
+    resp = safe_get(rss_url, headers=HEADERS, timeout=FEED_TIMEOUT, allow_redirects=True)
+    _note_rate("failed" if getattr(resp, "status_code", 200) == 429 else "recovered")
+    return resp
+
+
 # Request headers
 HEADERS = {
     "User-Agent": "VoidNews/1.0 (+https://github.com/aacrit/void--news)",
@@ -317,7 +417,7 @@ def _fetch_single_feed(source: dict) -> tuple[list[dict], str]:
         # Fetch via SSRF-hardened session (handles redirects, auth, encoding
         # better than feedparser's raw fetch, and refuses to connect to
         # private/loopback/link-local/cloud-metadata addresses on any hop).
-        resp = safe_get(rss_url, headers=HEADERS, timeout=FEED_TIMEOUT, allow_redirects=True)
+        resp = _get_feed(rss_url)
         resp.raise_for_status()
 
         # Parse the fetched content
@@ -397,8 +497,9 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
     """
     Fetch articles from RSS feeds for multiple sources in parallel.
 
-    Uses ThreadPoolExecutor with up to MAX_WORKERS (10) threads.
-    Each feed has a FEED_TIMEOUT of 30 seconds.
+    Uses a ThreadPoolExecutor of MAX_WORKERS threads, and one of
+    RATE_LIMIT_CONCURRENCY for each rate-limited host group (rate_group).
+    Each feed has a FEED_TIMEOUT of 15 seconds; a 429 is retried once.
 
     Args:
         sources: List of source dicts. Each must have 'id', 'rss_url', 'name'.
@@ -444,17 +545,41 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
         if len(quarantined) > 20:
             print(f"     ... and {len(quarantined) - 20} more")
 
-    print(f"Fetching RSS from {len(eligible)} sources ({MAX_WORKERS} workers)...")
+    # A9: the rate-limited host groups fetch in pools of their own
+    _reset_rate_stats()
+    groups: dict[str | None, list[dict]] = {}
+    for s in eligible:
+        groups.setdefault(rate_group(s.get("rss_url")), []).append(s)
+    with _rate_lock:
+        _rate_stats["feeds_by_group"] = {g: len(v) for g, v in groups.items() if g}
+    limited = ", ".join(f"{g} {len(v)} at {RATE_LIMIT_CONCURRENCY}" for g, v in groups.items() if g)
+    print(f"Fetching RSS from {len(eligible)} sources ({MAX_WORKERS} workers"
+          + (f"; rate-limited: {limited}" if limited else "") + ")...")
 
     # Collect per-source status to flush back to sources table in one batch
     # at the end. Maps source-id → 'ok' | failure-status string.
     status_by_source_id: dict[str, str] = {}
 
-    with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
-        future_to_source = {
-            executor.submit(_fetch_single_feed, source): source
-            for source in eligible
-        }
+    def _budgeted(source: dict, started: float):
+        if time.monotonic() - started > RATE_GROUP_BUDGET_S:
+            _note_rate("over_budget")
+            print(f"  [timeout] {source.get('name', 'unknown')}: not fetched, its host group "
+                  f"ran past {RATE_GROUP_BUDGET_S:.0f}s")
+            return [], "timeout"
+        return _fetch_single_feed(source)
+
+    with ExitStack() as stack:
+        future_to_source = {}
+        for g, members in groups.items():
+            if g is None:
+                ex = stack.enter_context(ThreadPoolExecutor(max_workers=MAX_WORKERS))
+                for source in members:
+                    future_to_source[ex.submit(_fetch_single_feed, source)] = source
+            else:
+                ex = stack.enter_context(ThreadPoolExecutor(max_workers=RATE_LIMIT_CONCURRENCY))
+                t0 = time.monotonic()
+                for source in members:
+                    future_to_source[ex.submit(_budgeted, source, t0)] = source
 
         # as_completed raises TimeoutError during iteration if any futures
         # are still pending after the timeout. Catch it gracefully so one
@@ -465,8 +590,11 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
         # FEED_TIMEOUT*2 (30s) could fire on a routine slow-tail run,
         # stamping hundreds of healthy-but-pending feeds "timeout" and
         # marching them toward the 5-strike quarantine.
-        _waves = -(-len(future_to_source) // MAX_WORKERS) if future_to_source else 1
-        _global_timeout = max(120, FEED_TIMEOUT * (_waves + 2))
+        _waves = -(-len(groups.get(None, [])) // MAX_WORKERS) if groups.get(None) else 1
+        _global_timeout = max(120, FEED_TIMEOUT * (_waves + 2),
+                              # a rate-limited group stops starting feeds at its budget;
+                              # the last ones it started may each still retry once
+                              RATE_GROUP_BUDGET_S + 2 * FEED_TIMEOUT + RETRY_429_MAX_WAIT_S + 30)
         try:
             for future in as_completed(future_to_source, timeout=_global_timeout):
                 source = future_to_source[future]
@@ -521,6 +649,11 @@ def fetch_from_rss(sources: list[dict]) -> tuple[list[dict], list[dict]]:
     }
     _update_source_health(status_by_source_id, class_by_source_id)
 
+    rl = rate_limit_report()
+    if rl.get("http_429") or rl.get("over_budget"):
+        print(f"  [rate-limit] {rl['http_429']} feed(s) answered 429 {rl['by_group']}: "
+              f"{rl['recovered']} recovered on the one retry, {rl['failed']} still 429"
+              + (f"; {rl['over_budget']} not fetched past a group budget" if rl.get("over_budget") else ""))
     print(f"RSS fetch complete: {len(all_articles)} articles from {len(eligible)} sources"
           f" ({len(quarantined)} quarantined)")
     return all_articles, errors

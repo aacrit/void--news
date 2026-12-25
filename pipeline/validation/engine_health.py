@@ -131,7 +131,39 @@ def runtime_and_llm(conn: sqlite3.Connection) -> dict:
     pc = m.get("phrase_counts")
     if isinstance(pc, dict) and pc:
         out["phrase_counts"] = pc
+    rl = rate_limits(m.get("rate_limits"))
+    if rl:
+        out["rate_limits"] = rl
     return out
+
+
+def _count(v) -> int:
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        return 0
+    return n if n >= 0 else 0
+
+
+def rate_limits(raw) -> dict:
+    """The fetch's 429s (A9), read defensively: the run records them in
+    llm_metrics["rate_limits"] (rss_fetcher.rate_limit_report). A run from
+    before A9, or a malformed record, gives an empty block, never an error.
+    `http_429` counts the feeds that answered 429, `recovered` those the one
+    retry fetched, `failed` those still refused."""
+    if not isinstance(raw, dict) or not raw:
+        return {}
+    groups = raw.get("by_group") if isinstance(raw.get("by_group"), dict) else {}
+    feeds = raw.get("feeds_by_group") if isinstance(raw.get("feeds_by_group"), dict) else {}
+    return {
+        "http_429": _count(raw.get("http_429")),
+        "recovered": _count(raw.get("recovered")),
+        "failed": _count(raw.get("failed")),
+        "over_budget": _count(raw.get("over_budget")),
+        "by_group": {str(k): _count(v) for k, v in groups.items()},
+        "feeds_by_group": {str(k): _count(v) for k, v in feeds.items()},
+        "concurrency": _count(raw.get("concurrency")) or None,
+    }
 
 
 def compute(conn: sqlite3.Connection) -> dict:
@@ -255,6 +287,12 @@ def budget_warnings(health: dict) -> list[str]:
     elif pc.get("projection_warn"):
         out.append(f"phrase_counts reaches its {pc.get('ceiling')}-row ceiling in about "
                    f"{pc.get('days_to_ceiling')} days at +{pc.get('daily_gain')} rows a day")
+    rl = health.get("rate_limits") if isinstance(health.get("rate_limits"), dict) else {}
+    if _count(rl.get("failed")) or _count(rl.get("over_budget")):
+        out.append(f"{_count(rl.get('failed'))} feed(s) still answered 429 after the one retry"
+                   + (f" and {_count(rl.get('over_budget'))} were not fetched past their host "
+                      f"group's budget" if _count(rl.get("over_budget")) else "")
+                   + f" ({_count(rl.get('http_429'))} answered 429 at first)")
     return out
 
 
@@ -286,4 +324,7 @@ def format_summary(health: dict) -> str:
             + (f"; runtime {health['runtime'].get('total_minutes')} min"
                if health.get("runtime") else "")
             + (f"; flash requests {health['llm'].get('flash_requests')}"
-               if health.get("llm") else ""))
+               if health.get("llm") else "")
+            + (f"; 429s {health['rate_limits'].get('http_429')} "
+               f"({health['rate_limits'].get('failed')} after retry)"
+               if isinstance(health.get("rate_limits"), dict) and health["rate_limits"] else ""))

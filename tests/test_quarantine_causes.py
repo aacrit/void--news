@@ -107,6 +107,7 @@ CASES = [
     ("a 429 keeps its code", _Resp(b"", 429), "http_429"),
 ]
 _real = rf.safe_get
+rf._sleep = lambda s: None     # the 429 case retries once; no real wait here
 for name, resp, want in CASES:
     rf.safe_get = lambda *a, _r=resp, **k: _r
     try:
@@ -114,11 +115,132 @@ for name, resp, want in CASES:
     finally:
         rf.safe_get = _real
     check(name, status == want, status)
+rf._sleep = time.sleep
 check("'stale' is not a failure (it resets the counter like ok)",
       "stale" in rf.NON_FAILURE_STATUSES and "stale" not in rf.FAILURE_CAUSES)
 check("the retired coarse statuses are not written any more",
       not any(s in (ROOT / "pipeline" / "fetchers" / "rss_fetcher.py").read_text(encoding="utf-8")
               for s in ('"http_4xx"', '"http_5xx"')))
+
+# --- 2b. Rate limits: four at a time to the limited hosts, one retry on 429 (A9) --
+# 2026-12-20..24: news.google.com answered 429 to 0 to 14 feeds a run and the
+# TownNews/BLOX /search/ feeds (Lee papers and others on the CMS) to 1 to 3
+# more, with 50 workers and no retry.
+import threading  # noqa: E402
+
+TOWN = "https://omaha.com/search/?f=rss&t=article&l=50&s=start_time&sd=desc&k%5B%5D=%23topstory"
+check("news.google.com feeds are one rate-limited group",
+      rf.rate_group("https://news.google.com/rss/search?q=site:goerie.com+when:24h") == "google_news")
+check("the TownNews /search/?f=rss feeds are another", rf.rate_group(TOWN) == "townnews_search"
+      and rf.rate_group("https://journalstar.com/search/?f=rss&t=article") == "townnews_search")
+check("any other feed is not rate-limited, a host named in a query string included",
+      rf.rate_group("https://x.example/rss") is None
+      and rf.rate_group("https://x.example/feed?u=news.google.com") is None
+      and rf.rate_group("https://search.cnbc.com/rs/search/combinedcms/view.xml?id=1") is None
+      and rf.rate_group(None) is None)
+check("at most four concurrent requests to a limited group", rf.RATE_LIMIT_CONCURRENCY == 4)
+
+_LIVE = feed(f"<item><title>A new story about the harbour</title><link>https://x.example/c</link>"
+             f"<pubDate>{NEW}</pubDate></item>")
+
+
+def _seq(*resps):
+    it = iter(resps)
+    calls = []
+
+    def get(*a, **k):
+        calls.append(a[0] if a else k.get("url"))
+        return next(it)
+    return get, calls
+
+
+_waits: list[float] = []
+_real_sleep = rf._sleep
+rf._sleep = lambda s: _waits.append(s)
+try:
+    rf._reset_rate_stats()
+    rf.safe_get, calls = _seq(_Resp(b"", 429), _Resp(_LIVE))
+    _, status = rf._fetch_single_feed({"name": "G", "rss_url": "https://news.google.com/rss/search?q=x", "id": "g"})
+    rep = rf.rate_limit_report()
+    check("a 429 is retried once after the backoff, and the retry's feed is read",
+          status == "ok" and len(calls) == 2 and _waits == [rf.RETRY_429_BACKOFF_S], f"{status} {calls} {_waits}")
+    check("the run counts it: one 429, recovered, in its group",
+          rep["http_429"] == 1 and rep["recovered"] == 1 and rep["failed"] == 0
+          and rep["by_group"] == {"google_news": 1}, str(rep))
+    _waits.clear()
+    r429 = _Resp(b"", 429)
+    r429.headers = {"Retry-After": "120"}
+    rf.safe_get, calls = _seq(r429, _Resp(b"", 429))
+    _, status = rf._fetch_single_feed({"name": "T", "rss_url": TOWN, "id": "t"})
+    rep = rf.rate_limit_report()
+    check("a second 429 is the feed's status; there is no third request",
+          status == "http_429" and len(calls) == 2, f"{status} {calls}")
+    check("a Retry-After is honoured, capped", _waits == [rf.RETRY_429_MAX_WAIT_S], str(_waits))
+    check("and it is counted as failed after the retry",
+          rep["http_429"] == 2 and rep["failed"] == 1 and rep["by_group"].get("townnews_search") == 1, str(rep))
+    _waits.clear()
+    rf.safe_get, calls = _seq(_Resp(b"", 503))
+    _, status = rf._fetch_single_feed({"name": "X", "rss_url": "https://x.example/rss", "id": "x"})
+    check("a 503 is not retried here (it is transient for quarantine, not a rate limit)",
+          status == "http_503" and len(calls) == 1 and not _waits, f"{status} {calls}")
+finally:
+    rf.safe_get = _real
+    rf._sleep = _real_sleep
+
+_active: dict = {}
+_peak: dict = {}
+_lock = threading.Lock()
+
+
+def _slow_fetch(src):
+    g = rf.rate_group(src["rss_url"]) or "direct"
+    with _lock:
+        _active[g] = _active.get(g, 0) + 1
+        _peak[g] = max(_peak.get(g, 0), _active[g])
+    time.sleep(0.05)
+    with _lock:
+        _active[g] -= 1
+    return [], "ok"
+
+
+_real_single, _real_health = rf._fetch_single_feed, rf._update_source_health
+rf._fetch_single_feed = _slow_fetch
+rf._update_source_health = lambda *a, **k: None
+try:
+    srcs = ([{"id": f"gn{i}", "name": f"gn{i}", "rss_url": f"https://news.google.com/rss/search?q=site:s{i}.example",
+              "consecutive_fetch_failures": 0} for i in range(16)]
+            + [{"id": f"tn{i}", "name": f"tn{i}", "rss_url": TOWN + f"&n={i}", "consecutive_fetch_failures": 0}
+               for i in range(8)]
+            + [{"id": f"d{i}", "name": f"d{i}", "rss_url": f"https://d{i}.example/rss", "consecutive_fetch_failures": 0}
+               for i in range(30)])
+    t0 = time.monotonic()
+    rf.fetch_from_rss(srcs)
+    took = time.monotonic() - t0
+    rep = rf.rate_limit_report()
+    check("no more than four Google News requests are ever in flight",
+          0 < _peak.get("google_news", 0) <= 4, str(_peak))
+    check("nor four TownNews requests", 0 < _peak.get("townnews_search", 0) <= 4, str(_peak))
+    check("the limited groups never hold the main pool's workers: direct feeds run wide",
+          _peak.get("direct", 0) > 4, str(_peak))
+    check("the groups run beside each other, not one after another",
+          took < 0.05 * (16 / 4 + 8 / 4 + 1), f"{took:.2f}s")
+    check("the run reports how many feeds each limited group fetched",
+          rep.get("feeds_by_group") == {"google_news": 16, "townnews_search": 8}, str(rep))
+    _budget = rf.RATE_GROUP_BUDGET_S
+    rf.RATE_GROUP_BUDGET_S = -1.0
+    _seen: list[str] = []
+    rf._fetch_single_feed = lambda src: (_seen.append(src["id"]) or ([], "ok"))
+    try:
+        rf.fetch_from_rss(srcs[:3] + srcs[-2:])
+    finally:
+        rf.RATE_GROUP_BUDGET_S = _budget
+    rep = rf.rate_limit_report()
+    check("a limited group past its budget fetches nothing more, and says so",
+          set(_seen) == {"d28", "d29"}, str(_seen))
+    check("those feeds are counted, and their status is the transient 'timeout'",
+          rep["over_budget"] == 3 and rf.is_transient("timeout"), str(rep))
+finally:
+    rf._fetch_single_feed, rf._update_source_health = _real_single, _real_health
 
 # --- 3. The health update quarantines with a cause, on the real schema -----------
 from utils.supabase_client import supabase  # noqa: E402
