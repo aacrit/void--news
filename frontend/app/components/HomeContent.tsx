@@ -105,6 +105,10 @@ interface HomeContentProps {
    *  TIME is NOT passed here: it is computed in the viewer's local zone after
    *  mount from initialBuiltAt (see NavBar), so no local string is ever baked. */
   editionDateline?: string;
+  /** Outlets that reported in the latest edition, read at build from
+   *  build-data/engine.json (lib/engineServer.ts). Null when the export does
+   *  not carry it: the first-visit note then prints the roster alone. */
+  reportingSources?: number | null;
 }
 
 /* ---------------------------------------------------------------------------
@@ -124,6 +128,7 @@ function HomeContentInner({
   initialStories,
   initialBuiltAt = null,
   editionDateline: _editionDateline,
+  reportingSources = null,
 }: HomeContentProps) {
   void _initialEdition;
   // The masthead (root layout) now carries the dateline; the prop stays so the
@@ -952,7 +957,7 @@ function HomeContentInner({
 
         {/* First visit: one sentence under the dateline saying what Void is
             and how to read a card, with the legend and /about (P1-14). */}
-        <FirstVisitNote />
+        <FirstVisitNote reportingSources={reportingSources} />
 
         {/* Live region, loading, error, empty states, story grids */}
         <>
@@ -1153,6 +1158,7 @@ export default function HomeContent({
   initialStories,
   initialBuiltAt = null,
   editionDateline,
+  reportingSources = null,
 }: HomeContentProps) {
   return (
     <ErrorBoundary>
@@ -1161,6 +1167,7 @@ export default function HomeContent({
         initialStories={initialStories}
         initialBuiltAt={initialBuiltAt}
         editionDateline={editionDateline}
+        reportingSources={reportingSources}
       />
     </ErrorBoundary>
   );

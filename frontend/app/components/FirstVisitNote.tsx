@@ -52,7 +52,19 @@ function seenBefore(): boolean {
   }
 }
 
-export default function FirstVisitNote() {
+/** The note's sentence. The roster's size leads (it is what Void sets side
+ *  by side); the measured count of outlets that reported in the latest
+ *  edition sits beside it (CEO 2026-12-25), read from engine.json at build,
+ *  and is left out, never guessed, when the export does not carry it. */
+export function firstVisitText(reporting: number | null | undefined): string {
+  const roster = `Void News sets ${ROSTER_SOURCES_TEXT} outlets side by side`;
+  const measured = typeof reporting === "number" && Number.isInteger(reporting) && reporting >= 0
+    ? ` (${reporting.toLocaleString("en-US")} reported in the latest edition)`
+    : "";
+  return `${roster}${measured}; the seven strokes under each headline count a story’s outlets at each point from far left to far right.`;
+}
+
+export default function FirstVisitNote({ reportingSources = null }: { reportingSources?: number | null }) {
   const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
@@ -72,7 +84,7 @@ export default function FirstVisitNote() {
   return (
     <aside className="fv-note" aria-label="About Void News">
       <p className="fv-note__text">
-        {`Void News sets ${ROSTER_SOURCES_TEXT} outlets side by side; the seven strokes under each headline count a story’s outlets at each point from far left to far right.`}
+        {firstVisitText(reportingSources)}
       </p>
       <p className="fv-note__links">
         <span className="fv-note__legend">
