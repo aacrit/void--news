@@ -457,6 +457,376 @@
     "https://phys.org/news/2026-12-huge-historic-earthquake-islands-chilean.html"
    ],
    "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-24-card-fp7-range-and-sequence",
+   "product": "card",
+   "class": "number-misattached",
+   "gate": "E-13",
+   "date": "2026-12-24",
+   "cluster": "12ef59a0-d135-4ed7-b8a1-7acb652f5aa2",
+   "reason": "(1) The card said the FP-7 can 'hit targets within 250km, or up to 186 miles', which reads as one distance in two units; 250 km is 155 miles. Military Times and Defense News (members; read live 2026-12-24) give 'a reported range of up to 155 miles (250 kilometers)' in the body and, in a photo caption, 'up to 186 miles away, depending on the size of its warhead'. The index holds the pairs 250|kilometer, 155|mile and the spans 'hit targets within 250km' and 'up to 186 miles'; it holds no 186|kilometer. Two source figures were joined with 'or' as if they were a conversion. The second figure is cut; nothing is written. (2) The card said the announcement came 'hours after a Russian assault across Ukraine killed seven people and injured 30 in Kyiv'. Military Times and Defense News say the announcement 'came a day before the first of three holiday ceasefires ... and just hours before Russia launched an overnight assault across Ukraine that killed and wounded dozens'; the seven killed and 30 injured are the Kyiv Independent's figures for the Kyiv attack 'hours before the truce began'. The order was inverted and two reports merged. The clause is cut. Audit 2026-12-24, content H1; the sequence error was found in review.",
+   "notice": "the card gave the missile's range as 250km 'or up to 186 miles', which are different figures, and placed the announcement after a Russian assault that the reporting places after it; both were removed",
+   "edits": [
+    {
+     "field": "summary",
+     "find": ", or up to 186 miles",
+     "replace": ""
+    },
+    {
+     "field": "summary",
+     "find": ", and hours after a Russian assault across Ukraine killed seven people and injured 30 in Kyiv",
+     "replace": ""
+    }
+   ],
+   "gap_classes": [
+    "misattributed-claim"
+   ],
+   "gate_note": "E-13 reads that a number is in the sources and beside which name; the unit-conversion check added with this entry (standard.py, two measures of one quantity joined by 'or' or a parenthesis must convert) reads the first error; no rule reads before/after (misattributed-claim)"
+  },
+  {
+   "id": "2026-12-24-card-fp7-other-stories",
+   "product": "card",
+   "class": "cluster-contamination",
+   "gate": "E-16",
+   "date": "2026-12-24",
+   "cluster": "12ef59a0-d135-4ed7-b8a1-7acb652f5aa2",
+   "reason": "Both divergence points describe members about other events: India's Agni-Prime test (Times of India), which the point itself calls 'a separate military test', and a Ukrainian missile reported shot down over Leningrad Oblast (Kyiv Independent, Meduza), which is not the FP-7 strike on a command post in occupied Kherson. See 2026-12-24-deepdive-fp7-members. Audit 2026-12-24, content M1.",
+   "notice": "two points about other events were removed",
+   "edits": [
+    {
+     "field": "divergence_points",
+     "remove": "Agni-Prime"
+    },
+    {
+     "field": "divergence_points",
+     "remove": "over Leningrad Oblast"
+    }
+   ],
+   "gate_note": "E-16 cuts a sentence that opens on another story; a point that calls its own subject 'separate' is the extension proposed 2026-12-20 (A2)"
+  },
+  {
+   "id": "2026-12-24-deepdive-fp7-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-24",
+   "cluster": "12ef59a0-d135-4ed7-b8a1-7acb652f5aa2",
+   "reason": "Members about other events, by their own headlines: 'India successfully test-fires nuclear-capable Agni-Prime missile' (Times of India); 'Gas station reportedly damaged, authorities claim Ukrainian missile downed over Leningrad Oblast for first time' (Kyiv Independent); 'Ukrainian missile shot down over Russia's Leningrad region for first time since start of war' (Meduza). They fed this page's source count (8), its lean histogram and its evidence index: the 'seven killed, 30 injured' in the card came from the Kyiv Independent item. Audit 2026-12-24, content M1.",
+   "notice": "articles about other events were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://timesofindia.indiatimes.com/defence/news/india-successfully-test-fires-nuclear-capable-agni-prime-missile-from-rail-based-mobile-launcher/articleshow/137010760.cms",
+    "https://kyivindependent.com/gas-station-reportedly-damaged-in-southern-russia-authorities-claim-ukrainian-missile-downed-over-leningrad-oblast-for-first-time/",
+    "https://meduza.io/en/news/2026/12/23/ukrainian-missile-shot-down-over-russia-s-leningrad-region-for-first-time-since-start-of-war"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-24-card-starlink-toll",
+   "product": "card",
+   "class": "number-misattached",
+   "gate": "E-13",
+   "date": "2026-12-24",
+   "cluster": "beca9be5-add4-4791-abf5-91e229a1befd",
+   "reason": "The card said Ukrainian officials stated the October restrictions 'coincided with an escalation of Russian airstrikes that killed at least 19 people'. The reporting (BBC, The Verge, Ukrinform, read live 2026-12-24) quotes the diplomat Denys Sienik: the restrictions 'coincided with a significant escalation of Russian aerial attacks against Ukraine', citing UN data (more than 14,000 civilian casualties between June and November, a 76% increase). No member gives 19 deaths to that escalation: 'killed at least 19 people' is in the index from the Guardian live blog on the 23 December strikes, a member about another story (see 2026-12-24-deepdive-starlink-members); the index holds no 19|airstrike, 19|october or 19|escalation pair. A toll from this week was attached to an escalation the sources date to the autumn. The clause is cut. Audit 2026-12-24, content M4 (reported as a toll inconsistency; the misattachment was confirmed in review).",
+   "notice": "a death toll from this week's strikes was attached to the autumn escalation the Ukrainian diplomat described, and was removed",
+   "edits": [
+    {
+     "field": "summary",
+     "find": " that killed at least 19 people",
+     "replace": ""
+    }
+   ],
+   "gap_classes": [
+    "misattributed-claim"
+   ],
+   "gate_note": "E-13 found 19 in the index, carried in by a member about another story; a toll moved from one event to another has no deterministic rule (misattributed-claim)"
+  },
+  {
+   "id": "2026-12-24-deepdive-starlink-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-24",
+   "cluster": "beca9be5-add4-4791-abf5-91e229a1befd",
+   "reason": "Members about other stories, by their own headlines: the Guardian's 'Ukraine-Russia Christmas ceasefire takes effect as Kyiv calls for extended truce, Europe live' (a live blog, the source of the '19 killed' in the card) and Kyiv Post 'SpaceX's Historic Starship Catch ...'. Audit 2026-12-24, content M1.",
+   "notice": "articles about another story were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://www.theguardian.com/world/live/2026/dec/24/europe-ukraine-russia-christmas-ceasefire-zelenskyy-putin-latest-news-updates",
+    "https://www.kyivpost.com/post/93759"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-24-card-hbo-debt-holder",
+   "product": "card",
+   "class": "number-misattached",
+   "gate": "E-13",
+   "date": "2026-12-24",
+   "cluster": "ce29f003-6078-47d6-a11d-6f12a0d551fd",
+   "reason": "The card opened, under an HBO headline, 'The company carries $87 billion in debt following its Warner Bros. Merger.' The one source of the figure, Morning Brew (member; read live 2026-12-24), says 'Skydance is sitting on $87 billion in debt after its Warner Bros. merger' and calls it the streamer's 'debt-ridden new owner'. The index holds 87|skydance and no 87|hbo. With the sentence that named Skydance gone, 'The company' reads as HBO. The sentence is cut; nothing is written in its place (the card's divergence point 2 still says 'Skydance's debt'). Second edit: 'fifteen years ago' is a count that goes stale (Rule 1); the sources give it as of today ('15 years since the final Harry Potter movie', The Mirror). Audit 2026-12-24, content H3.",
+   "notice": "the card opened by giving $87 billion in debt to an unnamed company under a headline about HBO; the reporting gives that debt to Skydance, and the sentence was removed",
+   "edits": [
+    {
+     "field": "summary",
+     "find": "The company carries $87 billion in debt following its Warner Bros. Merger. ",
+     "replace": ""
+    },
+    {
+     "field": "summary",
+     "find": " following the conclusion of the original film franchise fifteen years ago.",
+     "replace": " following the conclusion of the original film franchise."
+    }
+   ],
+   "gap_classes": [
+    "misattributed-claim"
+   ],
+   "gate_note": "E-13 found 87 in the index; E-20 (advisory) flagged the lede and could not repair it, because consensus point 1 is a coverage line. The closed-list orphan cut added with this entry (a lede that opens on 'The company', 'The group', 'The firm' with no name in the headline is cut when it cannot be repaired) reads this shape"
+  },
+  {
+   "id": "2026-12-24-card-nvidia-other-story",
+   "product": "card",
+   "class": "cluster-contamination",
+   "gate": "E-16",
+   "date": "2026-12-24",
+   "cluster": "e0a6d919-dae8-42b3-a1cb-7b40cf1d87f2",
+   "reason": "Divergence point 2 describes a member about another story (Breitbart, 'Report: Intel Locks Down Massive Orders for AI Chips from China as Nvidia Shuts Down Shipments') and says general outlets 'omitted' it. See 2026-12-24-deepdive-nvidia-members. Audit 2026-12-24, content M1.",
+   "notice": "a point about another story was removed",
+   "edits": [
+    {
+     "field": "divergence_points",
+     "remove": "Intel securing massive Chinese orders"
+    }
+   ],
+   "gate_note": "E-16 cuts a sentence that opens on another story; a point that describes a member as 'omitted' by the story's own coverage is the extension proposed 2026-12-20 (A2)"
+  },
+  {
+   "id": "2026-12-24-deepdive-nvidia-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-24",
+   "cluster": "e0a6d919-dae8-42b3-a1cb-7b40cf1d87f2",
+   "reason": "Members about other stories, by their own headlines: IJR 'SpaceX Imposes Starlink Speed Limit After Unauthorized Ukraine Drone Use'; CNBC 'Altimeter's Gerstner got back into buying Nvidia and CoreWeave ...'; Breitbart 'Report: Intel Locks Down Massive Orders for AI Chips from China ...'. Left in: the items on Nvidia chips reaching China (RealClearInvestigations, CBS, NYT on Super Micro), which are the same smuggling story at one remove. Audit 2026-12-24, content M1.",
+   "notice": "articles about other stories were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+    "https://www.breitbart.com/tech/2026/12/23/report-intel-locks-down-massive-orders-for-ai-chips-from-china-as-nvidia-shuts-down-shipments/",
+    "https://ijr.com/discover/tech-2026-12-23-spacex-reports-unauthorized-starlink-drone-use-ukraine-cf68c8b7?utm_source=rss&utm_medium=syndication&utm_content=story_cf68c8b7-eb6a-4382-8a12-83d5d1f1dc7c"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-24-deepdive-saudi-houthi-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-24",
+   "cluster": "1648adb1-d8a8-4cf8-a2f9-633b220e5093",
+   "reason": "Members about other stories, by their own headlines: Citi's Saudi banking branch (The National, Asharq Al-Awsat), Aksa's 51 percent stake in Saudi Gulf Power (Hurriyet), a Saudi dissident in Bulgaria (Novinite), Saudi data-centre generators and expropriation rules (Arab News), the Abraham Accords (Express Tribune via Google News), Saudi-hosted Eisenkot-Abbas talks (Jerusalem Post, The Media Line). Nine of 41 members. Left in: the Pakistan-Saudi Makkah pact calls ('amid Houthi attacks' in Geo's own headline), the Yemen budget support and the defence minister's travel, which the coverage ties to the attacks. Audit 2026-12-24, content M1.",
+   "notice": "articles about other stories were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://www.jpost.com/israel-news/article-919107",
+    "https://www.novinite.com/view_news.php?id=242199",
+    "https://www.arabnews.pk/business/saudi-data-centers-could-create-multibillion-riyal-market-for-generators-alkhorayef-says-3010947",
+    "https://www.hurriyetdailynews.com/turkiyes-aksa-agrees-to-acquire-51-pct-stake-in-saudi-gulf-power-230949",
+    "https://themedialine.org/top-stories/saudi-arabia-ready-to-host-eisenkot-abbas-peace-talks-saudi-official-says/",
+    "https://www.arabnews.pk/business/saudi-arabia-approves-expropriation-rules-to-curb-costs-speed-up-projects-3010842",
+    "https://news.google.com/rss/articles/CBMinwFBVV95cUxPNmV4akVrOXFULVhfdW44WmZTbDdWLVNxSjFvRU9NRDhKT1RaekttaW9WSnFBLVJySjlwZzNfQXVWT2MyMi0wUFRYS0R0clBJMTRNYjFaZzRWb21LdHZqYW15ZUoycU9VbFJtVU00SkdVSTNWSlBqeWI1NDY4TU1vM2ktN3pkRWUzajM5c0E2MHUwd1gzdGFTeTEydktQenPSAacBQVVfeXFMTW8yamRHbjA1THFZVllmeXBaY3FPNXpMbXNTTDBOYWwwUXFwY1VaUXpnSzlUZnJhNkd3NWlUMEYzMzFHOGZVMVpjLXpEMU5KY2pfWnM5VFk0aDlxRURzWjQyT1IwV2g4QVp5dFpJd0xOUDhYYW15UnhMVGFqdk1pcVBDa3BXdGZGZmRUSHpkMnIzNjFJWHE3SjNZZnVtQ0Q4X3NINFhVTUU?oc=5",
+    "https://www.thenationalnews.com/business/banking/2026/12/23/citi-receives-approval-to-open-full-service-banking-branch-in-saudi-arabia/",
+    "https://english.aawsat.com/business/5355945-citi-saudi-arabia-strategically-important-market"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-20-opinion-officers-hospitalized",
+   "product": "opinion",
+   "class": "number-misattached",
+   "gate": "E-13",
+   "date": "2026-12-20",
+   "brief": "a461c4ff-98c8-432d-9710-27a10e38c6b2",
+   "reason": "The 2026-12-20 Opinion said police were 'hospitalizing forty-three injured officers'. The Jerusalem Post (jpost.com article-918709, member of 78f67016) says 'At least 43 police officers were injured, 13 of whom were taken to the hospital' (span held in the grounding index); the card says MDA evacuated 34 people to hospitals, including nine officers. No source hospitalizes 43. 43 is in the card beside 'injured', so check_numbers passed: the number exists, on another verb. 'From exile-like remove' is in no source (Netanyahu spoke by video). Audit 2026-12-20, content H1 and L4.",
+   "notice": "the Opinion said forty-three officers were hospitalized; the reporting says forty-three were injured, and the clause was removed with a description of the video address that the reporting does not carry",
+   "edits": [
+    {
+     "field": "opinion_text",
+     "find": " and hospitalizing forty-three injured officers",
+     "replace": ""
+    },
+    {
+     "field": "opinion_text",
+     "find": " from exile-like remove",
+     "replace": ""
+    }
+   ],
+   "gap_classes": [
+    "characterisation-in-void-voice",
+    "misattributed-claim"
+   ],
+   "gate_note": "E-13 passes it: every number is in the sources. No rule yet reads a number moved to another verb (\"hospitalizing\" for \"injured\"); that check is open (docs/OPEN-ITEMS.md)."
+  },
+  {
+   "id": "2026-12-20-tldr-officers-cause",
+   "product": "brief",
+   "class": "number-misattached",
+   "gate": "E-13",
+   "date": "2026-12-20",
+   "brief": "a461c4ff-98c8-432d-9710-27a10e38c6b2",
+   "reason": "The 2026-12-20 TL;DR said police used water cannons, tear gas and stun grenades to disperse the crowds, 'resulting in forty-three injured officers and forty-five arrests'. The sources give the injuries to rioters (Haaretz: 'pro-Netanyahu rioters wound dozens of officers', span held in the index; the card: 'rioters injured 43 officers'). The replacement is the card's own sentence. Audit 2026-12-20, content M3.",
+   "notice": "the TL;DR made the police response the cause of the officers' injuries; the reporting says rioters injured them",
+   "edits": [
+    {
+     "field": "tldr_text",
+     "find": "to disperse the crowds, resulting in forty-three injured officers and forty-five arrests before roads reopened around 03:00 local time.",
+     "replace": "to disperse the crowds before roads reopened around 03:00 local time. Israel Police reported that rioters injured 43 officers and that authorities arrested 45 people."
+    }
+   ],
+   "gap_classes": [
+    "misattributed-claim"
+   ],
+   "gate_note": "E-13 contexts; a causal link between two sourced facts ('resulting in') has no deterministic rule (misattributed-claim)"
+  },
+  {
+   "id": "2026-12-20-radio-officers-hospitalized",
+   "product": "radio",
+   "class": "number-misattached",
+   "gate": "E-13",
+   "date": "2026-12-20",
+   "brief": "a461c4ff-98c8-432d-9710-27a10e38c6b2",
+   "reason": "On Air of 2026-12-20 speaks 'hospitalizing forty-three injured officers' in Void Opinion (see 2026-12-20-opinion-officers-hospitalized), and its LEAD opens 'rally against his newly formed coalition' directly after a line naming only Netanyahu, so the coalition is heard as Netanyahu's; it is Eisenkot's. Withdrawn until re-rendered, as on 2026-12-16.",
+   "notice": "the recording is withdrawn: it said forty-three officers were hospitalized, where the reporting says forty-three were injured",
+   "audio": "withdrawn",
+   "audio_paths": [
+    "/audio/world/2026-12-20-am.mp3",
+    "/audio/world/2026-12-20-am.chapters.json"
+   ],
+   "gate_note": "E-13 passes it: every number is in the sources. No rule yet reads a number moved to another verb (\"hospitalizing\" for \"injured\"); that check is open (docs/OPEN-ITEMS.md).",
+   "gap_classes": [
+    "misattributed-claim"
+   ]
+  },
+  {
+   "id": "2026-12-20-card-arms-false-consensus",
+   "product": "card",
+   "class": "number-misattached",
+   "gate": "E-13",
+   "date": "2026-12-20",
+   "cluster": "149f4dfe-687a-4981-b302-bda79bef0c07",
+   "reason": "Consensus point 1 said 'All sources report ... nearly seven billion dollars for Israel'. Eleven member articles from ten outlets put the Israel sales at $6 billion (Punch, Vanguard, Dawn, Al Jazeera, Channel News Asia, Manila Times, ARY, Express Tribune, SCMP, BBC 'plan to ship $6bn in arms to Israel', one Middle East Eye item); about 28 carry $7 billion or nearly $7 billion (NYT, Reuters, Guardian, Euronews, Japan Times and syndicators). Rule 1: where sources disagree, publish the disagreement. Single-digit figures are outside E-13's scope, so no number rule read it. Audit 2026-12-20, content H2.",
+   "notice": "a point said every source gave nearly $7 billion for the Israel sales; ten outlets gave $6 billion, and the difference is now stated",
+   "edits": [
+    {
+     "field": "consensus_points",
+     "remove": "All sources report that the Trump administration has notified Congress of arms sales totaling nearly seven billion dollars for Israel."
+    },
+    {
+     "field": "divergence_points",
+     "regex": "(whereas several other reports concentrate primarily on Israel\\.)(?! The New York Times, Euronews)",
+     "replace": "\\1 The New York Times, Euronews and The Japan Times report nearly $7 billion in arms for Israel; BBC News, Al Jazeera, Dawn and South China Morning Post report $6 billion."
+    }
+   ],
+   "gate_note": "E-13 passes it: every number is in the sources. No rule yet reads an \"All sources\" point whose members carry different figures; that check is open (docs/OPEN-ITEMS.md).",
+   "gap_classes": [
+    "misattributed-claim"
+   ]
+  },
+  {
+   "id": "2026-12-20-deepdive-houthi-jeddah-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-20",
+   "cluster": "34e24c6a-3cd5-425f-a0f9-b7b177283d86",
+   "reason": "Members about another story, by their own headlines (audit 2026-12-20, content M5). They fed this page's source count and lean histogram.",
+   "notice": "articles about another story were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://www.arabnews.pk/sport/saudis-team-falcons-reign-supreme-in-2026-global-esports-earnings-3010463",
+    "https://spectator.org/saudi-arabia-should-join-abraham-accords-give-up-calls-for-palestinian-state/",
+    "https://gulfnews.com/world/gulf/saudi/saudi-arabia-deports-8168-people-arrests-8038-in-week-long-crackdown-1.500790274"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-20-deepdive-gta-iran-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-20",
+   "cluster": "216d4b73-eb28-429d-98c0-7ebf7dd88439",
+   "reason": "Members about another story, by their own headlines (audit 2026-12-20, content M5). They fed this page's source count and lean histogram.",
+   "notice": "articles about another story were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://www.cnbc.com/2026/12/19/gta-6-ai-pc-builds.html",
+    "https://arynews.tv/gta-6-players-dodging-updates-face-ps5-license-checks"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-20-deepdive-asansol-mine-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-20",
+   "cluster": "658f9adb-29fb-4143-88be-e87ecaa3d9a2",
+   "reason": "Members about another story, by their own headlines (audit 2026-12-20, content M5). They fed this page's source count and lean histogram.",
+   "notice": "articles about another story were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://www.news18.com/videos/india/ncpi-skips-all-party-meeting-tmc-raises-evm-irregularities-and-sir-concerns-in-bengal-news18-10475347.html",
+    "https://news.google.com/rss/articles/CBMixAFBVV95cUxOZ0w1QVdZdGZLTzFzRjFTdDNwOEZXd1Y5WnIwV2NKeGlpNy1rMTVoNUZPdGNiZHZyNGl1UF9GOGNVOVNBdkJkSzZEd1NBVXViUm0xY0hZcFBxQWYtMVFzZTFXc3lhOVF0NWVpQlJqVXNHTlVEZmptZ0twMFRsbGEySDZOTnZjNG1qaU9faEZXLVBYa0pfYVJISGNCTzc5bVhFVWo3SUR3QTNTYXZ1eVNhQk0ycW1FaGxVb1Bab1g1M3NBaVVF0gHSAUFVX3lxTFBxMEZxSE12djlfQzlvS0pNUGpIVHItcVFES1Z3ZTg1dE9Zd21pd3ZabGtuUVdjbFhUeGRoODkzS0ZSNVJWRTJwV0d3NFF3eTVjbWdrWkpvN2cwVjhWT1pJTENtRVRwWW05UXZZcm5KZW1YSW5SeEZPNnBqdmpRUmdOWF84YXF2TVkxLUhmLXBYQjBqLWw3VUJLMWRhOGNwNjhJU0lQYkN5Vmtha3lMYTNpdElxX0ZJS0twVXZKVEctU3h2MTZLZ2tiWThUbUx5VnBRZw?oc=5",
+    "https://www.deccanherald.com/india/west-bengal/police-car-torched-in-mob-violence-over-pledged-gold-jewellery-in-west-bengal-37-arrested-4260431"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-20-deepdive-duterte-conviction-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-20",
+   "cluster": "f309d5a9-8918-45a1-a2e6-968d6cabfa16",
+   "reason": "Members about another story, by their own headlines (audit 2026-12-20, content M5). They fed this page's source count and lean histogram.",
+   "notice": "articles about another story were removed from this page's sources, and its counts were recomputed",
+   "remove_members": [
+    "https://www.rappler.com/philippines/new-daily-hearing-schedule-rodrigo-duterte-icc-case/",
+    "https://www.philstar.com/headlines/2026/12/19/2577901/icc-cuts-rodrigo-duterte-trial-hearings-four-days-week-2027",
+    "https://www.philstar.com/headlines/2026/12/20/2578058/icc-prosecutors-seek-keep-ex-davao-cops-testimony-vs-duterte"
+   ],
+   "gate_note": "entity_outliers abstained on these members; cluster coherence before summarizing is the open fix"
+  },
+  {
+   "id": "2026-12-20-card-houthi-jeddah-other-story",
+   "product": "card",
+   "class": "cluster-contamination",
+   "gate": "E-16",
+   "date": "2026-12-20",
+   "cluster": "34e24c6a-3cd5-425f-a0f9-b7b177283d86",
+   "reason": "A divergence point describes a member the point itself calls unlinked or unrelated to the story (audit 2026-12-20, content M5).",
+   "notice": "a point about another story was removed",
+   "edits": [
+    {
+     "field": "divergence_points",
+     "remove": "which was unlinked to the energy strikes"
+    }
+   ],
+   "gate_note": "E-16 on points now cuts a point that calls its own subject unrelated or unlinked to the story"
+  },
+  {
+   "id": "2026-12-20-card-gta-iran-other-story",
+   "product": "card",
+   "class": "cluster-contamination",
+   "gate": "E-16",
+   "date": "2026-12-20",
+   "cluster": "216d4b73-eb28-429d-98c0-7ebf7dd88439",
+   "reason": "A divergence point describes a member the point itself calls unlinked or unrelated to the story (audit 2026-12-20, content M5).",
+   "notice": "a clause about another story was removed",
+   "edits": [
+    {
+     "field": "divergence_points",
+     "find": ", while ARY News focused entirely on PlayStation 5 digital licensing and patch issues unrelated to state censorship",
+     "replace": ""
+    }
+   ],
+   "gate_note": "E-16 on points now cuts a point that calls its own subject unrelated or unlinked to the story"
   }
  ]
 }

@@ -11,6 +11,12 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## Two error shapes with no check yet (2026-12-25)
+
+Filed as `number-misattached` with gap `misattributed-claim` until they have gates: (1) a number moved to another verb ("hospitalizing forty-three" where 43 were injured), proposed `derived_grounding.check_predicate`; (2) an "All sources" consensus point whose members carry different figures, proposed `standard.consensus_overclaim`. Each needs a fixture in `tests/fixtures/rigor_regressions/` and an entry in `tests/test_corrections.py` GATES. Also: a correction that appends must be a guarded regex, since `find`/`replace` re-applies; a schema check for it belongs in `corrections.schema_problems`.
+
+---
+
 ## CEO decisions of 2026-12-17: built 2026-12-18, two hand steps left
 
 Built and recorded in `docs/CHANGELOG.md`. Left for the owner:

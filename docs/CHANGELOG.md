@@ -18,6 +18,17 @@ lives in this file.
 
 ---
 
+## Rule 1: nineteen corrections from the 2026-12-20 and 2026-12-24 audits (2026-12-25)
+
+Applied to `feed.json`, `archive.json` and four Deep Dive files, every one a cut or a removal; nothing new is written except the $6bn/$7bn split, which names only outlets whose own headlines carry each figure. Verified by a review that read the publishers' pages.
+
+- **2026-12-24:** the FP-7 card joined 250km and a caption's 186 miles with "or", and put the announcement "hours after" a Russian assault that came hours after it (figures from another member): both clauses cut. The Starlink card tied a toll of 19 (this week's, a Guardian live blog) to the October restrictions: cut. The HBO card opened "The company carries $87 billion in debt", which is Skydance's: cut. Off-topic members removed from four Deep Dives (FP-7, Starlink, Nvidia, Saudi and Houthi) with the two divergence points that described them; source counts and the one-vote-per-outlet histograms recounted.
+- **2026-12-20:** the arms-sale card's "All sources report ... nearly seven billion dollars" removed and the split published; Opinion "hospitalizing forty-three injured officers" (43 injured, 13 hospitalized) and the TL;DR's police "resulting in" the injuries recorded (that brief no longer serves); the 12-20 On Air recorded as withdrawn (its files had already gone); off-topic members removed from four archived Deep Dives.
+- **Filing:** the two new error shapes (a number moved to another verb; an "All sources" point over a split) have no check yet, so they are filed as `number-misattached` / E-13 with gap `misattributed-claim`, the 2026-11-20 precedent, and the checks are an open item.
+- **Found on the way:** an appending `find`/`replace` correction is not idempotent and always reads as unapplied; the arms entry is a guarded regex instead.
+
+---
+
 ## Weekly #32 quotation gate after the archive blanking (2026-12-25)
 
 Every branch's build-check went red from 2026-12-24: `tests/test_weekly.py` could no longer find two of Weekly Issue #32's quotations (week 2026-10-26 to 11-01) in its printed week. Cause: the 2026-12-18 export turned 314 old rule-based archive rows into headline only (CEO decision of 2026-12-17), and #32 had quoted three of them. Nothing served was wrong. The gate now checks such a quote against the blanked story's grounding index: "We are speaking of approximately 64 (dead)..." verifies there; "all necessary measures" is under the index's four words and prints as "cannot confirm", a note, never a pass. The relief applies only to issues whose week ended before the blanking and only to quotes no unblanked row holds; four planted cases pin that.
