@@ -76,12 +76,25 @@ interface DeepDiveSpectrumProps {
   /** Mount already-drawn: no entrance choreography. Used where a parent owns
       the one continuous open motion (the inline Deep Dive accordion). */
   settled?: boolean;
+  /** The story's stored per-outlet histogram, far left to far right, for a
+      page that carries fewer outlets than the story (the shared Deep Dive of
+      a capped archive row). The Bench counts its columns from it. */
+  storedCounts?: number[] | null;
+  /** How many of the story's outlets this surface carries, when it is not
+      all of them. */
+  listed?: { shown: number; total: number };
+  /** State-affiliated outlets named by the caller, for a payload that does
+      not carry `lean_state_outlets` (a printed archive row). */
+  stateOutlets?: readonly string[];
 }
 
 export default function DeepDiveSpectrum({
   sources: allSources,
   spread = null,
   settled = false,
+  storedCounts = null,
+  listed,
+  stateOutlets,
 }: DeepDiveSpectrumProps) {
   /* One filter, in the one component that places sources on the ladder. An
      article whose lean was never measured carries the stored 50, so seating it
@@ -93,8 +106,9 @@ export default function DeepDiveSpectrum({
   /* CEO decision 1: the pipeline names the story's state-affiliated outlets
      (`lean_state_outlets`); they leave the columns for their own rung. */
   const stateNames = useMemo(
-    () => new Set((spread?.leanStateOutlets ?? []).map((n) => n.toLowerCase().trim())),
-    [spread],
+    () => new Set([...(spread?.leanStateOutlets ?? []), ...(stateOutlets ?? [])]
+      .map((n) => n.toLowerCase().trim())),
+    [spread, stateOutlets],
   );
 
   const voted = useMemo<BenchSource[]>(
@@ -138,6 +152,8 @@ export default function DeepDiveSpectrum({
       stateSources={stateSources}
       storySpread={spread?.leanVote === "outlet" ? spread : null}
       settled={settled}
+      storedCounts={storedCounts}
+      listed={listed && listed.shown < listed.total ? listed : undefined}
     />
   );
 }

@@ -55,10 +55,14 @@ interface Row {
 export default function CoverageList({
   sources,
   headingLevel = 3,
+  total,
 }: {
   sources: StorySource[];
   /** 2 on the standalone page and the phone Deep Dive, 3 in the inline one. */
   headingLevel?: 2 | 3;
+  /** The story's stored source count. When the list carries fewer (an
+   *  archive row keeps 60 members), the heading says "60 of 68 shown". */
+  total?: number;
 }) {
   const [showAll, setShowAll] = useState(false);
 
@@ -83,12 +87,18 @@ export default function CoverageList({
   const visible = showAll ? rows : rows.slice(0, FIRST_ROWS);
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const firstUnplaced = visible.findIndex((r) => r.rung === null);
+  const partial = typeof total === "number" && total > rows.length;
 
   return (
     <section className="coverage" aria-labelledby="coverage-heading">
       <hr className="ink-rule" aria-hidden="true" />
       <Heading id="coverage-heading" className="dd-section-label text-meta coverage__heading">
-        The coverage <span className="coverage__count">{rows.length} {rows.length === 1 ? "source" : "sources"}</span>
+        The coverage{" "}
+        <span className="coverage__count">
+          {partial
+            ? `${rows.length} of ${total} shown`
+            : `${rows.length} ${rows.length === 1 ? "source" : "sources"}`}
+        </span>
       </Heading>
       <ul className="coverage__list" id="coverage-list">
         {visible.map((r, i) => {
@@ -133,7 +143,7 @@ export default function CoverageList({
           aria-controls="coverage-list"
           onClick={() => setShowAll((v) => !v)}
         >
-          {showAll ? "Show fewer" : `Show all ${rows.length} sources`}
+          {showAll ? "Show fewer" : partial ? `Show all ${rows.length} listed` : `Show all ${rows.length} sources`}
         </button>
       )}
     </section>

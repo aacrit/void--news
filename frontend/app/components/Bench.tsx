@@ -345,10 +345,19 @@ export interface BenchProps {
   storySpread?: WingCounts | null;
   /** Mount already drawn: the parent owns the one opening motion. */
   settled?: boolean;
+  /** The story's stored per-outlet histogram, far left to far right, for a
+   *  surface that carries fewer outlets than the story (a capped archive
+   *  row). When every column's marks fit inside it, the columns are COUNTED
+   *  from it and the marks it has no row for draw as "+N", so a column's
+   *  tally is still the story's count, not the page's. */
+  storedCounts?: number[] | null;
+  /** Set when the surface lists fewer outlets than the story has. */
+  listed?: { shown: number; total: number };
 }
 
 export default function Bench({
   sources, unscoredCount = 0, stateSources = [], storySpread = null, settled = false,
+  storedCounts = null, listed,
 }: BenchProps) {
   /* Said out loud in the head, not only on hover: 13 us_major outlets serve us
      no article text, so on a wire-heavy story most of the bench can be sitting
@@ -438,7 +447,20 @@ export default function Bench({
     return BUCKET_ORDER.map((name) => ({ bucket: name, items: by[name] }));
   }, [sources]);
 
-  const counts = useMemo(() => columns.map((c) => c.items.length), [columns]);
+  /* The stored histogram counts the columns only when it can hold every mark
+     this surface draws; otherwise a mark would be dropped with no "+N". */
+  const stored = useMemo(
+    () =>
+      storedCounts && storedCounts.length === columns.length
+      && columns.every((c, i) => c.items.length <= storedCounts[i])
+        ? storedCounts
+        : null,
+    [storedCounts, columns],
+  );
+  const counts = useMemo(
+    () => stored ?? columns.map((c) => c.items.length),
+    [stored, columns],
+  );
   const total = counts.reduce((a, b) => a + b, 0);
   const tallest = counts.length ? Math.max(...counts) : 0;
 
@@ -640,15 +662,20 @@ export default function Bench({
         )}
         <p className="bench__count">
           {total} {total === 1 ? "source" : "sources"} placed
-          {headlineOnly > 0 && (
+          {listed && (
+            <span className="bench__unscored">
+              {" "}&middot; {listed.shown} of {listed.total} sources listed here
+            </span>
+          )}
+          {!stored && headlineOnly > 0 && (
             <span className="bench__unscored">
               {" "}&middot; {headlineOnly} from headlines only
             </span>
           )}
-          {unscoredCount > 0 && (
+          {!stored && unscoredCount > 0 && (
             <span className="bench__unscored"> &middot; {unscoredCount} not measured</span>
           )}
-          {stateSources.length > 0 && (
+          {!stored && stateSources.length > 0 && (
             <span className="bench__unscored"> &middot; {stateSources.length} state-affiliated</span>
           )}
         </p>
@@ -738,7 +765,10 @@ export default function Bench({
         {columns.map(({ bucket, items }, ci) => {
           const drawnItems =
             pack.capPerColumn === Infinity ? items : items.slice(0, pack.capPerColumn);
-          const hidden = items.length - drawnItems.length;
+          /* The column's count: the story's stored one where it is used, so
+             the outlets this page has no row for are the "+N". */
+          const n = counts[ci];
+          const hidden = n - drawnItems.length;
           const rows = benchRows(drawnItems, pack.perRow);
           return (
             <div
@@ -764,13 +794,13 @@ export default function Bench({
               </div>
               <span
                 className="bench__tally"
-                data-zero={items.length === 0 ? "true" : undefined}
-                style={{ color: items.length ? `var(${BUCKET_TOKEN[bucket]})` : undefined }}
+                data-zero={n === 0 ? "true" : undefined}
+                style={{ color: n ? `var(${BUCKET_TOKEN[bucket]})` : undefined }}
               >
-                {items.length || "0"}
+                {n || "0"}
               </span>
               <span className="bench__sr">
-                {items.length} {BUCKET_NAME[bucket]}
+                {n} {BUCKET_NAME[bucket]}
               </span>
             </div>
           );
@@ -818,7 +848,7 @@ export default function Bench({
             setExpanded((v) => !v);
           }}
         >
-          {expanded ? "Show fewer" : `Show all ${total} sources`}
+          {expanded ? "Show fewer" : listed ? "Show more" : `Show all ${total} sources`}
         </button>
       )}
 

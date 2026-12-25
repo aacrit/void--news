@@ -9,6 +9,8 @@ import {
   archiveMembersToSpectrumSources,
   archiveMembersToStorySources,
   rowHasBiasData,
+  storedOutletHistogram,
+  stateAffiliatedNames,
   storyHref,
 } from "../../lib/archive";
 import { SITE_URL, OG_IMAGE, OG_IMAGE_URL } from "../../lib/siteMeta";
@@ -190,6 +192,14 @@ export default async function StoryPage(
   const spectrumSources = archiveMembersToSpectrumSources(row.members);
   const columnSources = archiveMembersToStorySources(row.members, readHeadlines(row.source_cluster_id));
   const hasBiasData = rowHasBiasData(row);
+  /* The page carries at most 60 members (print_archive.py), so when it lists
+     fewer outlets than the story's stored count the Bench is drawn from the
+     stored per-outlet histogram, where the row has one (lib/archive.ts). */
+  const listsFewer = columnSources.length < row.source_count;
+  const storedHistogram = listsFewer ? storedOutletHistogram(row) : null;
+  const roster = stateAffiliatedNames();
+  const stateOutlets = [...new Set(spectrumSources.map((s) => s.name)
+    .filter((n) => roster.has(n.trim().toLowerCase())))];
 
   /* Previous / next within THIS story's own edition, in its printed order
      (edition_position), which is the front page's order for that day. An
@@ -252,6 +262,8 @@ export default async function StoryPage(
         story={story}
         spectrumSources={spectrumSources}
         columnSources={columnSources}
+        storedHistogram={storedHistogram}
+        stateOutlets={stateOutlets}
         hasBiasData={hasBiasData}
         editionNav={editionNav}
         builtAt={displayIso}

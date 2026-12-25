@@ -288,3 +288,54 @@ export function rowHasBiasData(row: PrintedStoryRow): boolean {
   const bd = parseBiasDiversity(row.bias_diversity);
   return !!(bd && bd["avg_political_lean"] != null);
 }
+
+/* ── The stored histogram behind a capped page ───────────────────────────────
+   print_archive.py keeps at most 60 members per row, so a story covered by 68
+   outlets reached its shared page carrying 60 of them: the page printed "60
+   sources" under a card that said 68, and its Bench was counted from the 60
+   (UX audits 2026-12-20 and 12-24, F2; 229 rows sit at the cap). The page now
+   prints the stored `source_count`, the list says "60 of 68 shown", and the
+   Bench's columns come from the stored per-outlet histogram where one exists.
+
+   A stored histogram is per OUTLET only from the 2026-10-02 edition: before
+   that `lean_buckets` counted articles (bias_aggregation
+   .compute_outlet_lean_histogram, CEO decision 3), and the printed row does
+   not carry `lean_vote`. The date is the date of a decision, so it does not go
+   stale. An article histogram is never drawn as an outlet count; such a page
+   keeps the Bench it can count and says what it was drawn from.
+   tests/test_truncation_lint.py holds the served pages to this. */
+export const OUTLET_VOTE_SINCE = "2026-10-02";
+
+const STORED_BUCKET_KEYS = ["far_left", "left", "center_left", "center", "center_right", "right", "far_right"];
+
+/** The row's stored per-outlet lean histogram, far left to far right, or null
+ *  when it has none or it counted articles. */
+export function storedOutletHistogram(row: PrintedStoryRow): number[] | null {
+  const bd = parseBiasDiversity(row.bias_diversity);
+  const lb = bd?.["lean_buckets"] as Record<string, unknown> | undefined;
+  if (!lb || typeof lb !== "object") return null;
+  const perOutlet = bd?.["lean_vote"] === "outlet" || row.printed_on >= OUTLET_VOTE_SINCE;
+  if (!perOutlet) return null;
+  const counts = STORED_BUCKET_KEYS.map((k) => Number(lb[k]));
+  return counts.every((n) => Number.isInteger(n) && n >= 0) ? counts : null;
+}
+
+let stateNamesCache: Set<string> | null = null;
+
+/** Lower-cased names of the roster's state-affiliated outlets
+ *  (`state_affiliated` in data/sources.json), read once at build time. A
+ *  printed row does not carry `lean_state_outlets`, so without this the shared
+ *  page seated RT or CGTN in a column that the live Deep Dive keeps them out
+ *  of (CEO decision 1), and its columns could not fit the stored histogram. */
+export function stateAffiliatedNames(): Set<string> {
+  if (stateNamesCache) return stateNamesCache;
+  try {
+    const raw = JSON.parse(readFileSync(join(process.cwd(), "..", "data", "sources.json"), "utf8"));
+    const rows: Array<{ name?: string; state_affiliated?: boolean }> = Array.isArray(raw) ? raw : raw.sources ?? [];
+    stateNamesCache = new Set(rows.filter((r) => r.state_affiliated === true && r.name)
+      .map((r) => String(r.name).trim().toLowerCase()));
+  } catch {
+    stateNamesCache = new Set();
+  }
+  return stateNamesCache;
+}

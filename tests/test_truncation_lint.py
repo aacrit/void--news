@@ -153,3 +153,92 @@ if "truncated" not in (ast.get_source_segment(FIXED, fixed_fn) or ""):
 
 print("PASS  the lint still catches the Weekly's capped-count shape")
 print(f"PASS  {checked} capped quer(ies): none publishes its cap as a count")
+
+# ── The archive's member cap on the shared Deep Dive (UX audits 2026-12-20,
+# 12-24, F2). print_archive.py keeps at most 60 members per row, and
+# StandaloneDeepDive printed the capped list's length as the story's source
+# count: a shared link said "60 sources" under a card that said 68, on 169
+# archive pages, and its Bench was counted from the 60. The page must print the
+# stored `source_count`, say "N of M shown" wherever its list is shorter, and
+# say what its Bench was drawn from. Checked in the source always, and against
+# the served HTML when a static export is present (frontend/out).
+import html as _html  # noqa: E402
+import json as _json  # noqa: E402
+
+DD = ROOT / "frontend" / "app" / "components" / "StandaloneDeepDive.tsx"
+dd_src = DD.read_text(encoding="utf-8")
+m = re.search(r"const sourceCount = ([^;]+);", dd_src)
+if not m or not m.group(1).strip().startswith("story.source.count"):
+    print(f"FAIL  StandaloneDeepDive prints {m.group(1) if m else '(no sourceCount)'} as the "
+          "story's source count; it must print the stored story.source.count")
+    sys.exit(1)
+if "total={sourceCount}" not in dd_src:
+    print("FAIL  StandaloneDeepDive does not hand the stored count to CoverageList, "
+          "so a capped list cannot say 'N of M shown'")
+    sys.exit(1)
+print("PASS  the shared Deep Dive prints the stored source count, not its capped list's length")
+
+
+def served_count_failures(page: str, source_count: int, listed: int) -> list[str]:
+    """What a served /story/<id>/ page gets wrong about its own count."""
+    out = []
+    flat = re.sub(r"<!-- -->", "", page)  # React's text-node separators
+    meta = re.search(r'class="dd-meta-sources[^"]*">([^<]*)<', flat)
+    meta_text = _html.unescape(meta.group(1)).strip() if meta else ""
+    want = f"{source_count} {'source' if source_count == 1 else 'sources'}"
+    if not meta:
+        out.append("no source count in the meta line")
+    elif meta_text != want:
+        out.append(f"meta prints {meta_text!r}, the story has {want!r}")
+    cov = re.search(r'class="coverage__count">([^<]*)<', flat)
+    cov_text = _html.unescape(cov.group(1)).strip() if cov else ""
+    if cov and listed < source_count and cov_text != f"{listed} of {source_count} shown":
+        out.append(f"list of {listed} is headed {cov_text!r}, not '{listed} of {source_count} shown'")
+    bench = re.search(r'class="bench__count">(.*?)</p>', flat, re.S)
+    if bench and listed < source_count:
+        said = _html.unescape(re.sub(r"<[^>]+>", "", bench.group(1)))
+        if f"{listed} of {source_count} sources listed here" not in said:
+            out.append(f"Bench does not say it was drawn from {listed} of {source_count}: {said.strip()!r}")
+    return out
+
+
+# Planted, so the served check is watched failing.
+_old = ('<span class="dd-meta-sources text-data">60<!-- --> <!-- -->sources</span>'
+        '<span class="coverage__count">60<!-- --> <!-- -->sources</span>')
+_new = ('<span class="dd-meta-sources text-data">68<!-- --> <!-- -->sources</span>'
+        '<span class="coverage__count">60 of 68 shown</span>')
+if len(served_count_failures(_old, 68, 60)) != 2 or served_count_failures(_new, 68, 60):
+    print("FAIL  the served-count check no longer tells the old page from the fixed one")
+    sys.exit(1)
+
+OUT = ROOT / "frontend" / "out" / "story"
+ARCHIVE = ROOT / "frontend" / "build-data" / "archive.json"
+if OUT.is_dir() and ARCHIVE.exists():
+    rows = _json.loads(ARCHIVE.read_text(encoding="utf-8"))
+    bad, seen, short = [], 0, 0
+    for row in rows:
+        page_path = OUT / row["id"] / "index.html"
+        if not page_path.exists():
+            continue
+        names = {(mm.get("source_name") or "").strip().lower() for mm in row.get("members") or []}
+        names.discard("")
+        listed = len(names)
+        fewer = listed < (row.get("source_count") or 0)
+        # Every capped page, and every twentieth of the rest.
+        if not fewer and seen % 20:
+            seen += 1
+            continue
+        seen += 1
+        short += fewer
+        errs = served_count_failures(page_path.read_text(encoding="utf-8"), row["source_count"], listed)
+        if errs:
+            bad.append(f"/story/{row['id'][:8]}: " + "; ".join(errs))
+    if bad:
+        print(f"FAIL  {len(bad)} served Deep Dive(s) print a count the story does not have")
+        for b in bad[:8]:
+            print(f"  - {b}")
+        sys.exit(1)
+    print(f"PASS  served Deep Dives: {short} list fewer outlets than the story and say so; "
+          "every page checked prints the stored count")
+else:
+    print("SKIP  served Deep Dives: no frontend/out (run next build to check the served pages)")
