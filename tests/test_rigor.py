@@ -259,9 +259,10 @@ fl, audit = floors_for(tree([card(cid2, points=[point_rival])], {cid2: pre_recor
 kinds = {(f["kind"], f["status"]) for f in audit["cards"][0]["findings"]}
 check("a point's number beside an outlet name is advisory, not a failure",
       not fl["F-1"] and kinds == {("misattached", "advisory")}, f"{kinds}")
-fl, _ = floors_for(tree([card(cid2, CARD_OK + " " + point_rival)], {cid2: pre_record(cid2)}))
-check("the same attachment on the CARD is enforced (E-13 contexts)",
-      any("E-13 misattached" in x for x in fl["F-1"]), str(fl["F-1"]))
+fl, audit = floors_for(tree([card(cid2, CARD_OK + " " + point_rival)], {cid2: pre_record(cid2)}))
+kinds = {(f["kind"], f["status"]) for f in audit["cards"][0]["findings"]}
+check("the same attachment on the CARD is reported as cannot confirm, never a failure (A3)",
+      not fl["F-1"] and kinds == {("misattached", "cannot confirm")}, f"{fl['F-1']} {kinds}")
 
 # Shipped = the displayed cards plus the "More stories" band (feed.json). The
 # first bench card past both is audited and reported, never failed.

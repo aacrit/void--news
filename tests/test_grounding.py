@@ -301,10 +301,21 @@ with tempfile.TemporaryDirectory() as tmp:
     check("index: 8.3% against a source's 8.1% fails E-13",
           "E-13" in ids_for("Delays affected 8.3% of flights."))
     check("index: 8.1% passes", "E-13" not in ids_for("Delays affected 8.1% of flights."))
-    check("index: 4,419 moved to Operation Inherent Resolve fails E-13",
-          "E-13" in ids_for("This marks the end of Operation Inherent Resolve. The "
-                            "Pentagon reported 4,419 U.S. military deaths during the "
-                            "operation."))
+    # A3 (2026-12-25): against an index the move is only suspected. E-13
+    # reports it when asked (rigor classes it "cannot confirm") and never
+    # enforces it; against the text it was written from, it still fails.
+    _moved = ("This marks the end of Operation Inherent Resolve. The "
+              "Pentagon reported 4,419 U.S. military deaths during the operation.")
+    from pipeline.editorial.standard import e13_numbers_are_sourced as _e13
+    check("index: 4,419 moved to Operation Inherent Resolve is suspected, not enforced",
+          "E-13" not in ids_for(_moved)
+          and any(" puts 4419 " in f.message
+                  for f in _e13("", _moved, vi, report_unconfirmable=True)))
+    _text = "\n".join(f"{a['title']}\n{a['summary']}\n{a['full_text']}" for a in IRAQ)
+    check("text: the same move fails E-13 where the source sentences are in memory",
+          "E-13" in [f.id for f in validate_candidate(
+              {"title": "US Completes Troop Withdrawal From Iraq",
+               "summary": _moved + " Filler. " * 40, "source_text": _text})])
     check("index: 4,419 on Operation Iraqi Freedom passes",
           "E-13" not in ids_for("The Pentagon reported 4,419 U.S. military deaths "
                                 "during Operation Iraqi Freedom."))

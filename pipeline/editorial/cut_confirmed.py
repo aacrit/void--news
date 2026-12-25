@@ -106,42 +106,23 @@ def card_gates(clusters, build: pathlib.Path | None = None,
         if state != rigor.CONFIRMABLE:
             continue
         v = G.Verifier(rec)
-        # The numbers this story's CARD loses to a misattachment verdict. A
-        # misattachment ("puts N beside X, but no source sentence carrying N
-        # names X") is a judgement about phrasing, and the TL;DR rephrases:
-        # replayed over 2026-11-12..20 it also fired on true TL;DR sentences
-        # whose cards were never cut ("ages 9 and 10" beside Bedford Avenue,
-        # the Shenzhen summit "on Thursday, November 19"). Every true catch
-        # in that week was a claim the card gate had cut from the card. So a
-        # misattached number cuts here only when the card lost it too; a
-        # number in no source at all always does.
-        lost: set[str] = set()
-        summary = c.get("summary") or ""
-        whole = _confirmed(rigor.audit_text(c.get("title") or "", summary, v,
-                                            where="card", state=state))
-        for s in _sentences(summary):
-            hits = _confirmed(rigor.audit_text("", s, v, where="card", state=state))
-            hits += [h for h in whole if _quotes(h["message"], s)]
-            for h in hits:
-                m = _PUTS.search(h["message"])
-                if h["kind"] == "misattached" and m:
-                    lost.add(m.group(1))
+        # A misattachment ("puts N beside X, but no source sentence carrying N
+        # names X") is a judgement about phrasing, and against a committed
+        # index it is never confirmed (A3, 2026-12-25; `rigor.audit_text`
+        # classes it "cannot confirm"). Until then this gate cut a misattached
+        # number only when the card lost it too, because replayed over
+        # 2026-11-12..20 it fired on true TL;DR sentences ("ages 9 and 10"
+        # beside Bedford Avenue). Now it cuts none: a number in no source at
+        # all, or a quotation no source says, still does.
 
-        def gate(sent: str, v=v, state=state, lost=lost) -> str | None:
+        def gate(sent: str, v=v, state=state) -> str | None:
             for h in _confirmed(rigor.audit_text("", sent, v, where="card", state=state)):
-                if h["rule"] == "E-16":
+                if h["rule"] == "E-16" or h["kind"] == "misattached":
                     continue
-                if h["kind"] == "misattached":
-                    m = _PUTS.search(h["message"])
-                    if not m or m.group(1) not in lost:
-                        continue
                 return f"the card gate confirms it ({h['rule']}): {h['message'][:160]}"
             return None
         gates[cid] = gate
     return gates
-
-
-_PUTS = re.compile(r"\bputs (\S+) beside\b")
 
 
 def _quotes(message: str, sent: str) -> bool:

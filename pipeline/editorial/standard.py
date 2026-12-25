@@ -765,21 +765,144 @@ def _card_sentences(title: str, summary: str):
     return out
 
 
-def _misattached(ev, n: str, names: list[str]) -> str | None:
-    """The card's name the sources do not put beside `n`, when they put a rival."""
+# Words a name can carry that say nothing about WHICH thing it names: "Juror
+# Number 2", "No. 10", "Martin Luther King Jr", "Acme Inc". A name left with
+# nothing else after its first word has nothing to test, and is never a rival.
+_NAME_FILLER = frozenset({"number", "no", "jr", "sr", "inc"})
+_MONTH_WORDS = frozenset("""
+january february march april may june july august september october november
+december jan feb mar apr jun jul aug sep sept oct nov dec
+""".split())
+_TOKEN_TRIM = "\"'“”‘’()[],;:.!?"
+
+
+def _name_rest(name: str) -> list[str]:
+    """The distinctive words of a name after its first, fillers dropped."""
+    return [w for w in (_grounding.context_word(t) for t in name.split(" ")[1:])
+            if w and w not in _NAME_FILLER]
+
+
+def _sentence_tokens(sent: str) -> list[str]:
+    return [_grounding.name_key(t.strip(_TOKEN_TRIM)) for t in (sent or "").split()]
+
+
+def _positions(tokens: list[str], name: str) -> list[int]:
+    """Token positions of `name` in a folded sentence (every word of it)."""
+    want = name.split(" ")
+    k = len(want)
+    out: list[int] = []
+    for i in range(len(tokens) - k + 1):
+        if tokens[i:i + k] == want:
+            out.extend(range(i, i + k))
+    return out
+
+
+def _date_day(tokens: list[str], i: int) -> bool:
+    """The number at `i` is a day of the month ("December 27", "27 December")."""
+    return ((i > 0 and tokens[i - 1] in _MONTH_WORDS)
+            or (i + 1 < len(tokens) and tokens[i + 1] in _MONTH_WORDS))
+
+
+def _nearest_names(sent: str, n: str, names: list[str]) -> set[str]:
+    """The card's names nearest the number `n`, within six words of it.
+
+    A literal name is placed where it is written; a name a definite noun
+    phrase resolved to ("the operation") is placed where "the <word>" is. A
+    number that is a day of the month counts nothing beside a name and has
+    no nearest name: "Al Nassr play on December 27" dates the match.
+    """
+    toks = _sentence_tokens(sent)
+    num_at = [i for i, t in enumerate((sent or "").split())
+              if n in _grounding.numbers_in(t)]
+    num_at = [i for i in num_at if not _date_day(toks, i)]
+    if not num_at:
+        return set()
+    dist: dict[str, int] = {}
+    for nm in names:
+        pos = _positions(toks, nm)
+        if not pos:
+            first = nm.split(" ")[0]
+            pos = [i for i in range(1, len(toks))
+                   if toks[i] == first and toks[i - 1] == "the"]
+        if pos:
+            dist[nm] = min(abs(p - q) for p in pos for q in num_at)
+    if not dist:
+        return set()
+    best = min(dist.values())
+    if best > _grounding.CONTEXT_WINDOW:
+        return set()
+    return {nm for nm, d in dist.items() if d == best}
+
+
+def _misattached(ev, n: str, names: list[str], sent: str | None = None, *,
+                 report: bool = False) -> str | None:
+    """The card's name the sources do not put beside `n`, when they put a rival.
+
+    TWO FORMS, by what the evidence can see (A3, 2026-12-25). Over 26 editions
+    the index form below cut 69 lines at the final check, and every one a
+    reviewer could read against the publisher's page was TRUE: a name the
+    source spells another way ("U.S. Senate", "Juror #2", "Jones, 55") read as
+    a rival, a list of four people each with a number, a date beside a club.
+    The index holds exact name strings, a six-word window and a 2% Bloom rate,
+    so it cannot tell a variant from a rival.
+
+    Against a committed index (a Verifier: the final check, F-1, the card
+    gate, a cached card in Stage 2) the answer is "cannot confirm". Nothing
+    is returned unless `report` asks for it, and a reported finding is
+    classed "cannot confirm" by `rigor.audit_text`: never cut, never a hold.
+
+    Against the text in memory (Stage 2, `grounding.TextIndex`), the STRONG
+    form, read from the source sentences and not from Bloom pairs, and all
+    four must hold:
+      1. the name is the card's nearest name to the number, within six words,
+         or the name "the operation" resolves to (a day of the month has none);
+      2. a source sentence carrying the number holds a different name with the
+         same first word and no other word in common;
+      3. no source sentence carrying the number holds any other word of the
+         card's name;
+      4. the name has a distinctive word left after its first, once "number",
+         "no", "jr", "sr" and "inc" are dropped.
+    That is the Iraq card: "4,419 ... during Operation Inherent Resolve"
+    against sources that put 4,419 beside Operation Iraqi Freedom alone.
+    """
     if not getattr(ev, "contexts", False):
         return None
+    held = getattr(ev, "num_sentences", None)
+    if held is not None:
+        near = _nearest_names(sent or "", n, names) if sent else set(names)
+        carrying = [(nm, ws) for nums, nm, ws in held if n in nums]
+        if not carrying:
+            return None
+        for nm in names:
+            if nm not in near:
+                continue
+            first = nm.split(" ")[0]
+            rest = set(_name_rest(nm))
+            if not rest:
+                continue
+            if any(rest & ws for _nms, ws in carrying):
+                continue
+            if any(nm in nms for nms, _ws in carrying):
+                continue
+            rival = any(r != nm and r.split(" ")[0] == first
+                        and not (set(_name_rest(r)) & rest)
+                        for nms, _ws in carrying for r in nms)
+            if rival:
+                return nm
+        return None
+    if not report:
+        return None
     for nm in names:
-        toks = nm.split(" ")
         if ev.has_pair(n, "P:" + nm):
             continue
-        if not ev.has_pair(n, "F:" + toks[0]):
+        if not ev.has_pair(n, "F:" + nm.split(" ")[0]):
             continue
         # Every distinctive word of the name beside the number in some source
         # sentence means the name is there in another form ("Donald Trump"
-        # for "President Donald Trump"): not a rival.
-        rest = [w for w in (_grounding.context_word(t) for t in toks[1:]) if w]
-        if rest and all(ev.has_pair(n, w) for w in rest):
+        # for "President Donald Trump"): not a rival. A name with no
+        # distinctive word left has nothing to test and is not one either.
+        rest = _name_rest(nm)
+        if not rest or all(ev.has_pair(n, w) for w in rest):
             continue
         return nm
     return None
@@ -813,7 +936,8 @@ def _name_key_bare(name: str) -> str:
 
 
 def e13_numbers_are_sourced(title: str, summary: str, sources,
-                            ignore_names: Iterable[str] = ()) -> list[Finding]:
+                            ignore_names: Iterable[str] = (),
+                            report_unconfirmable: bool = False) -> list[Finding]:
     """Every number in the card appears in its sources, beside what it counts.
 
     `ignore_names` are names the attachment half must not read as what a
@@ -822,6 +946,10 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
     names its own masthead beside a figure, so an outlet name is never found
     beside the number in a source, and a rival "Daily ..." name elsewhere
     would read as a misattachment.
+
+    `report_unconfirmable` adds the misattachments a committed index can
+    only suspect (see `_misattached`); `rigor.audit_text` asks for them and
+    classes them "cannot confirm". Every enforcing caller leaves it off.
     """
     ignore = {_name_key_bare(n) for n in ignore_names or () if n}
     ev = _evidence(sources)
@@ -845,7 +973,8 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
             if _appositive_confirmed(ev, n, sent):
                 continue
             rival = _misattached(ev, n, [nm for nm in names
-                                         if _name_key_bare(nm) not in ignore])
+                                         if _name_key_bare(nm) not in ignore],
+                                 sent, report=report_unconfirmable)
             if rival:
                 findings.append(Finding(
                     "E-13",

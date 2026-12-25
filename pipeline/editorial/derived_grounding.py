@@ -901,7 +901,7 @@ def repair_card(summary: str, sources=None, *, title: str = "",
                         continue
                     why = f"E-13 {n} is in no source"
                     break
-                rival = std._misattached(ev, n, names)
+                rival = std._misattached(ev, n, names, sent)
                 if rival:
                     why = f"E-13 {n} is attached to {rival!r} in no source"
                     break

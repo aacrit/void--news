@@ -1016,8 +1016,82 @@ def test_csam_gate_reads_the_cluster_not_one_passing_mention() -> None:
           "one body mention in 23 does not")
 
 
+# A3 (2026-12-25): E-13's name test cut true sentences. Over 26 editions it
+# made 69 final-check cuts, and all ten a reviewer read against the
+# publisher's page were true. Each shape below is one of them, planted with
+# synthetic one-line sources, and none may be flagged, at write time or by the
+# cut. The Iraq shape (a number moved to a rival operation) must still be.
+TRUE_NAME_SHAPES = [
+    ("a list of four people, each with a number",
+     "Andy Duong got 100 years, Andre Mills 40 years, Andre Jones up to 75 years "
+     "and Ali Khan 15 years.",
+     "The judge sentenced Andy Duong to 100 years and Andre Mills to 40 years.\n"
+     "Jones, 55, faces up to 75 years.\nAli Khan received 15 years."),
+    ("a title and full name against a title and bare surname",
+     "Prime Minister Andy Burnham unveiled a plan to replace the 700-year-old "
+     "House of Lords.",
+     "Prime Minister Burnham called the 700-year-old chamber out of date."),
+    ("a body spelled out against the same body abbreviated",
+     "The United States Senate voted 71 to 27 on Monday to confirm the nominee.",
+     "The Senate voted 71-27 on Monday after a long debate in which United States "
+     "trade officials testified."),
+    ("a title written two ways",
+     "His final film as director was the 2024 legal thriller Juror Number 2.",
+     "His last film, Juror No. 2, came out in 2024."),
+    ("a date beside an organisation",
+     "Al Nassr will next play on December 27, the league said.",
+     "The league resumes on December 27 with Al Ittihad at home.\nAl Nassr lead the table."),
+    ("a benchmark named with its country",
+     "US West Texas Intermediate crude settled at $76.68 a barrel.",
+     "West Texas Intermediate, which traders watched closely all week, settled at "
+     "$76.68 a barrel, US Energy Department data showed."),
+]
+
+
+def test_e13_name_test_spares_true_shapes() -> None:
+    """A3: the strong form cuts the Iraq shape and none of six true ones."""
+    from pipeline.editorial import standard as std
+    from pipeline.editorial import derived_grounding as dg
+    from pipeline.editorial import grounding as G
+    for label, sent, src in TRUE_NAME_SHAPES:
+        found = [f.message for f in std.e13_numbers_are_sourced("", sent, src)]
+        assert not found, f"{label}: {found}"
+        kept, cuts = dg.repair_card(sent, src)
+        assert kept == sent and not cuts, f"{label}: cut {cuts}"
+    iraq_sent = ("The Pentagon reported 4,419 U.S. military deaths during "
+                 "Operation Inherent Resolve.")
+    iraq_src = ("The withdrawal ends Operation Inherent Resolve, which began in 2014.\n"
+                "The Pentagon reported 4,419 U.S. military deaths during Operation "
+                "Iraqi Freedom, which began in 2003.")
+    found = [f.message for f in std.e13_numbers_are_sourced("", iraq_sent, iraq_src)]
+    assert found and "operation inherent resolve" in found[0], found
+    kept, cuts = dg.repair_card(iraq_sent, iraq_src)
+    assert cuts and not kept, (kept, cuts)
+    # Against a committed index the same Iraq line is only suspected: E-13
+    # reports it when asked, never on its own (the enforcing callers).
+    rec = G.build_record("c-a3", [{"id": "a1", "url": "https://example.org/1",
+                                   "title": "t", "summary": "", "full_text": iraq_src}],
+                         stage=G.STAGE_PRE)
+    v = G.Verifier(rec)
+    assert not std.e13_numbers_are_sourced("", iraq_sent, v), "enforced against an index"
+    assert std.e13_numbers_are_sourced("", iraq_sent, v, report_unconfirmable=True)
+    kept, cuts = dg.repair_card(iraq_sent, v)
+    assert not cuts, cuts
+    # The empty remainder: a name whose words after the first are fillers has
+    # nothing to test and is never a rival, against the index either.
+    juror = TRUE_NAME_SHAPES[3]
+    rec = G.build_record("c-a3j", [{"id": "a1", "url": "https://example.org/1",
+                                    "title": "t", "summary": "", "full_text": juror[2]}],
+                         stage=G.STAGE_PRE)
+    assert not std.e13_numbers_are_sourced("", juror[1], G.Verifier(rec),
+                                           report_unconfirmable=True)
+    print("PASS  E-13 name test: six true shapes spared, the Iraq shape still cut in "
+          "Stage 2 and only reported against an index")
+
+
 ALL_TESTS = (
     test_csam_gate_reads_the_cluster_not_one_passing_mention,
+    test_e13_name_test_spares_true_shapes,
     test_e13_catches_a_fabricated_number,
     test_e13_appositive_age_is_attached_to_its_name,
     test_e13_title_case_head_is_not_one_long_name,

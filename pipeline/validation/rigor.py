@@ -315,12 +315,15 @@ def audit_text(title: str, summary: str, verifier, *, where: str,
 
     `status` is "confirmed" (fails F-1), "cannot confirm" (reported) or
     "advisory" (reported: a point's number beside an outlet name, which no
-    source sentence carries because outlets do not name themselves).
+    source sentence carries because outlets do not name themselves). A
+    misattachment ("puts N beside X") is never "confirmed" here: the index
+    can only suspect one (`standard._misattached`).
     """
     _, std, _ = _mods()
     found = list(std.e16_topic_shift(summary))
     if verifier is not None and getattr(verifier, "present", False):
-        found += std.e13_numbers_are_sourced(title, summary, verifier)
+        found += std.e13_numbers_are_sourced(title, summary, verifier,
+                                             report_unconfirmable=True)
         found += std.e14_quotes_are_verbatim(title, summary, verifier)
     out = []
     for f in found:
@@ -329,6 +332,11 @@ def audit_text(title: str, summary: str, verifier, *, where: str,
             status = "confirmed"
         elif point and kind == "misattached":
             status = "advisory"
+        elif kind == "misattached":
+            # A committed index cannot tell a name spelled another way from a
+            # rival (A3, 2026-12-25: 69 final-check cuts in a month, every one
+            # read against its source true). Reported, never cut, never a hold.
+            status = "cannot confirm"
         elif state == CONFIRMABLE:
             status = "confirmed"
         else:

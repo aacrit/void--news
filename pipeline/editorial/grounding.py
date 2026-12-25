@@ -782,7 +782,7 @@ class TextIndex:
 
     __slots__ = ("numbers", "_folded", "_pairs", "_junc", "truncated",
                  "present", "decimals", "contexts", "punctuation", "ordinals",
-                 "units")
+                 "units", "num_sentences")
 
     def __init__(self, text: str):
         text = text or ""
@@ -791,6 +791,18 @@ class TextIndex:
         self._folded = fold(text)
         passages = [p for p in re.split(r"\n", text) if p.strip()]
         self._pairs = {f"{n}|{k}" for p in passages for n, k in context_pairs(p)}
+        # Every source sentence that carries a number, as (numbers, names,
+        # words), held in memory only and never persisted: what E-13's strong
+        # misattachment form reads (standard._misattached). A Verifier over a
+        # committed index has no such attribute, which is how the rule knows
+        # it can only report there, never cut.
+        self.num_sentences = []
+        for p in passages:
+            for sent in sentences_of(p):
+                nums = set(numbers_in(sent))
+                if nums:
+                    self.num_sentences.append(
+                        (nums, proper_names(sent), context_words(sent)))
         self._junc = {j for p in passages for j in junctions_of(p)}
         self.truncated = False
         self.present = bool(self._folded)
