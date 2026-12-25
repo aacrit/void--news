@@ -7821,6 +7821,28 @@ a.hist-record__figure-name:hover {
   }
 }
 
+/* Laptop heights (under 860px): the plate's three wrapped lines rose into the
+   lower row of cards, over the first card's title and the second's year badge
+   at 1440x780 and 1280x720 (UX audit 2026-12-24, N1). It stays in its corner
+   and becomes one line, like the phone strip: the names scroll sideways, and
+   the line sits in the band beside the view toggle, under every card. The
+   headless history-browse-plate scenario asserts it covers no card. */
+@media (min-width: 768px) and (max-height: 859px) {
+  .hist-tl-masthead {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: thin;
+    /* One line is short, so it may run to the toggle's gutter, not 320px. */
+    max-width: calc(50vw - 9rem);
+  }
+  .hist-tl-masthead__title,
+  .hist-tl-masthead__browse { flex-shrink: 0; }
+  .hist-tl-masthead__browse { flex-wrap: nowrap; }
+}
+
 /* Phones: the bottom carries two bars already, so the masthead takes the top,
    under the topbar, as one scrolling line. */
 @media (max-width: 767px) {

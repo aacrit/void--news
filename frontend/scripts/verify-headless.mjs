@@ -178,9 +178,9 @@ async function shot(page, name) {
 const DASH = /[–—]/;
 
 /* ── A page with its console, its network and its colour mode wired ── */
-async function openPage(browser, { width, scheme, route, storage = {}, session = {}, reducedMotion = "no-preference", permissions = [] }) {
+async function openPage(browser, { width, height, scheme, route, storage = {}, session = {}, reducedMotion = "no-preference", permissions = [] }) {
   const context = await browser.newContext({
-    viewport: { width, height: width < 768 ? 844 : 900 },
+    viewport: { width, height: height ?? (width < 768 ? 844 : 900) },
     colorScheme: scheme,
     reducedMotion,
     isMobile: width < 768,
@@ -1342,6 +1342,33 @@ async function journeys(browser) {
     const text = await page.evaluate(() => navigator.clipboard.readText().catch(() => ""));
     assert(/\/story\/[0-9a-f-]+/.test(text), "deep-dive-share", `clipboard: ${JSON.stringify(text.slice(0, 80))}`);
   });
+  /* History: the fixed Browse plate covers no card on a laptop-height screen.
+     At 1440x780 and 1280x720 the bottom-left plate was drawn over the first
+     lower-row card's title and the second's year badge (UX audit 2026-12-24,
+     N1); under 860px of height it is one line now. */
+  for (const [w, h] of [[1440, 780], [1280, 720]]) {
+    await withPage(browser, { width: w, height: h, route: "/history/" }, `history-browse-plate @${w}x${h}`, async (page) => {
+      await page.locator(".hist-tl-masthead").first().waitFor({ state: "visible", timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const r = await page.evaluate(() => {
+        const plate = document.querySelector(".hist-tl-masthead");
+        if (!plate) return null;
+        const p = plate.getBoundingClientRect();
+        const hits = [...document.querySelectorAll(".hist-tl-card__title, .hist-tl-card__year-badge")]
+          .filter((e) => {
+            const b = e.getBoundingClientRect();
+            return b.width > 0 && b.height > 0 && Math.min(b.right, p.right) - Math.max(b.left, p.left) > 1
+              && Math.min(b.bottom, p.bottom) - Math.max(b.top, p.top) > 1;
+          })
+          .map((e) => e.textContent.trim().slice(0, 32));
+        return { hits, cards: document.querySelectorAll(".hist-tl-card__title").length };
+      });
+      if (!assert(r && r.cards > 0, "history-browse-plate-present", "the landing draws the plate and its cards")) return;
+      assert(r.hits.length === 0, "history-browse-plate-clear",
+        r.hits.length ? `the plate covers ${r.hits.join("; ")}` : `the plate covers none of ${r.cards} card titles`);
+    });
+  }
+
   /* History: the landing's long-view toggle, and the event's Listen island. */
   await withPage(browser, { width: 1440, route: "/history/" }, "history-longview", async (page) => {
     const btns = page.locator(".hist-longview-toggle__btn");
