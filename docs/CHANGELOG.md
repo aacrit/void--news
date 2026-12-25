@@ -18,6 +18,12 @@ lives in this file.
 
 ---
 
+## Weekly #32 quotation gate after the archive blanking (2026-12-25)
+
+Every branch's build-check went red from 2026-12-24: `tests/test_weekly.py` could no longer find two of Weekly Issue #32's quotations (week 2026-10-26 to 11-01) in its printed week. Cause: the 2026-12-18 export turned 314 old rule-based archive rows into headline only (CEO decision of 2026-12-17), and #32 had quoted three of them. Nothing served was wrong. The gate now checks such a quote against the blanked story's grounding index: "We are speaking of approximately 64 (dead)..." verifies there; "all necessary measures" is under the index's four words and prints as "cannot confirm", a note, never a pass. The relief applies only to issues whose week ended before the blanking and only to quotes no unblanked row holds; four planted cases pin that.
+
+---
+
 ## The CEO decisions of 2026-12-17, built (2026-12-18)
 
 Ten decisions from the 2026-12-16 evaluation, each put to the CEO with a recommendation. Built:

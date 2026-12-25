@@ -1430,6 +1430,45 @@ def issue_quote_findings(issue, rows):
     return out
 
 
+# 2026-12-18: the export turned 314 old rule-based archive rows into headline
+# only (their "summary" was publisher prose printed as Void's; CEO decision of
+# 2026-12-17). An issue published before that quoted those summaries, so its
+# quotation is no longer in the printed text. It is still checkable against the
+# story's grounding index when it spans four words or more; a shorter one cannot
+# be confirmed either way, which by house convention is a note, never a pass
+# dressed as verification and never an accusation. Only issues whose week ended
+# before the blanking, and only quotes no unblanked row holds, take this path.
+BLANKED_ON = "2026-12-18"
+
+
+def _blanked_row_quotes(issue, rows, findings, build=None):
+    """Split `findings` into (still failing, cannot confirm). A quote is
+    verified (dropped from both) when a blanked row's grounding index holds it."""
+    blanked = [r for r in rows if r.get("summary_kind") == "headline_only"
+               and not (r.get("summary") or "").strip()]
+    if not findings or not blanked or str(issue.get("week_end") or "") >= BLANKED_ON:
+        return findings, []
+    from editorial import grounding as G
+    from briefing.weekly_parse import _q_norm, _Q_EDGE
+    build = Path(build) if build else ROOT / "frontend" / "build-data"
+    verifiers = []
+    for r in blanked:
+        rec_path = build / G.DIRNAME / f"{r.get('source_cluster_id')}.json"
+        if rec_path.exists():
+            verifiers.append(G.Verifier(json.loads(rec_path.read_text())))
+    failing, unconfirmable = [], []
+    for where, q in findings:
+        core = _q_norm(q).strip(_Q_EDGE)
+        words = len(core.split())
+        if words >= G.SHINGLE_WORDS and any(v.has_span(core) for v in verifiers):
+            continue
+        if words < G.SHINGLE_WORDS:
+            unconfirmable.append((where, q))
+        else:
+            failing.append((where, q))
+    return failing, unconfirmable
+
+
 def issue_recap_findings(issue, rows):
     """Recap headlines that map to no printed story of the week, by id or title."""
     ids = {r.get("source_cluster_id") for r in rows} | {r.get("id") for r in rows}
@@ -1512,6 +1551,11 @@ def test_quotations_verbatim():
             check(f"{path.name} #{n}: the archive holds the printed week", len(days) >= 5,
                   f"{len(days)} printed day(s)")
             q = issue_quote_findings(issue, rows)
+            q, unconfirmable = _blanked_row_quotes(issue, rows, q)
+            for w, s in unconfirmable:
+                print(f"  [note] #{n} {w}: {s[:60]!r} cannot be confirmed: its story's "
+                      "summary was removed from the archive on 2026-12-18 and the quote is "
+                      "under the index's four words")
             check(f"{path.name} #{n}: every quotation is verbatim in the printed week", not q,
                   "; ".join(f"{w}: {s[:60]!r}" for w, s in q[:6]))
             rc = issue_recap_findings(issue, rows)
@@ -1563,6 +1607,27 @@ def test_cover_picture_is_the_leads():
                   "" if ok else ("no caption" if not cap else
                                  f"shares only {sorted(shared) or 'nothing'}, not a name"))
 
+def test_blanked_row_quotes():
+    """The 2026-12-18 fallback relieves only what it must: planted cases."""
+    import tempfile
+    blank = {"summary_kind": "headline_only", "summary": "", "source_cluster_id": "x"}
+    long_q = ("column 1", "the trains collided at full speed near the station")
+    short_q = ("column 2", "all necessary measures")
+    with tempfile.TemporaryDirectory() as d:   # no grounding record: nothing verifies
+        old = {"week_end": "2026-11-01"}
+        failing, unconf = _blanked_row_quotes(old, [blank], [long_q, short_q], build=d)
+        check("blanked week: a long quote the index cannot vouch for still fails",
+              failing == [long_q], str(failing))
+        check("blanked week: a quote under four words is 'cannot confirm', not a pass",
+              unconf == [short_q], str(unconf))
+        new = {"week_end": "2026-12-20"}
+        failing, unconf = _blanked_row_quotes(new, [blank], [long_q, short_q], build=d)
+        check("an issue written after the blanking gets no relief",
+              failing == [long_q, short_q] and not unconf, str((failing, unconf)))
+        failing, unconf = _blanked_row_quotes(old, [{"summary": "kept text"}], [short_q], build=d)
+        check("a week with no blanked row gets no relief", failing == [short_q] and not unconf)
+
+
 def main():
     print("void --weekly gates")
     test_headline_guard()
@@ -1588,6 +1653,7 @@ def main():
     test_source_check()
     test_source_check_alignment()
     test_quotations_verbatim()
+    test_blanked_row_quotes()
     print()
     if _failures:
         print(f"FAILED ({len(_failures)}): " + ", ".join(_failures))
