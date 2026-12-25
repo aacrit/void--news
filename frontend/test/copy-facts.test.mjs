@@ -338,6 +338,18 @@ const lensInline = files.flatMap((p) => {
 });
 ok("the Opinion's lens is named by lib/opinionLens.ts alone", lensInline.length === 0, lensInline.join(", "));
 
+// R. A daily read of the whole roster. /about said "Every day Void reads
+//    1,061 sources" while hundreds of its feeds were paused (broken or
+//    blocked); /sources prints the measured count that reported. Copy may
+//    state the roster's size, never that all of it is read each day.
+const READS_ROSTER = /\breads\s+\$\{\s*(?:SOURCE_TIERS|ROSTER|roster)[\w.]*total|\breads\s+(?:all\s+)?1,?\d{3}\s+sources\b/i;
+ok("planted: a daily read of the whole roster is refused",
+   READS_ROSTER.test("Every day Void reads ${SOURCE_TIERS.total.toLocaleString()} sources")
+   && !READS_ROSTER.test("Void's roster holds ${SOURCE_TIERS.total.toLocaleString()} sources"));
+const readsRoster = files.flatMap((p) => strippable(read(p)).split("\n").flatMap((line, n) =>
+  READS_ROSTER.test(line) ? [`${p.replace(ROOT, "")}:${n + 1}`] : []));
+ok("no copy says the whole roster is read every day", readsRoster.length === 0, readsRoster.join(", "));
+
 if (fail.length) {
   console.error("\n" + fail.map((f) => `FAIL  ${f}`).join("\n"));
   console.error(`\n${fail.length} copy-fact failure(s)`);

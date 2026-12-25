@@ -20,7 +20,11 @@ const STEPS = [
   {
     n: "01",
     verb: "Read",
-    detail: `Every day Void reads ${SOURCE_TIERS.total.toLocaleString()} sources across ${SOURCE_TIERS.countries} countries: ${SOURCE_TIERS.usMajor} US majors, ${SOURCE_TIERS.international} international outlets, ${SOURCE_TIERS.independent} independents. Left, right, and everywhere between.`,
+    /* The roster, not a daily read of all of it: hundreds of its feeds are
+       paused at any time (broken or blocked), so "Every day Void reads 1,061
+       sources" was untrue (UX audit 2026-12-24, F15). /sources prints the
+       measured count of outlets that reported in the latest edition. */
+    detail: `Void's roster holds ${SOURCE_TIERS.total.toLocaleString()} sources across ${SOURCE_TIERS.countries} countries: ${SOURCE_TIERS.usMajor} US majors, ${SOURCE_TIERS.international} international outlets, ${SOURCE_TIERS.independent} independents. Every day it reads the ones whose feeds are working. Left, right, and everywhere between.`,
   },
   {
     n: "02",
