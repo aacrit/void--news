@@ -48,7 +48,7 @@ const find = (name) => {
   for (const p of [join(out, name), join(out, "lib", name), join(out, "app/lib", name)]) if (existsSync(p)) return p;
   throw new Error(`compiled ${name} not found under ${out}`);
 };
-const { summaryParagraphs } = await import(pathToFileURL(find("summaryParagraphs.js")).href);
+const { summaryParagraphs, endsOnAbbreviation } = await import(pathToFileURL(find("summaryParagraphs.js")).href);
 const { splitSummaryForCard } = await import(pathToFileURL(find("utils.js")).href);
 
 const collapse = (s) => s.replace(/\s+/g, " ").trim();
@@ -64,7 +64,13 @@ for (const f of ["build-data/feed.json", "build-data/archive.json"]) {
 }
 check("there are real summaries to test", summaries.length > 20, `${summaries.length}`);
 
-const ABBREV_END = /(?:\b[A-Z][a-z]{0,2}|\b(?:[A-Za-z]\.)+[A-Za-z]|\bNo|\bvs|\betc)\.$/;
+/* A break after an abbreviation is judged by the splitter's OWN list
+   (summaryParagraphs.ABBREV_TOKEN, a whole token), not by a word-boundary
+   regex: that one read the "May" of "mid-May." as a short capitalised
+   abbreviation and failed a real sentence end (2026-12-24, fable3 A7). */
+check("planted: a paragraph ending \"mid-May.\" is a sentence end", !endsOnAbbreviation("The talks resume in mid-May."));
+check("planted: a paragraph ending \"Dr.\" breaks after an abbreviation", endsOnAbbreviation("The statement was read by Dr."));
+check("planted: a paragraph ending \"U.S.\" breaks after an abbreviation", endsOnAbbreviation("Troops left the U.S."));
 let split = 0;
 for (const s of summaries) {
   const { paragraphs, offsets } = summaryParagraphs(s);
@@ -72,7 +78,7 @@ for (const s of summaries) {
   check("offsets point at their paragraphs", paragraphs.every((p, i) => s.slice(offsets[i], offsets[i] + p.length) === p), s.slice(0, 60));
   for (let i = 0; i < paragraphs.length - 1; i++) {
     const p = paragraphs[i];
-    check("no break after an abbreviation or initial", !ABBREV_END.test(p), p.slice(-30));
+    check("no break after an abbreviation or initial", !endsOnAbbreviation(p), p.slice(-30));
     const upto = s.slice(0, offsets[i] + p.length);
     const straight = (upto.match(/"/g) ?? []).length % 2 === 1;
     const curly = (upto.match(/“/g) ?? []).length > (upto.match(/”/g) ?? []).length;
