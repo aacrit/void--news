@@ -14,10 +14,10 @@
    Rule 1: every number the page prints comes from one of these. A count that
    changes with time is never written into the page as a literal; it is read
    here and dated by the run it describes. The text of a cut sentence is NOT
-   read out of cuts.json: it was wrong, and republishing it would print the
-   error again. Only the headline, the rule and the count leave this module.
+   read out of cuts.json: the check could not stand behind it, and
+   republishing it would print it again. Only the headline, the rule and the count leave this module.
 
-   scripts/verify_sections.py ST-01..ST-05 checks the served page against the
+   scripts/verify_sections.py ST-01..ST-06 checks the served page against the
    same files.
    --------------------------------------------------------------------------- */
 import { readFileSync } from "node:fs";
@@ -109,7 +109,7 @@ export function share(part: number, whole: number): string {
 
 /** A cut's reason class (rigor.reason_class) in plain words. */
 export const REASON_WORDS: Record<string, string> = {
-  number: "a number the sources do not carry, or carry beside something else",
+  number: "a number the check could not match to the sources",
   name: "a name the sources do not carry",
   date: "a date or a length of time the sources do not give",
   quotation: "a quotation not found word for word in the sources",

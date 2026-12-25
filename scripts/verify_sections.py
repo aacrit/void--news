@@ -54,7 +54,13 @@ Checks, against the LIVE site (stdlib only, like verify_production.py):
         corrections count equals the ledger (pipeline/editorial/corrections.json)
   ST-04 no em or en dash and no kill-list term in the served prose
   ST-05 the text of no sentence cut at export (build-data/cuts.json) is
-        served: it was wrong, and the page prints the rule and the count only
+        served: the check could not stand behind it, and the page prints the
+        rule and the count only
+  ST-06 the page never says "confirmed wrong" of a cut. The final check cuts
+        what it cannot match to the sources, which is not proof a line was
+        false (its name test was wrong 10 times in 10 where the source could be
+        read, 2026-12-24). F-1's own floor ("on a shipped story is confirmed
+        wrong") is about what shipped and is allowed
 
 Exit 1 on any failure; prints one line per check. Run by verify-production.yml.
 """
@@ -540,7 +546,7 @@ def main(site: str) -> int:
     # TH-01..TH-04 — a published History thesis page, if any.
     check_thesis(base)
 
-    # ST-01..ST-05 — /standards, the accuracy record.
+    # ST-01..ST-06 — /standards, the accuracy record.
     check_standards(base)
 
     return 0 if ok else 1
@@ -817,14 +823,14 @@ def _series_rows() -> list[dict]:
 
 
 def check_standards(base: str) -> None:
-    """ST-01..ST-05 — /standards prints the record, and only the record.
+    """ST-01..ST-06 — /standards prints the record, and only the record.
 
     Run against the live site, this compares the served page with the files
     in the checkout beside this script. The series is keyed by build, so a
     page built from an older edition is compared with that edition's row, not
     with whatever the checkout holds now.
     """
-    codes = ("ST-02", "ST-03", "ST-04", "ST-05")
+    codes = ("ST-02", "ST-03", "ST-04", "ST-05", "ST-06")
     try:
         status, final, doc = fetch(f"{base}/standards/")
     except urllib.error.HTTPError as e:
@@ -909,6 +915,29 @@ def check_standards(base: str) -> None:
     report("ST-05", not leaked,
            f"none of {len(texts)} cut line(s) is served" if not leaked
            else f"{len(leaked)} cut line(s) served: {leaked[0]!r}")
+
+    # ST-06 — a cut is never called "confirmed wrong".
+    called = confirmed_wrong_of_cut(page_text)
+    report("ST-06", not called,
+           "no cut is called confirmed wrong" if not called
+           else f"{len(called)} sentence(s): {called[0][:90]!r}")
+
+
+_CONFIRMED_WRONG = re.compile(r"\bconfirm(?:s|ed)?\s+(?:as\s+)?wrong\b", re.I)
+_F1_FLOOR = re.compile(r"on a shipped story is confirmed wrong", re.I)
+
+
+def confirmed_wrong_of_cut(text: str) -> list[str]:
+    """Sentences of served text that call something "confirmed wrong",
+    except F-1's own floor, which is about what shipped.
+
+    >>> confirmed_wrong_of_cut("At the final check: 6 lines confirmed wrong and cut, from these stories.")
+    ['At the final check: 6 lines confirmed wrong and cut, from these stories.']
+    >>> confirmed_wrong_of_cut("F-1 No number on a shipped story is confirmed wrong. 6 lines the check could not stand behind were cut.")
+    []
+    """
+    sentences = re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", text))
+    return [s for s in sentences if _CONFIRMED_WRONG.search(s) and not _F1_FLOOR.search(s)]
 
 
 def _insecure_hosts() -> set[str]:
