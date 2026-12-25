@@ -837,10 +837,11 @@ async function scenarios(browser) {
     assert(r.gap <= 120, "weekly-cover-no-band", `${r.gap}px between the issue line and the headline`);
   });
 
-  /* A lean count wraps only at its comma. At 768 and 1024 "15 left of centre,
+  /* A count never breaks from its words. At 768 and 1024 "15 left of centre,
      13 / right of centre" broke inside a phrase on most cards (UX audits
-     12-20 and 12-24, F7); each clause is one unbreakable run now, and no run
-     may stick out of its card. */
+     12-20 and 12-24, F7). Each run (a split's clause; a lean's "11 of 34" and
+     its wing words) is unbreakable now, and no run may stick out of its card:
+     whole lean clauses did at 1024, which is why a lean is two runs. */
   for (const width of [768, 1024]) {
     await withPage(browser, { width, route: "/" }, `tally-clauses-whole @${width}`, async (page) => {
       const r = await page.evaluate(() => {

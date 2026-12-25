@@ -752,18 +752,31 @@ export default function Sigil({ data, size = "sm", mode = "facts", instant = fal
       {/* The count behind the word (CEO decision 2, 2026-10-02): "15 of 22
           right" under "Leans right". Same face and size as the source count
           below it; the full sentence is in the aria-label above. */}
-      {/* Each clause is its own unbreakable run, so a line can break only
-          at the comma: "15 left of centre, 13 / right of centre" wrapped mid
-          phrase on 11 of 14 cards at 1024 (UX audits 12-20 and 12-24, F7).
-          The text is unchanged. */}
+      {/* A count never breaks from the words it counts: "15 left of centre,
+          13 / right of centre" wrapped mid phrase on 11 of 14 cards at 1024
+          (UX audits 12-20 and 12-24, F7). Each clause is an unbreakable run,
+          so a split breaks only at its comma; a lean's "11 of 34" and its
+          wing words are two runs, because the whole clause is wider than the
+          lead's mark column at 1024. The text is unchanged. */}
       {tally && (
         <span className="sigil__tally" aria-hidden="true">
-          {tally.short.split(", ").map((clause, i, all) => (
-            <span key={i}>
-              {i > 0 && " "}
-              <span className="sigil__tally-clause">{clause}{i < all.length - 1 ? "," : ""}</span>
-            </span>
-          ))}
+          {tally.short.split(", ").map((clause, i, all) => {
+            const comma = i < all.length - 1 ? "," : "";
+            const share = clause.match(/^(\d+ of \d+) (.+)$/);
+            return (
+              <span key={i}>
+                {i > 0 && " "}
+                {share ? (
+                  <>
+                    <span className="sigil__tally-clause">{share[1]}</span>{" "}
+                    <span className="sigil__tally-clause">{share[2]}{comma}</span>
+                  </>
+                ) : (
+                  <span className="sigil__tally-clause">{clause}{comma}</span>
+                )}
+              </span>
+            );
+          })}
         </span>
       )}
 
