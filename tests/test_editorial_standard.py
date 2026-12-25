@@ -1089,9 +1089,75 @@ def test_e13_name_test_spares_true_shapes() -> None:
           "Stage 2 and only reported against an index")
 
 
+# A4 (2026-12-25): numbers read as they are written, planted both ways. Each
+# row is (label, card sentence, a source that supports it, one that does not).
+WRITTEN_NUMBERS = [
+    ("a clock time gives its hour only",
+     "The closure starts at 10:00 p.m. on Friday.",
+     "The closure starts at 10 p.m. on Friday.",
+     "The closure starts at 9 p.m. on Friday."),
+    ("a clock time's minutes are not asked",
+     "The closure runs from 11:01 p.m. on Friday.",
+     "The closure runs from 11 p.m. on Friday.",
+     "The closure runs from 9 p.m. on Friday."),
+    ("a source's day ordinal is the day",
+     "The outbreak was declared over on November 11.",
+     "The outbreak was declared over on the 11th of November.",
+     "The outbreak was declared over on the 12th of November."),
+    ("a spelled number of ten or more is checked",
+     "Rioters injured forty-three officers.",
+     "Rioters injured 43 officers.",
+     "Rioters injured 34 officers."),
+    ("a source's spelled number confirms a card's digits",
+     "Rioters injured 43 officers.",
+     "Rioters injured forty-three officers.",
+     "Rioters injured thirty-four officers."),
+    ("a spelled mantissa is the number, as a digit one is",
+     "The fund raised fifteen million dollars.",
+     "The fund raised $15 million.",
+     "The fund raised $16 million."),
+    ("twenty,000 is not read as 0",
+     "About twenty,000 people marched.",
+     "About 20,000 people marched.",
+     "About 30,000 people marched."),
+]
+
+
+def test_e13_reads_numbers_as_written() -> None:
+    from pipeline.editorial import standard as std
+    from pipeline.editorial import grounding as G
+
+    def absent(sent, src):
+        return [f.message for f in std.e13_numbers_are_sourced("", sent, src)
+                if "appears in none" in f.message]
+    for label, sent, good, bad in WRITTEN_NUMBERS:
+        assert not absent(sent, good), f"{label}: {absent(sent, good)}"
+        assert absent(sent, bad), f"{label}: the wrong source passed"
+    # Neither side asks what the writer did not write.
+    assert G.numbers_in("at 6:42 p.m. and 6:00 a.m.") == []
+    assert G.numbers_in("twenty seventeen, nineteen forty-eight, seven billion, "
+                        "the twenty-first century, three people") == []
+    assert G.numbers_in("seven billion eight hundred million") == ["7.8"]
+    # A record written before spelled numbers were read cannot confirm their
+    # absence: the card's spelled-only number is not asked of it.
+    rec = G.build_record("c-a4", [{"id": "a1", "url": "https://example.org/1", "title": "t",
+                                   "summary": "", "full_text": "Rioters injured forty-three officers."}],
+                         stage=G.STAGE_PRE)
+    assert rec.get("spelled") is True
+    old = dict(rec)
+    old.pop("spelled")
+    old["numbers"] = [n for n in rec["numbers"] if n != "43"]
+    assert absent("Rioters injured forty-three officers.", G.Verifier(rec)) == []
+    assert absent("Rioters injured forty-three officers.", G.Verifier(old)) == []
+    assert absent("Rioters injured 43 officers.", G.Verifier(old))
+    print("PASS  E-13 reads clock hours, day ordinals and spelled numbers as written, "
+          "both ways")
+
+
 ALL_TESTS = (
     test_csam_gate_reads_the_cluster_not_one_passing_mention,
     test_e13_name_test_spares_true_shapes,
+    test_e13_reads_numbers_as_written,
     test_e13_catches_a_fabricated_number,
     test_e13_appositive_age_is_attached_to_its_name,
     test_e13_title_case_head_is_not_one_long_name,

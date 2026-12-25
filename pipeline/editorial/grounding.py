@@ -249,8 +249,14 @@ _UNITS = (
     # energy, power, data: 30GW, 40MW, 12kWh, 64GB
     "|kwh|mwh|gwh|twh|kw|mw|gw|tw|gb|tb"
 )
-_PLAIN_NUM = r"\b\d[\d,]*(?:\.\d+)?\b"
-_GLUED_NUM = (r"(?<!\d[.,])\b\d[\d,]*(?:\.\d+)?"
+# Read as written (A4, 2026-12-25). A clock time gives its hour only:
+# "11:01 p.m." asked the sources for 1 and "6:42 p.m." for 42, and "6:00 a.m."
+# for 0, so true times were cut as numbers in no source. The minutes after a
+# colon are not read, on the card or in the sources. A digit run glued to a
+# comma after a letter ("twenty,000", a writer's garble) is not read as 0.
+_NOT_AFTER = r"(?<!\d:)(?<![A-Za-z],)"
+_PLAIN_NUM = _NOT_AFTER + r"\b\d[\d,]*(?:\.\d+)?\b"
+_GLUED_NUM = (_NOT_AFTER + r"(?<!\d[.,])\b\d[\d,]*(?:\.\d+)?"
               r"(?=(?i:" + _UNITS + r")[\u00b2\u00b3]?\b)")
 _PLAIN_NUM_RE = re.compile(_PLAIN_NUM)
 # Glued first: tried second, "3.5m" would be taken by the plain read as the
@@ -293,14 +299,149 @@ def norm_number(raw: str) -> str | None:
     return None
 
 
-def numbers_in(text: str) -> list[str]:
-    """Numbers in scope, normalised. `standard._numbers` is this function."""
+def _digit_numbers(text: str) -> set[str]:
     out = set()
     for m in _NUM_RE.finditer(text or ""):
         n = norm_number(m.group(0))
         if n is not None:
             out.add(n)
+    return out
+
+
+# A day written as an ordinal is the day (A4, 2026-12-25). A source that wrote
+# "the 11th of November" carried no 11, so the Kenya card's "November 11" was
+# cut as a number in no source. Only beside a month: "11th" alone is an
+# ordinal, which E-19 reads, and "19th-century" is no date.
+_MONTHS = (r"(?:January|February|March|April|May|June|July|August|September|"
+           r"October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)")
+_DAY_ORDINAL_RE = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)\s+(?:of\s+)?" + _MONTHS + r"\b"
+    r"|\b" + _MONTHS + r"\.?\s+(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)\b", re.I)
+
+
+def day_ordinals_in(text: str) -> set[str]:
+    """Days of the month written as ordinals beside a month, in scope (10-31)."""
+    out = set()
+    for m in _DAY_ORDINAL_RE.finditer(text or ""):
+        n = norm_number(m.group(1) or m.group(2))
+        if n is not None and 10 <= int(n) <= 31:
+            out.add(n)
+    return out
+
+
+# Numbers spelled out, ten or more (A4, 2026-12-25; 12-20 plan A3).
+# "forty-three injured officers" was never read, so a spelled figure on a
+# card was never checked. Read on both sides, so a source that spells a
+# number confirms a card that spells it or writes it in digits. Scope, to
+# read nothing twice and nothing wrong:
+#   - under ten is out, as a lone digit is ("three people died");
+#   - a year shape is out ("twenty seventeen" is 2017, not 37; "nineteen
+#     forty-eight"): a tens or teen word followed by a tens or teen word;
+#   - before million, billion or trillion the MANTISSA is the number, as
+#     "$15 million" is read as 15: "fifteen million" is 15, "seven billion
+#     eight hundred million" is 7.8, and a single-digit mantissa ("seven
+#     billion") is out, like "$7 billion";
+#   - "twenty,000" (a garble of 20,000) is 20000;
+#   - a run that ends in an ordinal word is out ("twenty-first").
+_SP_UNITS = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve "
+    "thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split())}
+_SP_TENS = {w: 10 * (i + 2) for i, w in enumerate(
+    "twenty thirty forty fifty sixty seventy eighty ninety".split())}
+_SP_BIG = {"million": 10 ** 6, "billion": 10 ** 9, "trillion": 10 ** 12}
+_SP_ORDINAL_TAIL = frozenset(
+    "first second third fourth fifth sixth seventh eighth ninth".split())
+_SP_TOKEN = re.compile(r"[A-Za-z]+|,000(?:,000)*\b|\S")
+
+
+def _spelled_runs(text: str):
+    """(value, scale) for each spelled cardinal run; with a big scale
+    (million and up) the value is the mantissa in that scale."""
+    toks = [t.lower() for t in _SP_TOKEN.findall((text or "").replace("-", " "))]
+    i = 0
+    while i < len(toks):
+        if toks[i] not in _SP_UNITS and toks[i] not in _SP_TENS:
+            i += 1
+            continue
+        start = i
+        total = current = 0
+        big = 0
+        big_total = 0.0
+        prev = None
+        year = False
+        while i < len(toks):
+            w = toks[i]
+            kind = ("teen" if w in _SP_UNITS and _SP_UNITS[w] >= 10 else
+                    "unit" if w in _SP_UNITS else "tens" if w in _SP_TENS else None)
+            if kind:
+                if prev in ("teen", "tens") and kind in ("teen", "tens"):
+                    year = True
+                if prev == "unit" or (prev == "teen" and kind == "unit"):
+                    break
+                current += _SP_UNITS.get(w, _SP_TENS.get(w, 0))
+                prev = kind
+            elif w == "hundred" and prev in ("unit", "teen", "tens"):
+                current = (current or 1) * 100
+                prev = "scale"
+            elif w == "thousand" and prev:
+                total += (current or 1) * 1000
+                current = 0
+                prev = "scale"
+            elif w in _SP_BIG and prev:
+                part = total + current
+                if not big:
+                    big, big_total = _SP_BIG[w], float(part)
+                else:
+                    big_total += part * _SP_BIG[w] / big
+                total = current = 0
+                prev = "scale"
+            elif (w == "and" and prev == "scale" and i + 1 < len(toks)
+                  and (toks[i + 1] in _SP_UNITS or toks[i + 1] in _SP_TENS)):
+                prev = "and"
+            elif w.startswith(",000") and prev in ("unit", "teen", "tens"):
+                current *= 1000 ** w.count(",000")
+                i += 1
+                break
+            else:
+                break
+            i += 1
+        # "the twenty-first century" is an ordinal, not twenty.
+        if year or (i < len(toks) and toks[i] in _SP_ORDINAL_TAIL):
+            continue
+        if big:
+            yield big_total + (total + current) / big, big
+        else:
+            yield float(total + current), 1
+
+
+def spelled_numbers_in(text: str) -> set[str]:
+    """Spelled cardinals of ten or more (see above), as `norm_number` strings."""
+    out = set()
+    for value, big in _spelled_runs(text):
+        if value < 10 and (big == 1 or value == int(value)):
+            continue
+        raw = (str(int(value)) if value == int(value)
+               else f"{value:.6f}".rstrip("0").rstrip("."))
+        n = norm_number(raw)
+        if n is not None:
+            out.add(n)
+    return out
+
+
+def numbers_in(text: str) -> list[str]:
+    """Numbers in scope, normalised. `standard._numbers` is this function."""
+    out = _digit_numbers(text) | day_ordinals_in(text) | spelled_numbers_in(text)
     return sorted(out, key=lambda s: (len(s), s))
+
+
+def written_numbers_in(text: str) -> set[str]:
+    """Numbers in scope that `text` writes ONLY as words or as a day ordinal.
+
+    A record built before 2026-12-25 never read these in its sources (its
+    `spelled` flag is absent), so against such a record a card's spelled-only
+    number cannot be confirmed absent and is not asked.
+    """
+    return set(numbers_in(text)) - _digit_numbers(text)
 
 
 def glued_numbers_in(text: str) -> set[str]:
@@ -312,7 +453,7 @@ def glued_numbers_in(text: str) -> set[str]:
     """
     plain = {n for m in _PLAIN_NUM_RE.finditer(text or "")
              if (n := norm_number(m.group(0))) is not None}
-    return set(numbers_in(text)) - plain
+    return _digit_numbers(text) - plain
 
 
 # Ordinals, second to tenth, in words or digits ("third", "3rd"). Recorded
@@ -641,6 +782,9 @@ def build_record(cluster_id: str, articles: list[dict[str, Any]],
         # Numbers glued to a unit ("30km") are indexed (2026-12-07). A record
         # without this key predates that and cannot confirm their absence.
         "units": True,
+        # Numbers spelled out and day ordinals are read (2026-12-25). A record
+        # without this key cannot confirm the absence of a spelled number.
+        "spelled": True,
         "quotes": {
             "shingleWords": SHINGLE_WORDS,
             "bits": bits,
@@ -722,7 +866,7 @@ class Verifier:
     """
 
     __slots__ = ("numbers", "_bloom", "_size", "truncated", "present",
-                 "_ctx", "_junc", "decimals", "ordinals", "units")
+                 "_ctx", "_junc", "decimals", "ordinals", "units", "spelled")
 
     def __init__(self, record: dict[str, Any] | None):
         self.present = bool(record)
@@ -739,6 +883,8 @@ class Verifier:
         self.ordinals = set(rec["ordinals"]) if "ordinals" in rec else None
         # False for a record that predates glued-unit numbers ("30km").
         self.units = bool(rec.get("units"))
+        # False for a record that predates spelled numbers and day ordinals.
+        self.spelled = bool(rec.get("spelled"))
 
     @property
     def contexts(self) -> bool:
@@ -782,7 +928,7 @@ class TextIndex:
 
     __slots__ = ("numbers", "_folded", "_pairs", "_junc", "truncated",
                  "present", "decimals", "contexts", "punctuation", "ordinals",
-                 "units", "num_sentences")
+                 "units", "spelled", "num_sentences")
 
     def __init__(self, text: str):
         text = text or ""
@@ -810,6 +956,7 @@ class TextIndex:
         self.contexts = True
         self.punctuation = True
         self.units = True
+        self.spelled = True
 
     def has_number(self, n: str) -> bool:
         return str(n) in self.numbers

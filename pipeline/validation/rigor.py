@@ -360,7 +360,7 @@ def audit_cluster(c: dict, build: pathlib.Path, fresh: bool | None) -> dict:
         findings += audit_text("", p, v, where=f"point {i}", state=state, point=True)
     return {"id": cid, "state": state, "stage": (rec or {}).get("stage"),
             "format": (rec or {}).get("format"), "units": bool((rec or {}).get("units")),
-            "findings": findings}
+            "spelled": bool((rec or {}).get("spelled")), "findings": findings}
 
 
 def run_counters(build: pathlib.Path, built_at: str | None) -> dict | None:
@@ -465,16 +465,23 @@ def onair_sentences(script: str) -> list[str]:
     return out
 
 
-def _unit_blind(sent: str, a: set[str]) -> bool:
-    """A sentence whose only anchor is a number written glued to a unit
-    ("30km"): a record from before 2026-12-07 did not index those, so E-13
-    does not ask it of such a record, and the sentence is not checked."""
+def _unit_blind(sent: str, a: set[str], units: bool = False,
+                spelled: bool = True) -> bool:
+    """A sentence whose only anchor is a number the record could not read:
+    glued to a unit ("30km") on a record from before 2026-12-07, or spelled
+    out ("forty-three") on one from before 2026-12-25. E-13 does not ask it
+    of such a record, so the sentence is not checked."""
     G, _, _ = _mods()
-    return a == {"number"} and not (set(G.numbers_in(sent)) - G.glued_numbers_in(sent))
+    left = set(G.numbers_in(sent))
+    if not units:
+        left -= G.glued_numbers_in(sent)
+    if not spelled:
+        left -= G.written_numbers_in(sent)
+    return a == {"number"} and not left
 
 
 def _tally(sents: list[str], types: tuple[str, ...], spoken: bool,
-           checked: bool, units: bool = True) -> dict:
+           checked: bool, units: bool = True, spelled: bool = True) -> dict:
     n = anch = chk = 0
     by: dict[str, int] = {}
     for s in sents:
@@ -482,7 +489,7 @@ def _tally(sents: list[str], types: tuple[str, ...], spoken: bool,
         a = anchors(s, spoken) & set(types)
         if a:
             anch += 1
-            if checked and (units or spoken or not _unit_blind(s, a)):
+            if checked and (spoken or not _unit_blind(s, a, units, spelled)):
                 chk += 1
             for t in a:
                 by[t] = by.get(t, 0) + 1
@@ -512,6 +519,7 @@ def card_coverage(shipped: list[dict], audit: dict) -> dict[str, dict]:
     _, std, _ = _mods()
     state = {r["id"]: r["state"] for r in audit["cards"]}
     units = {r["id"]: r.get("units", True) for r in audit["cards"]}
+    spelled = {r["id"]: r.get("spelled", True) for r in audit["cards"]}
     out = {"card_headline": {"sentences": 0, "anchored": 0, "checked": 0},
            "card_summary": {"sentences": 0, "anchored": 0, "checked": 0},
            "points": {"sentences": 0, "anchored": 0, "checked": 0}}
@@ -519,14 +527,15 @@ def card_coverage(shipped: list[dict], audit: dict) -> dict[str, dict]:
     for c in shipped:
         ok = state.get(c.get("id")) == CONFIRMABLE
         u = units.get(c.get("id"), True)
-        _add(out["card_headline"], _tally([c.get("title") or ""], CARD_ANCHORS, False, ok, u))
+        sp = spelled.get(c.get("id"), True)
+        _add(out["card_headline"], _tally([c.get("title") or ""], CARD_ANCHORS, False, ok, u, sp))
         _add(out["card_summary"], _tally(std.sentences(c.get("summary") or ""),
-                                         CARD_ANCHORS, False, ok, u))
+                                         CARD_ANCHORS, False, ok, u, sp))
         for p in points_of(c):
             if is_machine_point(p):
                 machine += 1
                 continue
-            _add(out["points"], _tally(std.sentences(p), CARD_ANCHORS, False, ok, u))
+            _add(out["points"], _tally(std.sentences(p), CARD_ANCHORS, False, ok, u, sp))
     for k in out:
         _finish(out[k])
         out[k]["anchorTypes"] = list(CARD_ANCHORS)

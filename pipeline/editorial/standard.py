@@ -698,11 +698,19 @@ def _numbers(text: str) -> set[str]:
 # that wrote "30km", so against it a card's glued-only number cannot be
 # confirmed absent and is not asked. Evidence without the flag (a stand-in
 # object) is treated as able to answer, as for decimals.
+#
+# Read as written (A4, 2026-12-25): a clock time gives its hour, a day ordinal
+# beside a month is the day, and a number spelled out of ten or more is read
+# (grounding.numbers_in, the same function on both sides). A record written
+# before that read no spelled number in its sources, so against it a card's
+# spelled-only number is not asked, exactly as for glued units.
 def _checkable_numbers(text: str, ev) -> set[str]:
     nums = _numbers(text)
-    if getattr(ev, "units", True):
-        return nums
-    return nums - _grounding.glued_numbers_in(text)
+    if not getattr(ev, "units", True):
+        nums -= _grounding.glued_numbers_in(text)
+    if not getattr(ev, "spelled", True):
+        nums -= _grounding.written_numbers_in(text)
+    return nums
 
 
 _DEFINITE = re.compile(r"\bthe\s+([a-z]+)\b")
@@ -994,7 +1002,9 @@ def e17_numbers_are_attached(title: str, summary: str, sources) -> list[Finding]
         words = {w for w in _grounding.context_words(sent)}
         if not words:
             continue
-        for n in sorted(_checkable_numbers(sent, ev)):
+        # A spelled number has no context pairs in the index (they are read
+        # per digit token), so this advisory question is not asked of one.
+        for n in sorted(_checkable_numbers(sent, ev) - _grounding.written_numbers_in(sent)):
             if not ev.has_number(n):
                 continue
             if not any(ev.has_pair(n, w) for w in words):
