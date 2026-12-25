@@ -918,6 +918,16 @@ async function scenarios(browser) {
       assert(low.length === 0, "bench-tally-contrast",
         low.length ? low.slice(0, 4).map((r) => `tally "${r.text}" ${r.ratio}:1 (${r.raw}) at opacity ${r.op}`).join("; ")
                    : `${tallies.length} tallies, lowest ${Math.min(...tallies.map((r) => r.ratio))}:1`);
+
+      /* The rigor bar's track: a non-text boundary, so 3:1 (WCAG 1.4.11). At
+         --border-subtle it was 1.08:1 in light and the bar read as a dash
+         (N6). The track is drawn in currentColor, so its colour is measured. */
+      const tracks = await page.evaluate(contrastRows, ".bias-snapshot__bar");
+      if (tracks.length) {
+        const faint = tracks.filter((r) => r.ratio < 3);
+        assert(faint.length === 0, "rigor-bar-track",
+          faint.length ? `track ${faint[0].ratio}:1 (${faint[0].raw})` : `${tracks.length} track(s), lowest ${Math.min(...tracks.map((r) => r.ratio))}:1`);
+      }
     });
   }
 

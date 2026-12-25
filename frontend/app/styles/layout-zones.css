@@ -231,8 +231,15 @@
 .bias-snapshot__bar {
   display: inline-block;
   width: 32px;
-  height: 4px;
-  background: var(--border-subtle);
+  height: 6px;
+  /* A hollow gauge, not a dash. The track was --border-subtle, 1.08:1 on the
+     light paper and 1.43:1 on the dark, so only the fill showed and the bar
+     read as a dash glyph in a product that bans dashes (UX audit 2026-12-24,
+     N6). The track is a 1px outline in currentColor (--fg-tertiary, 5:1 and
+     6:1), which the headless rigor-bar-track check measures as a colour. */
+  color: var(--fg-tertiary);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px currentColor;
   border-radius: var(--radius-md);
   overflow: hidden;
   vertical-align: middle;
