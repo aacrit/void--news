@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useAudio, type EpisodeMeta } from "./AudioProvider";
-import { episodeFromBrief, sameEpisode } from "../lib/episode";
+import { episodeFromBrief, episodeMinutes, sameEpisode } from "../lib/episode";
 import { hapticLight, hapticMicro } from "../lib/haptics";
 import { splitBriefParagraphs } from "../lib/briefText";
 import { isUnverified } from "../lib/verification";
@@ -126,7 +126,7 @@ export default function OnAirPage() {
      position on today's seek bar would be a second kind of lie. */
   const currentTime = owns ? a.currentTime : 0;
   const progress = displayDuration > 0 ? (currentTime / displayDuration) * 100 : 0;
-  const durationMin = displayDuration ? Math.ceil(displayDuration / 60) : null;
+  const durationMin = episodeMinutes(displayDuration);
 
   const opinionStart = brief?.opinion_start_seconds ?? null;
   const opinionPct =
@@ -553,7 +553,7 @@ export default function OnAirPage() {
                             </span>
                             <span className="onair__ep-meta">
                               {ep.audio_duration_seconds
-                                ? `${Math.round(ep.audio_duration_seconds / 60)} min`
+                                ? `${episodeMinutes(ep.audio_duration_seconds)} min`
                                 : ""}
                               {current ? " · Now playing" : ""}
                             </span>

@@ -178,3 +178,13 @@ export function mayTakeOver(
   if (sameEpisode(nowPlaying, target)) return false;
   return !isPlaying;
 }
+
+/** An episode's length in whole minutes, the one rounding every surface uses.
+ *  The On Air header and panel used Math.ceil and the episode list Math.round,
+ *  so one 660.8 s file was "12 min" in the header, "11 min" in the list and
+ *  11:00 on the scrubber (UX audits 2026-12-20 and 12-24, F15). Nearest
+ *  minute, never under 1; null when the length is unknown. */
+export function episodeMinutes(seconds: number | null | undefined): number | null {
+  if (typeof seconds !== "number" || !Number.isFinite(seconds) || seconds <= 0) return null;
+  return Math.max(1, Math.round(seconds / 60));
+}

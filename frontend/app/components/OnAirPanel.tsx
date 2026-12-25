@@ -20,6 +20,7 @@ import {
 } from "../lib/chapters";
 import { useTodayUTC } from "../lib/useTodayUTC";
 import { opinionLensLabel } from "../lib/opinionLens";
+import { episodeMinutes } from "../lib/episode";
 
 /* ---------------------------------------------------------------------------
    OnAirPanel: the player opens where the reader is.
@@ -294,7 +295,7 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
 
   const displayDuration = nowPlaying.durationSeconds || duration;
   const progress = displayDuration > 0 ? (currentTime / displayDuration) * 100 : 0;
-  const durationMin = displayDuration ? Math.ceil(displayDuration / 60) : null;
+  const durationMin = episodeMinutes(displayDuration);
   const marks = chapterMarks(chapters, displayDuration);
 
   /* Everything the panel says comes off the loaded episode. Only the daily
@@ -600,7 +601,7 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
                       /* Against the LOADED episode, not the daily brief: the
                          row that is playing must be the one marked. */
                       const isCurrent = !!ep.audio_url && nowPlaying.audioUrl === ep.audio_url;
-                      const epDuration = ep.audio_duration_seconds ? Math.ceil(ep.audio_duration_seconds / 60) : null;
+                      const epDuration = episodeMinutes(ep.audio_duration_seconds);
                       return (
                         <button
                           key={ep.id}
