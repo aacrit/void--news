@@ -6977,6 +6977,10 @@ a.hist-record__figure-name:hover {
   background: var(--hist-account-color, var(--hist-accent));
 }
 .hist-hr-turn__name-link {
+  /* A 24px box (it measured 19, F14). */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-family: var(--font-meta);
   font-size: var(--text-sm);
   font-weight: 600;

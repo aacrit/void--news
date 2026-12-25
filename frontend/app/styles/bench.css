@@ -768,6 +768,12 @@
 .bench__mark::after {
   content: "";
   position: absolute;
-  inset: -2px;
+  /* At least 24px, centred on the mark: on a phone a busy story packs marks
+     at 12px, and 2px a side left a 16px target (UX audit 2026-12-24, F14). */
+  left: 50%;
+  top: 50%;
+  width: max(calc(100% + 4px), 24px);
+  height: max(calc(100% + 4px), 24px);
+  transform: translate(-50%, -50%);
   border-radius: 50%;
 }

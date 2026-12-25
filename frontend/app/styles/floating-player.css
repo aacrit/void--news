@@ -782,7 +782,9 @@ body:has(.mms--open) .fp {
 }
 
 .fp__seek-input {
-  position: absolute; inset: 0; width: 100%; height: 100%;
+  /* At least 24px tall, centred on the bar (it measured 20, F14). */
+  position: absolute; left: 0; top: 50%; width: 100%; height: max(100%, 24px);
+  transform: translateY(-50%);
   cursor: pointer; margin: 0; z-index: 2;
   -webkit-appearance: none; appearance: none; background: transparent;
   opacity: 0;

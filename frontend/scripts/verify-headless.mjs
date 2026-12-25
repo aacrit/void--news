@@ -781,6 +781,46 @@ async function scenarios(browser) {
     assert(bad.length === 0 && read + outletOnly === n, "bench-mark-shows-work",
       bad.length ? bad.slice(0, 3).join("; ") : `${n} marks: ${read} show baseline plus shift, ${outletOnly} placed from the outlet alone`);
   });
+  /* 24px targets on a phone (WCAG 2.5.8). Each of these measured under 24 at
+     390 (UX audits 12-20 and 12-24, F14). A target's size is its own box or an
+     absolutely placed ::before/::after hit area, whichever is larger. */
+  {
+    const TAP = [".bench__mark", ".audio-prog__open", ".press-copy", ".fp__seek-input", ".meth__skip-link",
+      ".hist-hr-turn__name-link", ".more-stories__link", ".coverage__headline"];
+    const story = dynamicRoutes().find((r) => r.startsWith("/story/"));
+    const routes = ["/", "/audio/", "/sources/", ...(story ? [story] : []),
+      ...(existsSync(join(OUT, "history/apartheid/index.html")) ? ["/history/apartheid/"] : [])];
+    for (const route of routes) {
+      await withPage(browser, { width: 390, route }, `tap-targets-24 ${route}`, async (page) => {
+        await page.waitForTimeout(600);
+        const r = await page.evaluate((sels) => {
+          const small = [];
+          let n = 0;
+          for (const sel of sels) {
+            for (const el of document.querySelectorAll(sel)) {
+              const b = el.getBoundingClientRect();
+              if (b.width === 0 || b.height === 0) continue;
+              n += 1;
+              let w = b.width, h = b.height;
+              for (const ps of ["::before", "::after"]) {
+                const cs = getComputedStyle(el, ps);
+                if (cs.content && cs.content !== "none" && cs.position === "absolute") {
+                  w = Math.max(w, parseFloat(cs.width) || 0);
+                  h = Math.max(h, parseFloat(cs.height) || 0);
+                }
+              }
+              if (Math.min(w, h) < 23.5) small.push(`${sel} ${Math.round(w)}x${Math.round(h)}`);
+            }
+          }
+          return { n, small };
+        }, TAP);
+        if (r.n === 0) { skip("tap-targets-24", `none of the measured controls on ${route}`); return; }
+        assert(r.small.length === 0, "tap-targets-24",
+          r.small.length ? `${r.small.length} under 24px: ${[...new Set(r.small)].slice(0, 4).join("; ")}` : `${r.n} targets, all at least 24px`);
+      });
+    }
+  }
+
   /* The Weekly's type cover on a phone: no blank band. With no photograph the
      cover kept 88svh and pushed the headline under a 292px empty band at 390
      (UX audits 12-20 and 12-24, F11). The gap from the issue line to the

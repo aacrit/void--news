@@ -729,6 +729,8 @@ html[data-fv-seen] .fv-note {
 }
 .more-stories__link {
   display: block;
+  /* A 24px target (WCAG 2.5.8): one line measured 18px (F14). */
+  padding-block: 3px;
   font-family: var(--font-editorial);
   font-size: var(--text-base);
   font-weight: 600;

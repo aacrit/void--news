@@ -1050,6 +1050,8 @@
   color: var(--fg-secondary);
   text-decoration: none;
   min-width: 0;
+  /* A 24px target (WCAG 2.5.8): one line measured 17px (F14). */
+  padding-block: 4px;
 }
 
 a.coverage__headline:hover {

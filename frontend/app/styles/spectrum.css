@@ -1146,6 +1146,10 @@
 }
 
 .meth__skip-link {
+  /* A 24px box (it measured 17 as an inline run, F14). */
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-family: var(--font-meta);
   font-size: var(--text-xs);
   color: var(--fg-tertiary);
