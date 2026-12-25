@@ -736,6 +736,10 @@ def review_bench(supabase, candidate_ids: list[str],
             _fixed, _cuts = repair_card(_regen["summary"] or "", src,
                                         title=_regen["title"] or "")
             if _cuts and _fixed.strip():
+                # Counted with their reasons: /standards printed 24 cut by
+                # reason against 22 cut on 2026-12-24 (and 18 against 15 on
+                # 12-20) because these were reasoned and never counted.
+                out["cut_sentences"] += len(_cuts)
                 _rigor_reasons(out["cuts_by_reason"], _cuts)
                 result["summary"] = _fixed
                 recheck = std.validate_candidate(

@@ -468,6 +468,59 @@ check("a plain figure beside it is still checked against an older record",
       rigor._tally(["Troops held 30 km, a 30km stretch."], rigor.CARD_ANCHORS,
                    False, True, False)["checked"] == 1)
 
+_spelled = "Rioters injured forty-three officers."
+check("a spelled figure of ten or more is a number anchor (A4)",
+      rigor.anchors(_spelled) == {"number"})
+check("against a record that read spelled numbers it is checked; against an older "
+      "one it is anchored and not checked",
+      rigor._tally([_spelled], rigor.CARD_ANCHORS, False, True, True, True)["checked"] == 1
+      and rigor._tally([_spelled], rigor.CARD_ANCHORS, False, True, True, False)["checked"] == 0)
+
+# ===================================================================== A5
+# Every cut is counted where its reason is (A5, 2026-12-25). /standards printed
+# 24 sentences cut by reason against 22 cut on 2026-12-24, and 18 against 15
+# on 12-20: Stage 2 reasoned the cuts on a regenerated card and never counted
+# them. Asserted two ways: in the source, every reason tally in Stage 2 sits
+# beside a count of the same cuts; in the committed run counters, for Stage 2,
+# the brief and On Air, the reasons sum to the count.
+print("\n-- A5: cuts by reason sum to the cuts")
+import re as _re  # noqa: E402
+_s2 = (ROOT / "pipeline" / "editorial" / "stage2.py").read_text(encoding="utf-8")
+def _unpaired_tallies(src: str) -> list[str]:
+    """Reason tallies in Stage 2 with no count of the same cuts within 4 lines."""
+    lines = src.split("\n")
+    out = []
+    for i, line in enumerate(lines):
+        m = _re.search(r'_rigor_reasons\(out\["cuts_by_reason"\], (\w+)\)', line)
+        if not m:
+            continue
+        near = "\n".join(lines[max(0, i - 4):i + 5])
+        if f'out["cut_sentences"] += len({m.group(1)})' not in near:
+            out.append(f"line {i + 1}: {m.group(1)}")
+    return out
+
+
+check("stage2: every reason tally is beside a count of the same cuts",
+      "_rigor_reasons(out" in _s2 and not _unpaired_tallies(_s2), str(_unpaired_tallies(_s2)))
+_planted = _s2.replace('                out["cut_sentences"] += len(_cuts)\n', "", 1)
+check("(planted) the 2026-12-24 shape, a regenerated card's cuts reasoned and not "
+      "counted, is caught", _planted != _s2 and bool(_unpaired_tallies(_planted)))
+# The one run committed before this fix (2026-12-24, 24 against 22) is the
+# defect itself: reported, and the next run replaces it.
+_PRE_A5 = "2026-12-24T12:44:46Z"
+_run = rigor._load(rigor.BUILD / rigor.RUN_NAME) or {}
+for _sec in ("stage2", "brief", "onair"):
+    _x = _run.get(_sec) or {}
+    if "cut_sentences" not in _x:
+        continue
+    _ok = sum((_x.get("cuts_by_reason") or {}).values()) == _x["cut_sentences"]
+    if not _ok and _sec == "stage2" and _run.get("startedAt") == _PRE_A5:
+        warnings.append(f"rigor-run.json {_sec}: {_x['cuts_by_reason']} against "
+                        f"{_x['cut_sentences']} cut, the pre-A5 run; the next run replaces it")
+        continue
+    check(f"rigor-run.json {_sec}: cuts by reason sum to cut_sentences", _ok,
+          f"{_x.get('cuts_by_reason')} against {_x.get('cut_sentences')}")
+
 # ===================================================================== this run
 print("\n-- the floors on the committed data")
 real = rigor.compute()
