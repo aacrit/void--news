@@ -1,0 +1,140 @@
+{
+ "collected_at": "2026-12-25T16:00:20Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16393173/Prince-George-13-towers-siblings-joins-Princess-Charlotte-Prince-Louis-Christmas-Day-service-Sandringham.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Prince George, 13, towers over his siblings at Sandringham Christmas service - as William tells royal fan his son is 'catching up' to his 6'3\" height",
+      "published": "Fri, 25 Dec 2026 15:33:07 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/prince-george-towers-over-charlotte-38012607",
+      "title": "Prince George towers over Charlotte and Louis as he walks to Christmas service with William",
+      "published": "Fri, 25 Dec 2026 13:40:15 +0000"
+     }
+    },
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16394051/Jess-Wright-Christmas-emotional-son-Presley-heart-condition.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Jess Wright reveals Christmas is 'overwhelming and emotional' as son Presley, four, battles rare and incurable heart condition",
+      "published": "Fri, 25 Dec 2026 14:16:28 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/jess-wrights-painful-emotional-medical-38012474",
+      "title": "Jess Wright's painful and 'emotional' medical update on son Presley, 4, after Christmas agony",
+      "published": "Fri, 25 Dec 2026 13:03:39 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16394063/Christmas-Number-1-Wham-anniversary-George-Michael-death.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Last Christmas is Christmas Number 1! Wham! make history as single lands top spot for a third time - on tenth anniversary of George Michael's death",
+      "published": "Fri, 25 Dec 2026 15:08:47 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/george-michael-christmas-number-one-38012951",
+      "title": "Wham! secure poignant Christmas number one on 10th anniversary of George Michael’s death",
+      "published": "Fri, 25 Dec 2026 15:11:52 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 90,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/defense-news/article-919347",
+      "title": "Gaza hostage Tamir Nimrodi was likely killed during airstrike on Hamas terrorists, IDF tells family",
+      "published": "Fri, 25 Dec 2026 06:14:44 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-security/2026-12-25/ty-article/.premium/idf-probe-finds-hostage-likely-killed-in-gaza-airstrike-two-days-after-october-7/000001a2-ac03-d5f3-a9f3-bfb35f4b0000",
+      "title": "IDF probe finds hostage Tamir Nimrodi was likely killed in Gaza airstrike two days after Oct. 7 abduction",
+      "published": "Fri, 25 Dec 2026 10:00:59 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkish-man-linked-to-erdogan-backed-network-sought-in-indian-counterterrorism-probe/",
+      "title": "Turkish man linked to Erdogan-backed network sought in Indian counterterrorism probe",
+      "published": "Sun, 20 Dec 2026 23:05:07 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 308,
+    "left": 10
+   }
+  }
+ }
+}
