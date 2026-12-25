@@ -781,6 +781,34 @@ async function scenarios(browser) {
     assert(bad.length === 0 && read + outletOnly === n, "bench-mark-shows-work",
       bad.length ? bad.slice(0, 3).join("; ") : `${n} marks: ${read} show baseline plus shift, ${outletOnly} placed from the outlet alone`);
   });
+  /* A lean count wraps only at its comma. At 768 and 1024 "15 left of centre,
+     13 / right of centre" broke inside a phrase on most cards (UX audits
+     12-20 and 12-24, F7); each clause is one unbreakable run now, and no run
+     may stick out of its card. */
+  for (const width of [768, 1024]) {
+    await withPage(browser, { width, route: "/" }, `tally-clauses-whole @${width}`, async (page) => {
+      const r = await page.evaluate(() => {
+        const clauses = [...document.querySelectorAll(".sigil__tally-clause")];
+        const broken = clauses.filter((c) => {
+          const lines = new Set([...c.getClientRects()].map((x) => Math.round(x.top)));
+          return lines.size > 1;
+        }).map((c) => c.textContent);
+        const outside = clauses.filter((c) => {
+          const card = c.closest(".story-card, .lead-story, .msc");
+          if (!card) return false;
+          const a = c.getBoundingClientRect(), b = card.getBoundingClientRect();
+          return a.right > b.right + 1 || a.left < b.left - 1;
+        }).map((c) => c.textContent);
+        return { n: clauses.length, broken, outside };
+      });
+      if (!assert(r.n > 0, "tally-clauses-present", "the cards print lean counts")) return;
+      assert(r.broken.length === 0 && r.outside.length === 0, "tally-clauses-whole",
+        r.broken.length || r.outside.length
+          ? `broken: ${r.broken.slice(0, 3).join(" | ")}; outside the card: ${r.outside.slice(0, 3).join(" | ")}`
+          : `${r.n} clauses, each on one line inside its card`);
+    });
+  }
+
   /* Every lean label on the feed clears AA against the paper it sits on.
      The bias tokens are tuned to clear it at FULL strength and nothing more
      (--bias-far-right is 4.7:1 on the dark paper), so any opacity fade on the

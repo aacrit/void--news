@@ -752,8 +752,19 @@ export default function Sigil({ data, size = "sm", mode = "facts", instant = fal
       {/* The count behind the word (CEO decision 2, 2026-10-02): "15 of 22
           right" under "Leans right". Same face and size as the source count
           below it; the full sentence is in the aria-label above. */}
+      {/* Each clause is its own unbreakable run, so a line can break only
+          at the comma: "15 left of centre, 13 / right of centre" wrapped mid
+          phrase on 11 of 14 cards at 1024 (UX audits 12-20 and 12-24, F7).
+          The text is unchanged. */}
       {tally && (
-        <span className="sigil__tally" aria-hidden="true">{tally.short}</span>
+        <span className="sigil__tally" aria-hidden="true">
+          {tally.short.split(", ").map((clause, i, all) => (
+            <span key={i}>
+              {i > 0 && " "}
+              <span className="sigil__tally-clause">{clause}{i < all.length - 1 ? "," : ""}</span>
+            </span>
+          ))}
+        </span>
       )}
 
       {/* The count, named: outlets that covered the story. Decoration to a

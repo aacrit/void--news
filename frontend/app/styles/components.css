@@ -617,6 +617,11 @@
   white-space: normal;
 }
 
+/* It wraps at the comma only: each clause is one run (Sigil.tsx). */
+.sigil__tally-clause {
+  white-space: nowrap;
+}
+
 /* The lead's mark sits in a column beside the head; the count must not widen
    that column into the headline. */
 .lead-story__headline .sigil__tally {
