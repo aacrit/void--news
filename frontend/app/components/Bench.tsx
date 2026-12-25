@@ -662,14 +662,19 @@ export default function Bench({
         )}
         <p className="bench__count">
           {total} {total === 1 ? "source" : "sources"} placed
+          {/* A subset of the placed, so it sits in brackets beside them: as a
+              sibling in the dotted list the line read as a sum ("39 placed ·
+              15 from headlines only · 13 not measured · 2 state-affiliated"
+              made 69 against 54 sources, UX audits 12-20 and 12-24, F8).
+              Placed, not measured and state-affiliated do add up. */}
+          {!stored && headlineOnly > 0 && (
+            <span className="bench__unscored">
+              {" "}({headlineOnly} from the headline only)
+            </span>
+          )}
           {listed && (
             <span className="bench__unscored">
               {" "}&middot; {listed.shown} of {listed.total} sources listed here
-            </span>
-          )}
-          {!stored && headlineOnly > 0 && (
-            <span className="bench__unscored">
-              {" "}&middot; {headlineOnly} from headlines only
             </span>
           )}
           {!stored && unscoredCount > 0 && (

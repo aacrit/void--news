@@ -687,6 +687,19 @@ async function scenarios(browser) {
       const placed = Number((read.count.match(/^(\d+)/) ?? [])[1] ?? -1);
       assert(placed === read.tallies.reduce((a, b) => a + b, 0), "bench-count-agrees",
         `"${read.count}" vs tallies summing to ${read.tallies.reduce((a, b) => a + b, 0)}`);
+      /* The summary's dotted clauses add up to the story's sources: placed,
+         not measured and state-affiliated are disjoint, and the headline-only
+         count is a subset of the placed, so it is bracketed (F8: "39 placed ·
+         15 from headlines only · 13 not measured · 2 state-affiliated" made
+         69 against 54). */
+      const metaSources = await page.evaluate(() =>
+        Number((document.querySelector(".dd-meta-sources")?.textContent ?? "").match(/\d+/)?.[0] ?? NaN));
+      const clause = (re) => Number((read.count.match(re) ?? [])[1] ?? 0);
+      if (!/listed here/.test(read.count) && Number.isFinite(metaSources)) {
+        const sum = placed + clause(/(\d+) not measured/) + clause(/(\d+) state-affiliated/);
+        assert(sum === metaSources && !/·\s*\d+ from (?:the )?headlines? only/.test(read.count), "bench-summary-adds-up",
+          `"${read.count}" sums to ${sum} against ${metaSources} sources`);
+      }
       assert(read.overflow <= 0, "bench-no-overflow", `${read.overflow}px past the viewport`);
       /* A mark names its source. On a phone the marks are buttons, so press;
          on a desktop they are links, so hover. */
