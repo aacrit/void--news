@@ -36,7 +36,7 @@ is about and read against it before it is spoken (Rule 1).
 `generate_show` asks Gemini once and repairs once; when no model answers,
 `template_show` writes a plain grounded edition from the stories' own
 summaries and points, so the show never falls to another engine or another
-day's script. The validators are C-01..C-15; every one has a planted-defect
+day's script. The validators are C-01..C-18; every one has a planted-defect
 fixture in tests/test_onair_show.py.
 """
 
@@ -548,6 +548,9 @@ def validate_show(show: Show, ctx: Context) -> Report:
                                      f"accounts differ on a fact: {t.text[:70]!r}")
     for seg_kind, sent in repeats_in(show):
         fail("C-17", seg_kind, f"the listener has already heard this: {sent[:90]!r}")
+    # C-18 a story's first sentence says who it is about (A6, 2026-12-24)
+    for seg_kind, _, ref, sent in orphan_openings(show, ctx):
+        fail("C-18", seg_kind, f"the story opens on {ref!r} before naming anyone; name the subject first: {sent[:90]!r}")
 
     rep.metrics.update({
         "words": show.words,
@@ -597,11 +600,222 @@ def _rows_for(seg: Segment, turn_index: int, ctx: Context) -> list[dict]:
     if seg.kind == "DESK":
         items = [i for i, t in enumerate(seg.turns) if t.text != DESK_LEAD]
         if turn_index in items:
-            rank = DESK_RANKS[0] + items.index(turn_index)
+            k = items.index(turn_index)
+            # the ranks the desk still reads (a dropped item takes its rank
+            # with it), else by position
+            rank = seg.desk_ranks[k] if len(seg.desk_ranks) == len(items) else DESK_RANKS[0] + k
             row = ctx.row(rank)
             return [row] if row else []
         return []
     return list(ctx.top)
+
+
+def _drop_desk_item(seg: Segment, i: int) -> None:
+    """Delete desk turn `i` and the rank it reads, so the items after it keep
+    their own stories."""
+    items = [k for k, x in enumerate(seg.turns) if x.text != DESK_LEAD]
+    if i in items and len(seg.desk_ranks) == len(items):
+        del seg.desk_ranks[items.index(i)]
+    del seg.turns[i]
+
+
+# ---------------------------------------------------------------------------
+# C-18 an opening says who it is about (A6, 2026-12-24)
+# ---------------------------------------------------------------------------
+# Two editions opened a story on a word that points at nobody the listener
+# has heard of. 2026-12-20, the LEAD: "Tens of thousands of right-wing
+# demonstrators rally against his newly formed coalition." (whose? the TITLE
+# had just named Netanyahu, so the listener heard his). 2026-12-24, the desk:
+# the grounding pass cut "Reform Party leader Nigel Farage will receive ..."
+# and the item was read from its second sentence, "Farage also faces ...",
+# with no setup. Each story segment, and each desk item, is its own story:
+# its first sentence may not use a person's pronoun, or "the company", before
+# a name, and may not open on they / it / their / its. A desk item whose
+# first sentence the grounding pass cuts is dropped whole, never read from
+# its second; a LEAD or SECOND loses its orphan opening sentence. Silence
+# beats a reconstruction (Rule 1): nothing is written in place of either.
+
+_PERSON_REF_RE = re.compile(r"\b(?:he|him|his|she|her|hers|himself|herself|the company)\b", re.I)
+_OPEN_REF_RE = re.compile(r"^[^\w]*(?:he|she|they|it|his|her|their|its|them|the company)\b", re.I)
+_REF_TOKEN_RE = re.compile(r"[A-Za-z][\w'’-]*")
+# capitalised words that name no one
+_NOT_A_NAME = frozenset("""i monday tuesday wednesday thursday friday saturday sunday january february
+march april may june july august september october november december""".split())
+# a capitalised first word that is a common word, when there is no story text to ask
+_COMMON_OPENERS = frozenset("""a an the in on at after before as by for from of to with while when this that
+these those tens hundreds thousands millions dozens several some many most more one two three four five six
+seven eight nine ten police officials protesters demonstrators""".split())
+# a singular person noun earlier in the sentence is a referent for he / she
+# ("a gunman drove his car"); a plural one is not ("demonstrators rally
+# against his coalition")
+_PERSON_NOUNS = frozenset("""man woman boy girl child person gunman gunwoman suspect driver officer soldier
+teacher doctor nurse pilot passenger victim attacker shooter assailant leader president minister premier
+chancellor king queen prince princess judge senator lawmaker legislator congressman congresswoman governor
+mayor candidate nominee executive founder father mother son daughter husband wife brother sister player coach
+singer actor actress author resident worker student journalist reporter spokesman spokeswoman spokesperson
+official prosecutor lawyer attorney defendant prisoner detainee widow widower pope bishop priest
+general commander chairman chairwoman chair""".split())
+
+
+def _story_text(rows: list[dict]) -> str:
+    """A story's prose (summary and points, never the title-cased headline),
+    to ask whether a sentence's first word is a name."""
+    parts: list[str] = []
+    for row in rows or []:
+        parts.append(str(row.get("summary") or ""))
+        for key in ("consensus_points", "divergence_points"):
+            pts = row.get(key) or []
+            if isinstance(pts, str):
+                pts = [pts]
+            for p in pts:
+                parts.append(str((p.get("text") if isinstance(p, dict) else p) or ""))
+    return "\n".join(x for x in parts if x)
+
+
+def _is_name(token: str, initial: bool, story: str) -> bool:
+    base = re.sub(r"['’]s$", "", token)
+    if not base[:1].isupper() or base.lower() in _NOT_A_NAME:
+        return False
+    if not initial:
+        return True
+    if story:   # a name is capitalised mid-sentence in the story itself
+        return bool(re.search(r"[a-z0-9,;:)]\s+" + re.escape(base) + r"\b", story))
+    return base.lower() not in _COMMON_OPENERS
+
+
+def orphan_reference(sentence: str, rows: list[dict] | None = None) -> str | None:
+    """The pronoun (or "the company") a story's first sentence uses before it
+    has named anyone, else None."""
+    s = (sentence or "").strip()
+    if not s:
+        return None
+    m = _OPEN_REF_RE.match(s)
+    if m:
+        return m.group(0).strip(" \t\"'“‘(").lower()
+    m = _PERSON_REF_RE.search(s)
+    if not m:
+        return None
+    story = _story_text(rows or [])
+    for k, tok in enumerate(_REF_TOKEN_RE.findall(s[:m.start()])):
+        if _is_name(tok, k == 0, story):
+            return None
+        if m.group(0).lower() != "the company" and tok.lower() in _PERSON_NOUNS:
+            return None
+    return m.group(0).lower()
+
+
+def _story_turns(seg: Segment) -> list[int]:
+    """The turns whose first sentence opens a story: the first spoken turn of
+    COLD, LEAD and SECOND; every desk item."""
+    if seg.kind == "DESK":
+        return [i for i, t in enumerate(seg.turns) if t.text != DESK_LEAD]
+    if seg.kind in ("COLD", "LEAD", "SECOND") and seg.turns:
+        return [0]
+    return []
+
+
+def _first_story_sentence(text: str) -> tuple[list[str], str]:
+    """(the formula sentences before it, the first sentence that is the story's)."""
+    sents = [x.strip() for x in _sentences(text) if x.strip()]
+    head: list[str] = []
+    for x in sents:
+        if x.startswith(FORMULAS):
+            head.append(x)
+            continue
+        return head, x
+    return head, ""
+
+
+def orphan_openings(show: Show, ctx: Context) -> list[tuple[str, int, str, str]]:
+    """(segment, turn index, pronoun, sentence) for every story that opens on
+    a reference to nobody it has named."""
+    out = []
+    for seg in show.segments:
+        for i in _story_turns(seg):
+            _, first = _first_story_sentence(seg.turns[i].text)
+            ref = orphan_reference(first, _rows_for(seg, i, ctx))
+            if ref:
+                out.append((seg.kind, i, ref, first))
+    return out
+
+
+def repair_orphan_openings(show: Show, ctx: Context) -> list[str]:
+    """Drop every orphan opening: a desk item whole, a LEAD/SECOND/COLD
+    opening sentence by sentence until one names its subject. Returns a note
+    per drop; prints each."""
+    notes: list[str] = []
+    for seg in show.segments:
+        if seg.kind == "DESK":
+            for i in reversed(_story_turns(seg)):
+                _, first = _first_story_sentence(seg.turns[i].text)
+                ref = orphan_reference(first, _rows_for(seg, i, ctx))
+                if ref:
+                    notes.append(f"DESK: dropped an item opening on {ref!r}: {first[:80]!r}")
+                    print(f"  [onair][C-18] desk item opens on {ref!r} before any name; dropped whole, "
+                          f"not read: {seg.turns[i].text[:110]!r}")
+                    _drop_desk_item(seg, i)
+            continue
+        if seg.kind not in ("COLD", "LEAD", "SECOND"):
+            continue
+        while seg.turns:
+            head, first = _first_story_sentence(seg.turns[0].text)
+            ref = orphan_reference(first, _rows_for(seg, 0, ctx))
+            if not ref:
+                break
+            notes.append(f"{seg.kind}: dropped an opening on {ref!r}: {first[:80]!r}")
+            print(f"  [onair][C-18] {seg.kind} opens on {ref!r} before any name; sentence not read: {first[:110]!r}")
+            rest = [x.strip() for x in _sentences(seg.turns[0].text) if x.strip()]
+            rest = head + rest[len(head) + 1:]
+            if rest and any(not x.startswith(FORMULAS) for x in rest):
+                seg.turns[0].text = " ".join(rest)
+            else:
+                del seg.turns[0]
+    show.segments = [sg for sg in show.segments if sg.turns]
+    return notes
+
+
+# ---------------------------------------------------------------------------
+# Advisory: an extent word the story does not carry (A6, 2026-12-24)
+# ---------------------------------------------------------------------------
+# 2026-12-24's Opinion, read whole on air: "round-the-clock armed security
+# ... funded entirely by the public treasury", "indefinitely", "lifetime
+# armed protection", where the sources reported only that Farage expects
+# protection. No deterministic rule reads extent, so this is a closed list,
+# logged and never cut: a word on it that the story's own text does not
+# carry is printed for a human to read.
+
+EXTENT_WORDS = {
+    "round-the-clock": re.compile(r"\b(?:a?round)[- ]the[- ]clock\b", re.I),
+    "entirely": re.compile(r"\bentirely\b", re.I),
+    "indefinitely": re.compile(r"\bindefinite(?:ly)?\b", re.I),
+    "lifelong": re.compile(r"\blife-?long\b", re.I),
+    "lifetime": re.compile(r"\blife-?time\b", re.I),
+}
+
+
+def extent_advisories(show: Show, ctx: Context) -> list[tuple[str, str, str]]:
+    """(segment, word, sentence) for every extent word on the closed list
+    that the story the sentence is read against does not carry. The
+    Opinion is read against the day's stories, not against itself."""
+    try:
+        from editorial import derived_grounding as dg
+    except ImportError:  # pragma: no cover
+        from pipeline.editorial import derived_grounding as dg  # type: ignore
+    day = "\n".join(dg.cluster_text(with_coverage(r)) for r in ctx.top[:12])
+    out = []
+    for seg in show.segments:
+        for i, t in enumerate(seg.turns):
+            hits = [(w, rx) for w, rx in EXTENT_WORDS.items() if rx.search(t.text)]
+            if not hits:
+                continue
+            rows = [] if seg.kind == "OPINION" else _rows_for(seg, i, ctx)
+            ev = "\n".join(dg.cluster_text(with_coverage(r)) for r in rows) if rows else day
+            for w, rx in hits:
+                if rx.search(ev):
+                    continue
+                sent = next((x for x in _sentences(t.text) if rx.search(x)), t.text)
+                out.append((seg.kind, w, sent.strip()))
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -793,6 +1007,10 @@ def ground_show(show: Show, ctx: Context) -> list:
             continue
         kept = []
         opinion_ev = dg.Evidence(ctx.opinion_text) if (s.kind == "OPINION" and ctx.opinion_text) else None
+        desk_items = [k for k, x in enumerate(s.turns) if x.text != DESK_LEAD] if s.kind == "DESK" else []
+        ranks = (list(s.desk_ranks) if len(s.desk_ranks) == len(desk_items)
+                 else [DESK_RANKS[0] + k for k in range(len(desk_items))])
+        kept_ranks: list[int] = []
         for i, t in enumerate(s.turns):
             rows = _rows_for(s, i, ctx)
             if s.kind == "DESK" and t.text == DESK_LEAD:
@@ -804,17 +1022,29 @@ def ground_show(show: Show, ctx: Context) -> list:
             ev = opinion_ev if opinion_ev is not None else (dg.Evidence(rows[0]) if len(rows) == 1 else union)
             text, more = dg.ground_text(t.text, ev, product=f"onair:{s.kind}", formulas=FORMULAS)
             cuts.extend(more)
+            if s.kind == "DESK" and text.strip() and any(
+                    c.sentence.strip() and t.text.lstrip().startswith(c.sentence.strip()) for c in more):
+                # A6 (2026-12-24): the item's first sentence said what the
+                # story is; without it the rest names nothing ("Farage also
+                # faces ..."). The item goes whole.
+                print(f"  [onair][grounding] desk item lost its first sentence; dropped whole, not read "
+                      f"from its second: {text[:110]!r}")
+                continue
             if text.strip():
                 t.text = text
                 kept.append(t)
+                if s.kind == "DESK" and i in desk_items:
+                    kept_ranks.append(ranks[desk_items.index(i)])
         # a passage cut whole simply goes; same-voice neighbours stay separate passages
         merged: list[Turn] = kept
         s.turns = merged
         if s.kind == "OPINION" and not any(t.text.strip() and not t.text.startswith(OPINION_OPEN) for t in merged):
             s.turns = []      # the introduction alone is not an Opinion
         if s.kind == "DESK":
-            bind_ranks(show, ctx)
+            s.desk_ranks = kept_ranks      # each item keeps its own story's rank
     show.segments = [s for s in show.segments if s.turns]
+    # C-18: a cut can leave a story opening on a pronoun; that sentence goes too
+    repair_orphan_openings(show, ctx)
     return cuts
 
 
@@ -1227,6 +1457,11 @@ def ground_and_log(show: Show, ctx: Context) -> None:
         print(f"  [onair][grounding] cut ({c.reason}): {c.sentence[:110]!r}")
     if cuts:
         print(f"  [onair] grounding cut {len(cuts)} sentence(s) its story does not carry")
+    try:  # advisory only: logged for a human, never cut (A6)
+        for seg_kind, word, sent in extent_advisories(show, ctx):
+            print(f"  [onair][advisory] extent word {word!r} in {seg_kind} that its story does not carry: {sent[:110]!r}")
+    except Exception as e:  # pragma: no cover - an advisory never costs the show
+        print(f"  [onair][advisory][warn] extent check failed: {e}")
 
 
 
@@ -1374,7 +1609,9 @@ def seal_sentences(show: Show, ctx: Context | None = None) -> list[str]:
     return notes
 
 
-def deterministic_repairs(show: Show, kinds: set[str]) -> None:
+def deterministic_repairs(show: Show, kinds: set[str], ctx: Context | None = None) -> None:
+    if "C-18" in kinds and ctx is not None:
+        repair_orphan_openings(show, ctx)
     for s in show.segments:
         for t in s.turns:
             if "C-02" in kinds:
@@ -1432,6 +1669,7 @@ def repair_template(show: Show) -> list[str]:
                 continue
             kept: list[str] = []
             attributed_earlier = False
+            first_dropped = False
             for sent in _sentences(t.text):
                 if not sent.strip():
                     continue
@@ -1443,19 +1681,24 @@ def repair_template(show: Show) -> list[str]:
                 if why:
                     notes.append(f"{seg.kind}: {why}: {sent[:90]!r}")
                     print(f"  [onair:template] dropped ({why}): {sent[:110]!r}")
+                    first_dropped = first_dropped or not kept
                 else:
                     kept.append(sent.strip())
                     attributed_earlier = attributed_earlier or attributed_here
             text = " ".join(kept)
+            if text and seg.kind == "DESK" and first_dropped:
+                # A6: a desk item is never read from its second sentence
+                notes.append(f"DESK: dropped whole, its first sentence was cut: {text[:90]!r}")
+                print(f"  [onair:template] desk item lost its first sentence; dropped whole: {text[:110]!r}")
+                text = ""
             if text:
                 t.text = text
                 i += 1
                 continue
-            if seg.kind == "DESK" and seg.desk_ranks:
-                items = [k for k, x in enumerate(seg.turns) if not x.text.startswith(DESK_LEAD)]
-                if i in items and items.index(i) < len(seg.desk_ranks):
-                    del seg.desk_ranks[items.index(i)]
-            del seg.turns[i]
+            if seg.kind == "DESK":
+                _drop_desk_item(seg, i)
+            else:
+                del seg.turns[i]
     show.segments = [sg for sg in show.segments if sg.turns]
     return notes
 
@@ -1521,8 +1764,8 @@ def generate_show(top: list[dict], *, date: datetime | None = None, previous_tit
         if best is not None:
             show, report, _ = best
             kinds = {f.id for f in report.failures}
-            if kinds and kinds <= {"C-02", "C-05"}:
-                deterministic_repairs(show, kinds)
+            if kinds and kinds <= {"C-02", "C-05", "C-18"}:
+                deterministic_repairs(show, kinds, ctx)
                 report = validate_show(show, ctx)
                 if report.passed:
                     print(f"  [onair] {'/'.join(sorted(kinds))} repaired deterministically; script accepted")

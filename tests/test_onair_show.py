@@ -216,6 +216,110 @@ def planted_defects(raw: str) -> None:
 
 
 # ---------------------------------------------------------------- rev 6: memory and the coverage formula
+def a6_openings_and_extent(raw: str) -> None:
+    """A6 (2026-12-24 and 2026-12-20). (1) A desk item whose first sentence
+    the grounding pass cuts is dropped whole: 12-24 read "Farage also faces
+    ..." after "Reform Party leader Nigel Farage will receive ..." was cut.
+    (2) C-18: a story may not open on a pronoun before naming anyone: 12-20's
+    lead opened "... rally against his newly formed coalition." (3) An
+    extent word on the closed list that the story does not carry is logged,
+    never cut. Each planted, each with a clean twin."""
+    from briefing.onair_show import orphan_reference, extent_advisories, repair_orphan_openings
+    hegseth = ("Defense Secretary Pete Hegseth faces an impeachment vote in the House next week, after "
+               "Representative Thomas Massie introduced articles against him.")
+    comer = "The House Oversight chairman, James Comer, declined to endorse Hegseth on Saturday."
+
+    # (1) the first sentence cut: the item goes whole, and the ranks after it keep their stories
+    show = parse_show(raw.replace(hegseth, "Reform Party leader Nigel Farage faces an impeachment vote in the House next week.", 1))
+    bind_ranks(show, ctx())
+    cuts = ground_show(show, ctx())
+    desk = show.seg("DESK")
+    spoken = " ".join(t.text for t in desk.turns) if desk else ""
+    check(any("Farage" in c.sentence for c in cuts), "A6 planted: the ungrounded first sentence of a desk item is cut")
+    check(comer not in spoken and "Hegseth" not in spoken,
+          f"A6 planted: a desk item that lost its first sentence is dropped whole, never read from its second")
+    check(desk is not None and desk.desk_ranks == [3, 4, 6, 7, 8, 9, 10],
+          f"A6: the items after the dropped one keep their own ranks ({desk.desk_ranks if desk else None})")
+    # clean twin: a later sentence cut leaves the item, read from its own first sentence
+    show = parse_show(raw.replace(comer, "Reform Party leader Nigel Farage declined to endorse Hegseth on Saturday.", 1))
+    bind_ranks(show, ctx())
+    cuts = ground_show(show, ctx())
+    desk = show.seg("DESK")
+    item = next((t.text for t in desk.turns if "Massie" in t.text), "") if desk else ""
+    check(any("Farage" in c.sentence for c in cuts) and item.startswith("Defense Secretary Pete Hegseth")
+          and desk.desk_ranks == [3, 4, 5, 6, 7, 8, 9, 10],
+          f"A6 twin: a desk item that keeps its first sentence is read, rank intact ({item[:50]!r})")
+
+    # (2) C-18, the 12-20 sentence planted as the lead's opening; the twin names him first
+    orphan = "Tens of thousands of right-wing demonstrators rally against his newly formed coalition. "
+    lead_open = "A: On Friday, President Donald Trump announced"
+    check("C-18" in planted(raw, lead_open, "A: " + orphan + lead_open[3:]),
+          "C-18 planted: the lead opens on 'his' before naming anyone (2026-12-20)")
+    check("C-18" not in planted(raw, lead_open, "A: Benjamin Netanyahu watched tens of thousands rally against his "
+                                               "newly formed coalition. " + lead_open[3:]),
+          "C-18 twin: the same pronoun after a name passes")
+    check("C-18" in planted(raw, "B: Several incoming Democratic senators say they", "B: Their incoming Democratic senators say they"),
+          "C-18 planted: a desk item opens on 'their'")
+    check("C-18" not in planted(raw, "A: In Krakow, a gunman drove a car", "A: A gunman drove his car"),
+          "C-18 twin: a singular person noun before 'his' is its referent")
+    # a model script whose only fault is C-18 is repaired by dropping the sentence, not lost to the template
+    bad = raw.replace(lead_open, "A: " + orphan + lead_open[3:], 1)
+    g_show, _, g_label = generate_show(stories(), date=DATE, generate_fn=lambda s, u: bad,
+                                       opinion_text=OPINION.read_text(encoding="utf-8"),
+                                       opinion_headline=OP_HEAD, opinion_lean=OP_LEAN)
+    g_lead = g_show.seg("LEAD") if g_show else None
+    check(g_label == "gemini" and g_lead is not None and g_lead.turns[0].text.startswith(lead_open[3:]),
+          f"C-18 is repaired deterministically: the orphan sentence goes and the model's script ships ({g_label})")
+    for sent, want in (("Shares fell after the company reported a loss.", "the company"),
+                       ("Nvidia shares fell after the company reported a loss.", None),
+                       ("It takes effect on Monday.", "it"),
+                       ("Her lawyers filed the appeal on Friday.", "her"),
+                       ("Several senators say they will not support him.", "him"),
+                       ("Several senators say they will not support Chuck Schumer.", None),
+                       ("On Saturday, his party conceded.", "his")):
+        # the story says which capitalised first words are names
+        got = orphan_reference(sent, [{"summary": "Analysts said Nvidia missed its forecast."}])
+        check(got == want, f"orphan_reference({sent!r}) is {want!r} ({got!r})")
+    # after grounding: the lead's first sentence cut, its next opens on 'It', both go; the passage
+    # is read from the first sentence that names its subject
+    show = parse_show(raw.replace(lead_open, "A: On Friday, Reform Party leader Nigel Farage announced", 1))
+    bind_ranks(show, ctx())
+    ground_show(show, ctx())
+    lead = show.seg("LEAD")
+    first = lead.turns[0].text if lead and lead.turns else ""
+    check(first.startswith("Miller's the deputy chief of staff"),
+          f"C-18 after grounding: the lead never opens on the orphaned 'It takes effect' ({first[:50]!r})")
+    check("C-18" not in fail_ids(validate_show(show, ctx())), "C-18: the grounded script passes its own check")
+    clean = parse_show(raw)
+    bind_ranks(clean, ctx())
+    check(not repair_orphan_openings(clean, ctx()) and clean.to_text() == parse_show(raw).to_text(),
+          "C-18 twin: the clean fixture loses nothing to the repair")
+
+    # (3) extent words: advisory, logged, never cut
+    krakow = "Five people were killed."
+    show = parse_show(raw.replace(krakow, "Police kept round-the-clock watch on the square. " + krakow, 1))
+    bind_ranks(show, ctx())
+    adv = extent_advisories(show, ctx())
+    check([(k, w) for k, w, _ in adv] == [("DESK", "round-the-clock")],
+          f"A6 planted: an extent word the story does not carry is reported ({adv})")
+    words_before = show.words
+    ground_show(show, ctx())
+    check("round-the-clock" in show.to_text() and show.words == words_before, "A6: the advisory never cuts")
+    import copy
+    top = copy.deepcopy(stories())
+    top[2]["summary"] = "Police kept round-the-clock watch on the square. " + top[2]["summary"]
+    c2 = Context(top=top, date_spoken=spoken_date(DATE), opinion_text=OPINION.read_text(encoding="utf-8"),
+                 opinion_headline=OP_HEAD, opinion_lean=OP_LEAN)
+    check(not extent_advisories(show, c2), "A6 twin: the same word is silent when its story carries it")
+    check(not extent_advisories(parse_show(raw), ctx()), "A6 twin: the clean fixture raises no extent advisory")
+    op = parse_show(raw)
+    opt = next(t for t in op.seg("OPINION").turns[1:])
+    opt.text = opt.text.rstrip(".") + ", and the protection runs indefinitely."
+    adv = extent_advisories(op, ctx())
+    check(("OPINION", "indefinitely") in [(k, w) for k, w, _ in adv],
+          "A6 planted: the Opinion is read against the day's stories, not against itself (2026-12-24)")
+
+
 def memory_and_coverage(raw: str) -> None:
     check("C-16" in planted(raw, "A: Kyiv and Moscow describe different targets.",
                             "A: The coverage splits here. Kyiv and Moscow describe different targets."),
@@ -735,6 +839,8 @@ def main() -> int:
     raw = clean_fixture()
     print("--- planted defects ---")
     planted_defects(raw)
+    print("--- A6: a story's opening names its subject; extent words (2026-12-24) ---")
+    a6_openings_and_extent(raw)
     print("--- rev 6: the listener's memory, no coverage formula ---")
     memory_and_coverage(raw)
     print("--- the template edition and the prompt ---")
