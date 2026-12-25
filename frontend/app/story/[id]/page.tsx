@@ -192,7 +192,7 @@ export default async function StoryPage(
   const spectrumSources = archiveMembersToSpectrumSources(row.members);
   const columnSources = archiveMembersToStorySources(row.members, readHeadlines(row.source_cluster_id));
   const hasBiasData = rowHasBiasData(row);
-  /* The page carries at most 60 members (print_archive.py), so when it lists
+  /* The page carries at most print_archive.MEMBER_CAP members, so when it lists
      fewer outlets than the story's stored count the Bench is drawn from the
      stored per-outlet histogram, where the row has one (lib/archive.ts). */
   const listsFewer = columnSources.length < row.source_count;

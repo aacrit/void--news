@@ -4,6 +4,8 @@ import { fetchInitialFeed } from "./lib/serverFeed";
 import { pageMetadata, SITE_URL } from "./lib/siteMeta";
 import { FEED_DISPLAYED } from "./lib/feedConfig";
 import { ROSTER_SOURCES_TEXT } from "./lib/rosterConfig";
+import { loadEngine } from "./lib/engineServer";
+import { engineReportingSources } from "./lib/engineStats";
 
 /* ---------------------------------------------------------------------------
    Front page — PRERENDERED at build time (static export).
@@ -68,6 +70,7 @@ export default async function Home() {
         initialStories={feed.stories}
         initialBuiltAt={feed.builtAt}
         editionDateline={feed.editionDateline}
+        reportingSources={engineReportingSources(loadEngine())}
       />
     </>
   );

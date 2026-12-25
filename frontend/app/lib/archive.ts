@@ -290,10 +290,11 @@ export function rowHasBiasData(row: PrintedStoryRow): boolean {
 }
 
 /* ── The stored histogram behind a capped page ───────────────────────────────
-   print_archive.py keeps at most 60 members per row, so a story covered by 68
+   print_archive.py kept at most 60 members per row (MEMBER_CAP, 120 since
+   2026-12-25; older rows widen only on proof), so a story covered by 68
    outlets reached its shared page carrying 60 of them: the page printed "60
    sources" under a card that said 68, and its Bench was counted from the 60
-   (UX audits 2026-12-20 and 12-24, F2; 229 rows sit at the cap). The page now
+   (UX audits 2026-12-20 and 12-24, F2). The page now
    prints the stored `source_count`, the list says "60 of 68 shown", and the
    Bench's columns come from the stored per-outlet histogram where one exists.
 

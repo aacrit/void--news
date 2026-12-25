@@ -34,9 +34,9 @@ function pct(n: number): number {
 }
 
 function leanWord(avg: number): string {
-  if (avg < 45) return "left of centre";
-  if (avg < 55) return "centre";
-  return "right of centre";
+  if (avg < 45) return "left of center";
+  if (avg < 55) return "center";
+  return "right of center";
 }
 
 function spreadWord(std: number): string {
@@ -148,7 +148,7 @@ export default function BiasReport({
         </div>
         <figcaption className="wk-bias__spectrum-scale" aria-hidden="true">
           <span>Left</span>
-          <span>Centre</span>
+          <span>Center</span>
           <span>Right</span>
         </figcaption>
       </figure>

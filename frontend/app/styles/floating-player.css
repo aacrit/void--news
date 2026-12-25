@@ -1710,13 +1710,16 @@ body:has(.mms--open) .fp {
   color: var(--console-fg);
 }
 
-/* Lean indicator — single letter */
+/* The Opinion's lens, the word lib/opinionLens.ts gives (a bare initial
+   until 2026-12-25, which named no lens a reader could read). */
 .fp__track-lean {
   font-family: var(--font-data);
-  font-size: 8px;
-  font-weight: 700;
-  width: 14px;
-  height: 14px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   justify-content: center;

@@ -36,6 +36,13 @@ except ImportError:  # imported as pipeline.archive.print_archive
     from pipeline.utils.display_window import filter_displayable
 
 
+# The most members one printed story keeps (CEO 2026-12-25: 60 -> 120). The
+# list is the Deep Dive's coverage and Bench on /story/<id>/; `member_count`
+# keeps the whole count, so a capped page says "120 of 231 shown". Rows printed
+# under the old cap keep their 60 unless archive/widen.py can prove the rest
+# from the run's own served Deep Dive (scripts/widen_archive_members.py).
+MEMBER_CAP = 120
+
 # Tier fill order when a huge cluster is capped to `member_cap` members.
 _TIER_ORDER = {"us_major": 0, "international": 1, "independent": 2}
 
@@ -189,7 +196,7 @@ def _cap_members(members: list[dict], member_cap: int) -> list[dict]:
 
 def archive_printed_edition(supabase, sources_by_id: dict, edition_date,
                             pipeline_run_id=None, limit: int = _ARCHIVE_CAP,
-                            member_cap: int = 60,
+                            member_cap: int = MEMBER_CAP,
                             thread_lookback_days: int = 7) -> dict:
     """Snapshot the day's display window into the permanent print archive.
 

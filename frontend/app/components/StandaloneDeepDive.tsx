@@ -49,7 +49,8 @@ interface StandaloneDeepDiveProps {
   columnSources: StorySource[];
   /** The story's stored per-outlet lean histogram, far left to far right,
    *  passed only when this page lists fewer outlets than the story's stored
-   *  count (the archive keeps 60 members). The Bench's columns come from it. */
+   *  count (an archive row keeps at most print_archive.MEMBER_CAP members). The
+   *  Bench's columns come from it. */
   storedHistogram?: number[] | null;
   /** The roster's state-affiliated outlets among this story's sources: they
    *  sit on their own rung, as in the live Deep Dive. */
@@ -90,8 +91,9 @@ export default function StandaloneDeepDive({
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* The story's own count, the one its card printed. The list below carries
-     at most the 60 members the archive keeps, so on a capped story it shows
-     "60 of 68": the page used to print the list's length here, and a shared
+     at most print_archive.MEMBER_CAP members (120 since 2026-12-25; a row
+     printed under the old cap of 60 may still hold 60), so on a capped story
+     it shows "60 of 68": the page used to print the list's length here, and a shared
      link said 60 under a card that said 68 (UX audit F2). The list's length
      is the fallback only for a row with no stored count.
      tests/test_truncation_lint.py asserts the served page prints the stored

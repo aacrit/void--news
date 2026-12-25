@@ -39,7 +39,7 @@ export default function LeanCoverageBar({ spread, compact }: LeanCoverageBarProp
   const contested = polarization >= 50;
 
   const pct = (n: number) => `${(n / total) * 100}%`;
-  const label = `Coverage split: ${left} left of centre, ${center} centre, ${right} right of centre`;
+  const label = `Coverage split: ${left} left of center, ${center} center, ${right} right of center`;
 
   return (
     <div

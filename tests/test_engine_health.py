@@ -206,6 +206,26 @@ check("/sources prints the reporting count from the export (engineReportingSourc
 check("/sources writes no reporting count by hand",
       not re.search(r"\d[\d,]*\s*(?:</span>\s*\{\" \"\}\s*)?reported in the latest", src_code)
       and not re.search(r"\d[\d,]*\s+(?:sources\s+|outlets\s+)?(?:active|reporting|reported)\b", src_code))
+# CEO 2026-12-25: the home first-visit note keeps the roster size too and puts
+# the same measured count beside it, from the same export through the same
+# function. The page reads engine.json at build (lib/engineServer.ts) and the
+# note prints the count only when it is a number, never a guess.
+_fv = (ROOT / "frontend" / "app" / "components" / "FirstVisitNote.tsx").read_text(encoding="utf-8")
+_fv_code = re.sub(r"/\*[\s\S]*?\*/", "", _fv)
+_home_code = re.sub(r"/\*[\s\S]*?\*/", "",
+                    (ROOT / "frontend" / "app" / "page.tsx").read_text(encoding="utf-8"))
+_srv = (ROOT / "frontend" / "app" / "lib" / "engineServer.ts").read_text(encoding="utf-8")
+check("the home page reads the reporting count from the export (engineReportingSources(loadEngine()))",
+      "engineReportingSources(loadEngine())" in _home_code
+      and 'join(process.cwd(), "build-data", "engine.json")' in _srv)
+check("the home note keeps the roster size from rosterConfig and prints the count beside it",
+      "ROSTER_SOURCES_TEXT" in _fv_code and "reported in the latest edition" in _fv_code
+      and "reporting.toLocaleString" in _fv_code and 'typeof reporting === "number"' in _fv_code)
+check("the home note writes no roster size or reporting count by hand",
+      not re.search(r"\d[\d,]*\s*(?:\)|\s)?\s*(?:outlets|sources)?\s*(?:active|reporting|reported)\b", _fv_code)
+      and not re.search(r"\b1,?\d{3}\s+(?:outlets|sources)\b", _fv_code))
+check("/sources reads engine.json through the one loader",
+      "loadEngine()" in (ROOT / "frontend" / "app" / "sources" / "page.tsx").read_text(encoding="utf-8"))
 check("engineReportingSources reads run.sources, then the feed classes, else nothing",
       "e?.run?.sources" in stats_src and "feeds?.direct?.sources" in stats_src
       and "feeds?.google_news?.sources" in stats_src and "return null" in stats_src)

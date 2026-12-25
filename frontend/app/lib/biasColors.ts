@@ -527,15 +527,16 @@ export function leanShapeLabel(spread?: WingCounts | null): string {
  *  Null for a thin roster, whose word ("6 placed") is already its count. */
 export interface LeanShapeCount { short: string; full: string }
 
-/* The rung names a count prints, in the house spelling of the count copy
-   ("centre", lower case, as in "right of centre"). The ladder's own labels
-   ("Center-Left") are the score's name on the Deep Dive and are not this. */
+/* The rung names a count prints, lower case, as in "right of center" (US
+   spelling everywhere a reader sees it, CEO 2026-12-25). The ladder's own
+   labels ("Center-Left") are the score's name on the Deep Dive and are not
+   this. */
 const RUNG_COPY: Record<LeanCategory, string> = {
   "far-left": "far left",
   left: "left",
-  "center-left": "centre-left",
-  center: "centre",
-  "center-right": "centre-right",
+  "center-left": "center-left",
+  center: "center",
+  "center-right": "center-right",
   right: "right",
   "far-right": "far right",
 };
@@ -572,7 +573,7 @@ export function wingRungs(
 function wingWords(spread: WingCounts | null | undefined, side: "left" | "right", full: boolean): string {
   const rungs = wingRungs(spread, side);
   if (rungs && rungs.length === 1) return rungs[0][0];
-  const wing = `${side} of centre`;
+  const wing = `${side} of center`;
   if (!full || !rungs || rungs.length === 0) return wing;
   return `${wing} (${rungs.map(([name, n]) => `${n} ${name}`).join(", ")})`;
 }
@@ -593,12 +594,12 @@ export function leanShapeCount(spread?: WingCounts | null): LeanShapeCount | nul
       };
     }
     case "consensus":
-      return { short: `${center} of ${total} centre`, full: `${center} of ${total} ${outlets(total)} in the centre` };
+      return { short: `${center} of ${total} center`, full: `${center} of ${total} ${outlets(total)} in the center` };
     case "split":
     case "balanced":
       return {
         short: `${left} ${wingWords(spread, "left", false)}, ${right} ${wingWords(spread, "right", false)}`,
-        full: `${left} ${wingWords(spread, "left", true)}, ${center} centre, ${right} ${wingWords(spread, "right", true)}, of ${total} ${outlets(total)}`,
+        full: `${left} ${wingWords(spread, "left", true)}, ${center} center, ${right} ${wingWords(spread, "right", true)}, of ${total} ${outlets(total)}`,
       };
     default:
       return null;
@@ -627,7 +628,7 @@ export const LEAN_SHAPE_LEGEND: LeanLegendTerm[] = [
        production minifier folded `a ${x} b ` + `c` into "a xc" and shipped
        "At least 5outnumbers" (caught on the built page, 2026-09-26). */
     definition: [
-      "At least", String(SHAPE_MIN_WINGS), "of the outlets placed sit left or right of centre,",
+      "At least", String(SHAPE_MIN_WINGS), "of the outlets placed sit left or right of center,",
       "and one side outnumbers the other by about", TILT_RATIO.toFixed(0), "to 1.",
       "Each outlet counts once, however many articles it ran.",
     ].join(" "),
@@ -637,21 +638,21 @@ export const LEAN_SHAPE_LEGEND: LeanLegendTerm[] = [
     term: "Split",
     definition:
       "Both sides covered it, at least 2 outlets each and roughly evenly, " +
-      "and fewer than half of the outlets placed sit in the centre.",
+      "and fewer than half of the outlets placed sit in the center.",
   },
   {
     shape: "balanced",
     term: "Balanced",
     definition:
       "Both sides covered it, at least 2 outlets each and roughly evenly, " +
-      "and at least half of the outlets placed sit in the centre.",
+      "and at least half of the outlets placed sit in the center.",
   },
   {
     shape: "consensus",
     term: "Consensus",
     definition: [
       "At least", `${Math.round(SHAPE_CONSENSUS_SHARE * 100)}%`,
-      "of 8 or more outlets placed sit in the centre.",
+      "of 8 or more outlets placed sit in the center.",
     ].join(" "),
   },
   {
@@ -659,7 +660,7 @@ export const LEAN_SHAPE_LEGEND: LeanLegendTerm[] = [
     term: "N placed",
     definition: [
       "Too little to read a shape: fewer than", String(SHAPE_MIN_TOTAL), "outlets placed, or fewer than",
-      String(SHAPE_MIN_WINGS), "left or right of centre. The card states how many were placed.",
+      String(SHAPE_MIN_WINGS), "left or right of center. The card states how many were placed.",
       "Placed means the outlet has a position on the left-right axis.",
     ].join(" "),
   },
@@ -715,11 +716,11 @@ export function leanShapeDescriptor(spread?: WingCounts | null): string {
   const left = spread?.leanLeftCount ?? 0;
   const center = spread?.leanCenterCount ?? 0;
   const right = spread?.leanRightCount ?? 0;
-  const counts = `${left} left of centre, ${center} centre, ${right} right of centre`;
+  const counts = `${left} left of center, ${center} center, ${right} right of center`;
   switch (leanShape(spread)) {
-    case "consensus": return `Three quarters of the coverage sits in the centre: ${counts}`;
+    case "consensus": return `Three quarters of the coverage sits in the center: ${counts}`;
     case "balanced": return `Both sides covered this and neither outweighs the other: ${counts}`;
-    case "split": return `Both sides covered this and the centre does not hold: ${counts}`;
+    case "split": return `Both sides covered this and the center does not hold: ${counts}`;
     case "leans": return `One side carried most of the coverage: ${counts}`;
     default: return "Too few outlets placed to read the coverage";
   }

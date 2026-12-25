@@ -178,6 +178,62 @@ if "total={sourceCount}" not in dd_src:
     sys.exit(1)
 print("PASS  the shared Deep Dive prints the stored source count, not its capped list's length")
 
+# ── The member cap is ONE named constant (CEO 2026-12-25: 60 -> 120). It was a
+# bare `member_cap: int = 60` default, and four frontend comments repeated
+# "60" as a fact. The cap is still a cap: `member_count` keeps the whole count,
+# so a list cut at it says "N of M shown" (the served check below). A row
+# printed under the old cap is widened only on proof (archive/widen.py), and
+# the proof must refuse a lookalike.
+sys.path.insert(0, str(ROOT / "pipeline"))
+from archive import print_archive as _pa  # noqa: E402
+from archive import widen as _wd  # noqa: E402
+
+PA_SRC = (ROOT / "pipeline" / "archive" / "print_archive.py").read_text(encoding="utf-8")
+if _pa.MEMBER_CAP != 120 or "member_cap: int = MEMBER_CAP" not in PA_SRC \
+        or re.search(r"member_cap\s*:\s*int\s*=\s*\d", PA_SRC):
+    print(f"FAIL  print_archive's member cap is not the one constant MEMBER_CAP = 120 "
+          f"(MEMBER_CAP={_pa.MEMBER_CAP})")
+    sys.exit(1)
+_stale = [str(p.relative_to(ROOT)) for p in (ROOT / "frontend" / "app").rglob("*.ts*")
+          if re.search(r"(keeps|carries) (at most )?(the )?60 members", p.read_text(encoding="utf-8"))]
+if _stale:
+    print(f"FAIL  frontend copy still states the old 60-member cap as a fact: {_stale}")
+    sys.exit(1)
+_big = [{"source_id": f"s{i}", "tier": "independent"} for i in range(130)]
+if len(_pa._cap_members(_big, _pa.MEMBER_CAP)) != 120:
+    print("FAIL  _cap_members does not cap at MEMBER_CAP")
+    sys.exit(1)
+
+
+def _dd(i, sid=None):
+    return {"article": {"id": f"a{i:03d}", "url": f"https://x.test/{i}", "published_at": "2026-12-01",
+                        "source": {"name": f"Outlet {i}", "tier": "independent", "url": "https://x.test"},
+                        "bias_scores": [{"political_lean": 50, "factual_rigor": 60, "confidence": 0.5}]}}
+
+
+def _member(e):
+    return _wd.member_from_deepdive(e, "id-" + e["article"]["source"]["name"], False)
+
+
+_full = [_dd(i) for i in range(75)]
+_row = {"members": _pa._cap_members([_member(e) for e in _full], 60), "member_count": 75, "source_count": 75}
+_res = lambda a, k: k.get("source_id") or "id-" + a["source"]["name"]  # noqa: E731
+_ok, _why = _wd.widen_row(_row, _full, _res, {})
+_planted = {
+    "a Deep Dive with one article fewer than member_count": _full[:-1],
+    "a Deep Dive missing an archived member": _full[1:] + [_dd(99)],
+    "an archived member whose score the Deep Dive does not carry":
+        [dict(e, article=dict(e["article"], bias_scores=[{"political_lean": 20}])) if i == 0 else e
+         for i, e in enumerate(_full)],
+}
+_wrong = [k for k, dd in _planted.items() if _wd.widen_row(_row, dd, _res, {})[0] is not None]
+_count = dict(_row, source_count=74)
+if _ok is None or len(_ok) != 75 or _wrong or _wd.widen_row(_count, _full, _res, {})[0] is not None:
+    print(f"FAIL  the widening proof: accepts the real list={_ok is not None} ({_why}); "
+          f"accepts a lookalike: {_wrong}")
+    sys.exit(1)
+print("PASS  the member cap is MEMBER_CAP (120), and a pre-cap row widens only on proof")
+
 
 def served_count_failures(page: str, source_count: int, listed: int) -> list[str]:
     """What a served /story/<id>/ page gets wrong about its own count."""

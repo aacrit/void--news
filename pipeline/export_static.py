@@ -327,6 +327,21 @@ if want("archive"):
             if k in d:
                 d[k] = pnum(r[k])
         archive.append(d)
+    # The member cap went from 60 to 120 (CEO 2026-12-25). The database still
+    # holds the 60 its old runs printed, so a row that
+    # scripts/widen_archive_members.py proved and widened in the committed file
+    # keeps that list here; without this the next export would cut it back.
+    # Before the corrections, so a member a correction removed is removed again.
+    from archive.widen import carry_wider  # noqa: E402
+    _arch_committed = BUILD_DIR / "archive.json"
+    if _arch_committed.exists():
+        try:
+            _committed_rows = json.loads(_arch_committed.read_text(encoding="utf-8")) or []
+        except ValueError:
+            _committed_rows = []
+        _carried = carry_wider(archive, _committed_rows, removed=corrections.removed_members)
+        del _committed_rows
+        print(f"archive: {_carried} row(s) keep their widened member list")
     for _line in corrections.apply_all(archive, key="source_cluster_id"):
         print(f"  [correction] archive {_line}")
     # The same rule over the permanent archive: a printed rule-based card from

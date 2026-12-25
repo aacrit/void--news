@@ -307,6 +307,38 @@ def main() -> int:
           and row["bias_diversity"]["aggregate_confidence"] == 0.77, str(row["bias_diversity"]))
     check("a corrected membership is clean", not C.unapplied_members([row], corrections=plant))
 
+    # The widened archive (CEO 2026-12-25, member cap 60 -> 120). The export
+    # carries a committed row's wider member list over the database's 60
+    # (archive/widen.carry_wider), BEFORE the corrections: a member a
+    # correction removed must not come back through the committed file.
+    from archive.widen import carry_wider, OLD_MEMBER_CAP  # noqa: E402
+    wide = [{"source_id": f"s{i}", "source_name": f"Outlet {i}", "tier": "independent",
+             "lean": 50, "rigor": 50, "url": f"https://x.test/{i}"} for i in range(70)]
+    wide_plant = [dict(plant[2], cluster="c-w", remove_members=["https://x.test/3"])]
+    db_row = {"id": "w-1", "source_cluster_id": "c-w", "member_count": 70, "source_count": 70,
+              "members": copy.deepcopy(wide[:OLD_MEMBER_CAP])}
+    committed = {"id": "w-1", "source_cluster_id": "c-w", "members": copy.deepcopy(wide)}
+    check("the export carries a committed widened list over the database's 60",
+          carry_wider([db_row], [committed]) == 1 and len(db_row["members"]) == 70)
+    C.apply_members([db_row], corrections=wide_plant)
+    check("a member a correction removed does not come back with the widened list",
+          "https://x.test/3" not in {m["url"] for m in db_row["members"]}
+          and db_row["member_count"] == 69 and not C.unapplied_members([db_row], corrections=wide_plant))
+    planted_back = {"id": "w-2", "source_cluster_id": "c-w", "member_count": 70,
+                    "members": copy.deepcopy(wide[:OLD_MEMBER_CAP])}
+    check("a committed list still holding a removed member is not carried",
+          carry_wider([planted_back], [dict(committed, id="w-2")],
+                      removed=lambda cid: {"https://x.test/3"}) == 0)
+    for what, bad in (("another cluster's list", dict(committed, source_cluster_id="c-x")),
+                      ("a list longer than member_count", dict(committed, members=wide + wide[:1])),
+                      ("a list missing a database member", dict(committed, members=wide[1:]))):
+        r0 = {"id": "w-1", "source_cluster_id": "c-w", "member_count": 70,
+              "members": copy.deepcopy(wide[:OLD_MEMBER_CAP])}
+        check(f"carry_wider refuses {what}", carry_wider([r0], [bad]) == 0 and len(r0["members"]) == 60)
+    fresh = {"id": "w-3", "source_cluster_id": "c-w", "member_count": 70, "members": copy.deepcopy(wide[:65])}
+    check("a row printed under the new cap keeps its own list",
+          carry_wider([fresh], [dict(committed, id="w-3")]) == 0)
+
     arow = {"id": "p-1", "printed_on": "2026-09-20", "title": "Minister Resigns Over Budget Row",
             "summary": ("The finance minister resigned on Monday over the budget. "
                         "Separately, the city zoo welcomed two pandas. "
@@ -340,6 +372,9 @@ def main() -> int:
                  'corrections.apply_all(clusters, key="id")',
                  'corrections.apply_all(archive, key="source_cluster_id")'):
         check(f"the export calls {call}", call in exp)
+    _carry = exp.find("carry_wider(archive")
+    check("the export carries widened member lists, before it applies the membership corrections",
+          0 < _carry < exp.find("corrections.apply_members(archive"))
     pod = (PIPE / "briefing" / "podcast_feed_generator.py").read_text(encoding="utf-8")
     check("the podcast feed reads every daily row through apply_brief", "apply_brief(_row)" in pod)
 
@@ -355,6 +390,11 @@ def main() -> int:
     left = C.unapplied_members(arch)
     check("no deepdive correction is unapplied in archive.json (members, member_count, "
           "source_count)", not left, str(left[:3]))
+    from archive.print_archive import MEMBER_CAP  # noqa: E402
+    over = [r["id"][:8] for r in arch
+            if len(r.get("members") or []) > min(MEMBER_CAP, r.get("member_count") or 0)]
+    check(f"no archive row lists more than {MEMBER_CAP} members or more than its member_count",
+          not over, str(over[:5]))
     check("no brief, opinion or radio correction is unapplied in brief.json",
           not C.unapplied_brief(brief_live), str(C.unapplied_brief(brief_live)))
     served = brief_live and json.dumps(brief_live, ensure_ascii=False) or ""

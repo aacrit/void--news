@@ -52,8 +52,8 @@ const TOKENS = [
 ] as const;
 
 const NAMES = [
-  "far left", "left", "centre left", "centre",
-  "centre right", "right", "far right",
+  "far left", "left", "center left", "center",
+  "center right", "right", "far right",
 ] as const;
 
 export interface RosterStripProps {
