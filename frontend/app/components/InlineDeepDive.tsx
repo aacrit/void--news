@@ -630,7 +630,11 @@ export default function InlineDeepDive({
             {sourceCount} {sourceCount === 1 ? "source" : "sources"}
           </span>
           <span className="dot-separator" aria-hidden="true" />
-          <span className="time-tag">{timeAgo(story.publishedAt)}</span>
+          {/* Since the story last took an article, not since its first one:
+              "1d ago" on today's lead read as a stale story (N5). */}
+          <time className="time-tag" dateTime={story.updatedAt || story.publishedAt}>
+            {timeAgo(story.updatedAt || story.publishedAt)}
+          </time>
         </div>
 
         {/* Inline bias snapshot — three primary axes right under the headline. */}
