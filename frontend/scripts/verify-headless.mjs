@@ -781,6 +781,22 @@ async function scenarios(browser) {
     assert(bad.length === 0 && read + outletOnly === n, "bench-mark-shows-work",
       bad.length ? bad.slice(0, 3).join("; ") : `${n} marks: ${read} show baseline plus shift, ${outletOnly} placed from the outlet alone`);
   });
+  /* The Weekly's type cover on a phone: no blank band. With no photograph the
+     cover kept 88svh and pushed the headline under a 292px empty band at 390
+     (UX audits 12-20 and 12-24, F11). The gap from the issue line to the
+     headline may not be a screen's worth of nothing. */
+  await withPage(browser, { width: 390, route: "/weekly/" }, "weekly-cover-no-band @390", async (page) => {
+    const r = await page.evaluate(() => {
+      const cover = document.querySelector(".wk-cover--type");
+      if (!cover) return null;
+      const issue = cover.querySelector(".wk-cover__issue")?.getBoundingClientRect();
+      const head = cover.querySelector(".wk-cover__headline")?.getBoundingClientRect();
+      return issue && head ? { gap: Math.round(head.top - issue.bottom) } : null;
+    });
+    if (!r) { skip("weekly-cover-no-band", "this issue's cover carries a photograph"); return; }
+    assert(r.gap <= 120, "weekly-cover-no-band", `${r.gap}px between the issue line and the headline`);
+  });
+
   /* A lean count wraps only at its comma. At 768 and 1024 "15 left of centre,
      13 / right of centre" broke inside a phrase on most cards (UX audits
      12-20 and 12-24, F7); each clause is one unbreakable run now, and no run

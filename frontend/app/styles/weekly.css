@@ -1700,6 +1700,18 @@ a.wk-archive__item:hover { color: var(--wk-accent); }
   min-height: 88vh;
   min-height: 88svh;
 }
+/* On a phone a cover with no photograph left a 292px blank band between the
+   issue line and the headline, which read as an image that failed to load
+   (UX audits 12-20 and 12-24, F11). Below 768 the type cover takes the
+   height of its own type. */
+@media (max-width: 767px) {
+  .wk-cover--type {
+    min-height: auto;
+  }
+  .wk-cover--type .wk-cover__top {
+    margin-bottom: var(--space-6);
+  }
+}
 
 .wk-cover--type .wk-cover__headline {
   max-width: 17ch;
