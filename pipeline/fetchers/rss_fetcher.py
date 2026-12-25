@@ -249,7 +249,7 @@ FEED_TIMEOUT = 15
 RATE_LIMIT_CONCURRENCY = 4
 RETRY_429_BACKOFF_S = 3.0         # without a Retry-After
 RETRY_429_MAX_WAIT_S = 10.0       # a Retry-After longer than this is capped
-RATE_GROUP_BUDGET_S = 180.0
+RATE_GROUP_BUDGET_S = 300.0         # ~265 Google News feeds a run; at 0.2-0.6 s each (measured) four at a time take 15-40 s
 _TOWNNEWS_SEARCH_RE = re.compile(r"/search/\?f=rss", re.I)
 _sleep = time.sleep               # tests replace it
 
