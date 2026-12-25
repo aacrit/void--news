@@ -302,6 +302,27 @@ def main() -> int:
     check(not any("never closes" in c.reason for c in cuts),
           f"a closed quotation is not cut as unclosed ({[c.reason for c in cuts]})")
 
+    # A6 (2026-12-25): Void's own lines are not story claims. The date line
+    # and a bare "To <Place>." were cut daily from 12-20 to 12-24, and "To
+    # Washington, where ..." was read as the name "to washington".
+    story = {"title": "Lawmaker Resigns", "summary": (
+        "Colorado Republican Representative Lauren Boebert announced her immediate "
+        "resignation in Washington on Monday.")}
+    for line in ("Today is Sunday, December 20.", "Today is Tuesday, December 22.",
+                 "To Bangladesh.", "To the Red Sea region.", "To Gaza now."):
+        out, cuts = dg.ground_text(line, story, product="onair")
+        check(out == line and not cuts, f"a house line is not a story claim: {line!r} ({cuts})")
+    lead = ("To Washington, where Colorado Republican Representative Lauren Boebert "
+            "announced her immediate resignation.")
+    out, cuts = dg.ground_text(lead, story, product="onair")
+    check(out == lead and not cuts, f"a leading To is not part of a name ({cuts})")
+    wrong = ("To Washington, where Colorado Republican Representative Lauren Bobert "
+             "announced her immediate resignation.")
+    out, cuts = dg.ground_text(wrong, story, product="onair")
+    check(not out.strip() and cuts, "a To line that says something is still judged")
+    out, cuts = dg.ground_text("Today is Sunday, and 40 people died.", story, product="onair")
+    check(not out.strip(), "a sentence that only opens like the date line is judged")
+
     if failures:
         print(f"\n{len(failures)} FAILED")
         return 1

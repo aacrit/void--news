@@ -363,6 +363,11 @@ def _name_variants(key: str) -> list[str]:
 
 def check_names(sent: str, ev: Evidence) -> str | None:
     for nm in G.proper_names(_collapse_spelled(sent)):
+        # A leading "To" is a preposition, not part of the name ("To
+        # Washington, where ..." read as the name "to washington", 12-22).
+        nm = re.sub(r"^to\s+", "", nm)
+        if not nm:
+            continue
         key = _norm_names(nm)
         toks = [t for t in key.split() if t not in ("mr", "mrs", "ms", "dr")]
         if all(t in _TITLE_WORDS for t in toks):
@@ -773,8 +778,37 @@ def _gate_for(sent: str, ev: Evidence):
     return _GATE_EVS[ranked[0]].gate if ranked else None
 
 
+# Void's own lines are not story claims (A6, 2026-12-25; 12-20 plan A8). The
+# script's date line ("Today is Sunday, December 20.") is written from the
+# edition's date, not from a story, and the bare transition ("To Bangladesh.",
+# "To the Red Sea region.", "To Gaza now.") names a place the next story
+# carries. Both were cut daily, 12-20 to 12-24, as a date or a name no story
+# carries. Only these exact shapes are exempt: a "To" line that goes on to say
+# something ("To Washington, where ...") is a claim and is judged, with the
+# preposition read as no part of the name.
+_DATE_LINE = re.compile(
+    r"^Today is (?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
+    r"(?:,\s+(?:" + "|".join(m.capitalize() for m in (
+        "january february march april may june july august september october "
+        "november december").split()) + r")\s+\d{1,2}(?:,\s+\d{4})?)?\.$")
+_TO_PLACE = re.compile(
+    r"^(?:And\s+)?(?:Now\s+)?to\s+(?:the\s+)?[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*){0,3}"
+    r"(?:\s+(?:region|border|coast|capital))?(?:,?\s+now)?\.$", re.I)
+
+
+def is_house_line(sent: str) -> bool:
+    """The script's date line or a bare "To <Place>." transition."""
+    s = (sent or "").strip()
+    if _DATE_LINE.match(s):
+        return True
+    m = _TO_PLACE.match(s)
+    return bool(m) and s.split()[0][:1].isupper()
+
+
 def sentence_problem(sent: str, ev: Evidence, prev: str | None = None) -> str | None:
     """The first reason this sentence cannot ship against this story, or None."""
+    if is_house_line(sent):
+        return None
     if check_quote_closed(sent):
         return check_quote_closed(sent)
     for fn in (check_numbers, check_names, check_dates, check_quotes,
