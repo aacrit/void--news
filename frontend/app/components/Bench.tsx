@@ -103,9 +103,9 @@ const AXIS_RAMP: readonly (readonly [number, string])[] = [
 const BUCKET_NAME: Record<LeanCategory, string> = {
   "far-left": "far left",
   left: "left",
-  "center-left": "centre left",
-  center: "centre",
-  "center-right": "centre right",
+  "center-left": "center left",
+  center: "center",
+  "center-right": "center right",
   right: "right",
   "far-right": "far right",
 };
@@ -815,7 +815,7 @@ export default function Bench({
       <div className="bench__rule" aria-hidden="true" />
       <div className="bench__anchors" aria-hidden="true">
         <span className="bench__anchor bench__anchor--left">Left</span>
-        <span className="bench__anchor bench__anchor--center">Centre</span>
+        <span className="bench__anchor bench__anchor--center">Center</span>
         <span className="bench__anchor bench__anchor--right">Right</span>
       </div>
 

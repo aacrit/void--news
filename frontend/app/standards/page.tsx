@@ -426,7 +426,7 @@ export default function StandardsPage() {
                   {" "}In {pair.first.tabloids.bothAt50} of the{" "}
                   {pair.first.tabloids.scored} {pair.first.tabloids.right} and{" "}
                   {pair.first.tabloids.left} pairs, the words scored both
-                  articles exactly at the centre.
+                  articles exactly at the center.
                 </>
               )}
             </p>

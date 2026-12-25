@@ -73,7 +73,7 @@ const demo = await load("demoSigil.js");
 /* The bands are the midpoints between the seven outlet baselines
    (10, 20, 35, 50, 65, 80, 90), so every baseline sits inside the bucket that
    bears its own name. A score exactly on a boundary takes the rung nearer the
-   centre, which is why 15 is `left` rather than `far-left` and its mirror 85
+   center, which is why 15 is `left` rather than `far-left` and its mirror 85
    is `right` rather than `far-right`.
 
    Until 2026-09-21 these were 0-20 / 21-35 / 36-45 / 46-55 / 56-65 / 66-80 /
@@ -181,7 +181,7 @@ check("a lean measured from too few articles is suppressed",
 check("... and says so: Not measured, never Balanced",
   bias.storyLeanLabel(62, thin, 20).text === "Not measured" &&
   bias.storyLeanLabel(62, thin, 20).state === "unmeasured");
-check("a measured story at the centre reads Balanced",
+check("a measured story at the center reads Balanced",
   bias.storyLeanLabel(50, { leanLeftCount: 3, leanCenterCount: 6, leanRightCount: 3,
                             polarization: 5, aggregateConfidence: 0.9,
                             leanMeasuredCount: 20 }, 20).text === "Balanced");
@@ -213,14 +213,14 @@ const shape = (L, C, R) =>
   bias.leanShapeLabel({ leanLeftCount: L, leanCenterCount: C, leanRightCount: R });
 
 for (const [L, C, R, want, why] of [
-  [7, 2, 8, "Split", "hollow centre: seven left, eight right, two in the middle"],
-  [19, 26, 14, "Split", "bimodal with a fat centre; the mean of this is 51"],
-  [0, 11, 2, "Consensus", "eleven of thirteen in the centre bucket"],
+  [7, 2, 8, "Split", "hollow center: seven left, eight right, two in the middle"],
+  [19, 26, 14, "Split", "bimodal with a fat center; the mean of this is 51"],
+  [0, 11, 2, "Consensus", "eleven of thirteen in the center bucket"],
   [4, 7, 13, "Leans right", "thirteen right against four left"],
-  [14, 39, 9, "Balanced", "centre holds the mass and the wings are even"],
+  [14, 39, 9, "Balanced", "center holds the mass and the wings are even"],
   /* The fall-through cases. A first draft of this rule called the next one
-     Balanced, on a story with NO right-of-centre coverage at all. */
-  [3, 4, 0, "7 placed", "zero right-of-centre coverage is not balance"],
+     Balanced, on a story with NO right-of-center coverage at all. */
+  [3, 4, 0, "7 placed", "zero right-of-center coverage is not balance"],
   [1, 5, 0, "6 placed", "one wing article is not a roster"],
   [2, 0, 1, "3 placed", "too little coverage to say anything"],
 ]) {
@@ -348,8 +348,8 @@ check("one wing article does NOT read a direction",
   const s = { leanLeftCount: 4, leanCenterCount: 3, leanRightCount: 15 };
   check("the card's count reads the CEO's example",
     bias.leanShapeLabel(s) === "Leans right"
-      && bias.leanShapeCount(s)?.full === "15 of 22 outlets right of centre"
-      && bias.leanShapeCount(s)?.short === "15 of 22 right of centre",
+      && bias.leanShapeCount(s)?.full === "15 of 22 outlets right of center"
+      && bias.leanShapeCount(s)?.short === "15 of 22 right of center",
     JSON.stringify(bias.leanShapeCount(s)));
   check("a thin roster prints N placed, never N measured",
     bias.leanShapeLabel({ leanLeftCount: 1, leanCenterCount: 2, leanRightCount: 0 }) === "3 placed");
@@ -361,10 +361,10 @@ check("one wing article does NOT read a direction",
 
 /* ---- CEO 2026-12-17: name the rung, and a margin for "Leans" ---------- */
 /*
-   The card printed "6 left" for six outlets that all sit centre-left, and
+   The card printed "6 left" for six outlets that all sit center-left, and
    "left" is also the name of a rung two steps further out. The count now
    names the rung the outlets sit on, or, when they span rungs, the wing
-   ("left of centre"), which is true of every rung on it, and the full
+   ("left of center"), which is true of every rung on it, and the full
    sentence lists the rungs. A rung is never named from counts that do not
    add up.
 
@@ -406,29 +406,29 @@ check("one wing article does NOT read a direction",
   /* Six centre-left outlets read centre-left, never "6 left". */
   const six = sp([0, 0, 6, 1, 0, 0, 0]);
   const t6 = bias.leanShapeCount(six);
-  check("six centre-left outlets read centre-left",
-    bias.leanShapeLabel(six) === "Leans left" && t6?.short === "6 of 7 centre-left"
-      && t6?.full === "6 of 7 outlets centre-left", JSON.stringify(t6));
+  check("six center-left outlets read center-left",
+    bias.leanShapeLabel(six) === "Leans left" && t6?.short === "6 of 7 center-left"
+      && t6?.full === "6 of 7 outlets center-left", JSON.stringify(t6));
   /* Across rungs: the wing, and the rungs in the full sentence. */
   const mixed = sp([0, 2, 9, 8, 1, 1, 0]);
   const tm = bias.leanShapeCount(mixed);
-  check("a wing across rungs reads left of centre, rungs listed",
-    tm?.short === "11 of 21 left of centre"
-      && tm?.full === "11 of 21 outlets left of centre (9 centre-left, 2 left)", JSON.stringify(tm));
+  check("a wing across rungs reads left of center, rungs listed",
+    tm?.short === "11 of 21 left of center"
+      && tm?.full === "11 of 21 outlets left of center (9 center-left, 2 left)", JSON.stringify(tm));
   const split = sp([0, 0, 6, 8, 2, 5, 1]);
   const ts = bias.leanShapeCount(split);
   check("a split names each wing's rung",
     bias.leanShapeLabel(split) === "Split"
-      && ts?.short === "6 centre-left, 8 right of centre"
-      && ts?.full === "6 centre-left, 8 centre, 8 right of centre (2 centre-right, 5 right, 1 far right), of 22 outlets",
+      && ts?.short === "6 center-left, 8 right of center"
+      && ts?.full === "6 center-left, 8 center, 8 right of center (2 center-right, 5 right, 1 far right), of 22 outlets",
     JSON.stringify(ts));
   /* Counts that do not add up name no rung. */
   const bad = { ...sp([0, 0, 6, 1, 0, 0, 0]), leanLeftCount: 7 };
   check("buckets that disagree with the wing name no rung",
-    bias.leanShapeCount(bad)?.short === "7 of 8 left of centre", JSON.stringify(bias.leanShapeCount(bad)));
+    bias.leanShapeCount(bad)?.short === "7 of 8 left of center", JSON.stringify(bias.leanShapeCount(bad)));
   /* Every rung a short line names is that rung's own count, and "of
-     centre" is used only where the wing really spans rungs. */
-  const RUNGS = ["far left", "left", "centre-left", "centre", "centre-right", "right", "far right"];
+     center" is used only where the wing really spans rungs. */
+  const RUNGS = ["far left", "left", "center-left", "center", "center-right", "right", "far right"];
   for (let i = 0; i < 400; i++) {
     const b = Array.from({ length: 7 }, (_, k) => ((i * (k + 3) * 7919) >> k) % 6);
     const s2 = sp(b);
@@ -437,7 +437,7 @@ check("one wing article does NOT read a direction",
     for (const part of t.short.replace(/^\d+ of \d+ /, (m) => m.split(" ")[0] + " ").split(", ")) {
       const m = part.match(/^(\d+) (.+)$/);
       const n = Number(m[1]);
-      const ofCentre = m[2].match(/^(left|right) of centre$/);
+      const ofCentre = m[2].match(/^(left|right) of center$/);
       if (ofCentre) {
         const side = ofCentre[1];
         const rungs = (side === "left" ? b.slice(0, 3) : b.slice(4)).filter((x) => x > 0).length;
@@ -503,8 +503,8 @@ if (existsSync(FEED)) {
     /* The rungs in parentheses are checked against the buckets below. */
     const nums = tally ? tally.full.replace(/\([^)]*\)/g, "").match(/\d+/g).map(Number) : [];
     if (tally) {
-      for (const m of tally.full.matchAll(/(\d+) (far left|left|centre-left|centre-right|right|far right)(?=[,)])/g)) {
-        const idx = ["far left", "left", "centre-left", "centre", "centre-right", "right", "far right"].indexOf(m[2]);
+      for (const m of tally.full.matchAll(/(\d+) (far left|left|center-left|center-right|right|far right)(?=[,)])/g)) {
+        const idx = ["far left", "left", "center-left", "center", "center-right", "right", "far right"].indexOf(m[2]);
         check(`${c.id.slice(0, 8)}: "${m[0]}" is the ${KEYS[idx]} bucket`, card.leanBuckets[idx] === Number(m[1]),
           `${m[0]} vs ${card.leanBuckets[idx]}`);
       }

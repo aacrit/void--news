@@ -227,6 +227,29 @@ for (const p of scanFiles(join(ROOT, "app"))) {
 ok("no dash or kill-list word in frontend source copy", dirty.length === 0,
    "\n      " + dirty.slice(0, 12).join("\n      "));
 
+// S. One spelling for the middle of the scale (CEO 2026-12-25: "center", US).
+//    The lean labels read "Center-Left" while the card counts, the Bench, the
+//    Weekly bias report and /standards printed "centre", "centre left" and
+//    "left of centre", so one story card carried both spellings. Refused in
+//    string literals and JSX text (the stripped source, as above). An
+//    unquoted object key (`centre: "Pragmatic"`, lib/opinionLens.ts reading a
+//    stored value) and a property access (`.centre`) are identifiers, not copy.
+const CENTRE = /\bcentre\b/i;
+const centreHits = (line) => CENTRE.test(line.replace(/^\s*centre\s*:/i, "").replace(/\.centre\b/gi, ""));
+ok("planted: the UK spelling in copy is refused",
+   centreHits('const wing = `${side} of centre`;') && centreHits("<span>Centre</span>")
+   && centreHits('  articles exactly at the centre.') && centreHits('"center-left": "centre left",')
+   && !centreHits('  centre: "Pragmatic",') && !centreHits("x.centre + 1")
+   && !centreHits('const wing = `${side} of center`;'));
+const centreCopy = [];
+for (const p of scanFiles(join(ROOT, "app"))) {
+  strippable(read(p)).split("\n").forEach((line, n) => {
+    if (centreHits(line)) centreCopy.push(`${p.replace(ROOT, "")}:${n + 1} ${line.trim().slice(0, 90)}`);
+  });
+}
+ok('no "centre" in frontend copy (US "center")', centreCopy.length === 0,
+   "\n      " + centreCopy.slice(0, 12).join("\n      "));
+
 // N-1. A count written as a quoted literal beside its label in a data object.
 //    /about's numbers strip served "50 top stories" for weeks after the feed
 //    moved to 20, from `{ value: "50", label: "top stories" }` in film/data.ts:
