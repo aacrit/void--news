@@ -372,9 +372,14 @@ def coverage_problems(record: dict) -> list[str]:
     arts = record.get("articles") or []
     words = sum(int(a.get("words") or 0) for a in arts)
     count = int((record.get("quotes") or {}).get("count") or 0)
-    floor = words - (grounding.SHINGLE_WORDS - 1) * len(arts)
     # Distinct shingles can be fewer than positions (syndicated copy repeats),
-    # never more, and never fewer than a quarter of them.
+    # never more. The floor is a quarter of the LONGEST article's positions,
+    # not of the sum: on 2026-12-25 one AFP story ran near verbatim in eight
+    # editions of The Local and four other outlets, 5,372 words holding 765
+    # distinct shingles, and a sum-based floor held the whole edition on an
+    # honest record. One article's own text cannot repeat itself away.
+    longest = max((int(a.get("words") or 0) for a in arts), default=0)
+    floor = longest - (grounding.SHINGLE_WORDS - 1)
     if count > max(words, 1) or (floor > 40 and count < floor * 0.25):
         out.append(f"{record.get('cluster')}: {count} shingles for {words} words")
     if any(a.get("stub") is None for a in arts):
@@ -416,6 +421,15 @@ check("main.py runs Stage 2 before step 10 truncates the bodies",
 _exp = (ROOT / "pipeline" / "export_static.py").read_text(encoding="utf-8")
 check("the export keeps a pre-truncation record instead of rebuilding it",
       "grounding.keep_existing(" in _exp)
+# Syndication: the same body in thirteen rows is honest, however few distinct
+# shingles it leaves against the sum of the words (the 2026-12-25 hold).
+_syn_rows = [{"id": f"a{i}", "url": f"u{i}", "title": "T", "full_text": BODY} for i in range(13)]
+syndicated = grounding.build_record("syn", _syn_rows, stage=grounding.STAGE_PRE)
+check("coverage: one story syndicated in thirteen rows is consistent",
+      not coverage_problems(syndicated), str(coverage_problems(syndicated)))
+hollow_syn = dict(syndicated, quotes=dict(syndicated["quotes"], count=5))
+check("coverage: a syndicated record that indexed almost nothing is still caught",
+      bool(coverage_problems(hollow_syn)))
 inflated = dict(whole, quotes=dict(whole["quotes"], count=whole["quotes"]["count"] * 9))
 check("coverage: a shingle count larger than the words is caught",
       bool(coverage_problems(inflated)))
