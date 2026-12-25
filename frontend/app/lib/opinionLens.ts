@@ -7,10 +7,12 @@
    the Opinion read as if it were placed on the roster) and the On Air panel
    the raw "right". Every surface reads this map now.
 
-   The words are the ones the home page printed (Progressive, Pragmatic,
-   Conservative). Which vocabulary the product keeps is a pending CEO
-   decision; when it is made, it changes here and nowhere else. A value the
-   map does not know prints nothing rather than a guess.
+   The words are Progressive, Pragmatic and Conservative (CEO 2026-12-25),
+   on every surface that names the lens: the home banner, /onair, the On Air
+   panel and its episode list (a bare initial until then), and the phone
+   brief (no lens at all until then). They change here and nowhere else, and
+   frontend/test/copy-facts.test.mjs check Q pins them. A value the map does
+   not know prints nothing rather than a guess.
    --------------------------------------------------------------------------- */
 
 const OPINION_LENS: Record<string, string> = {

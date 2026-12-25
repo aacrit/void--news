@@ -13,6 +13,7 @@ import { isUnverified, writtenAt, carriedLabel } from "../lib/verification";
 import UnverifiedLabel from "./UnverifiedLabel";
 import { episodeFromBrief, episodeMinutes, sameEpisode } from "../lib/episode";
 import { AUDIO_ENABLED } from "../lib/audioGate";
+import { opinionLensLabel } from "../lib/opinionLens";
 
 const PlayIcon = () => (
   <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor" aria-hidden="true">
@@ -111,6 +112,9 @@ export default function MobileBriefPill({ state, className }: { state: DailyBrie
 
   const pillHeadline = brief.tldr_headline || tldrSentences[0] || "Daily Brief";
   const opinionHeadline = brief.opinion_headline || (brief.opinion_text || "").split(/(?<=[.!?])\s+/)[0] || null;
+  /* The lens in words on the phone too (CEO 2026-12-25): the 390px brief
+     printed only a coloured rule, so the lens had no name there. */
+  const lensLabel = opinionLensLabel(brief.opinion_lean);
   const hasOpinion = !!(brief.opinion_text && opinionHeadline);
 
   /* Collapsed pill — TL;DR teaser (headline + preview) + Opinion teaser.
@@ -138,7 +142,7 @@ export default function MobileBriefPill({ state, className }: { state: DailyBrie
 
           {hasOpinion && (
             <div className={`mbp__teaser-opinion${brief.opinion_lean ? ` mbp__teaser-opinion--${brief.opinion_lean}` : ""}`}>
-              <span className="mbp__teaser-cmd mbp__teaser-cmd--opinion">Opinion <span className="mbp__teaser-desc">&middot; one lens</span></span>
+              <span className="mbp__teaser-cmd mbp__teaser-cmd--opinion">Opinion <span className="mbp__teaser-desc">&middot; {lensLabel ?? "one lens"}</span></span>
               <span className="mbp__teaser-hl mbp__teaser-hl--opinion">{opinionHeadline}</span>
             </div>
           )}
@@ -198,6 +202,7 @@ export default function MobileBriefPill({ state, className }: { state: DailyBrie
           <hr className="mbp__rule" />
           <div className={`mbp__opinion${brief.opinion_lean ? ` mbp__opinion--${brief.opinion_lean}` : ""}`}>
             <span className="mbp__cmd mbp__cmd--opinion">Opinion</span>
+            {lensLabel && <span className={`mbp__lens mbp__lens--${brief.opinion_lean}`}>{lensLabel}</span>}
             <p className="mbp__desc mbp__desc--opinion">The day&rsquo;s coverage, argued from one lens</p>
             {opinionHeadline && <h3 className="mbp__hl mbp__hl--opinion">{opinionHeadline}</h3>}
             {isUnverified(brief, "opinion") && <UnverifiedLabel />}

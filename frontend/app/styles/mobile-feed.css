@@ -1232,6 +1232,26 @@
   /* Full opinion text. The pill is the gate (tap to expand); no inner clamp. */
 }
 
+/* The lens in words (lib/opinionLens.ts). The text stays on the secondary
+   ink, which is AA in both schemes; the lean tint is carried by the border. */
+.mbp__lens {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 1px 6px;
+  font-family: var(--font-data);
+  font-size: var(--text-xxs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--fg-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.mbp__lens--left   { border-color: var(--bias-left); }
+.mbp__lens--center { border-color: var(--bias-center); }
+.mbp__lens--right  { border-color: var(--bias-right); }
+
 .mbp__opinion--left   { border-left: 2px solid var(--bias-left); padding-left: var(--space-3); }
 .mbp__opinion--center { border-left: 2px solid var(--bias-center); padding-left: var(--space-3); }
 .mbp__opinion--right  { border-left: 2px solid var(--bias-right); padding-left: var(--space-3); }

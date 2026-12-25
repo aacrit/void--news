@@ -360,6 +360,26 @@ const lensInline = files.flatMap((p) => {
     LENS_INLINE.test(line) ? [`${p.replace(ROOT, "")}:${n + 1}`] : []);
 });
 ok("the Opinion's lens is named by lib/opinionLens.ts alone", lensInline.length === 0, lensInline.join(", "));
+/* Q-2. The vocabulary (CEO 2026-12-25): Progressive, Pragmatic, Conservative.
+   The On Air episode list printed `ep.opinion_lean[0].toUpperCase()`, a bare
+   "R", which the pattern above did not see; a lens cut to its initial, or
+   any other set of words in the map, fails here. */
+const LENS_INITIAL = /opinion_lean\??\.?\[0\]|opinion_lean\??\.(?:charAt|slice|substring|at)\(/;
+ok("planted: a lens cut to its initial is refused",
+   LENS_INITIAL.test("{ep.opinion_lean[0].toUpperCase()}") && LENS_INITIAL.test("brief.opinion_lean?.charAt(0)")
+   && LENS_INITIAL.test("ep.opinion_lean?.[0]") && !LENS_INITIAL.test("opinionLensLabel(ep.opinion_lean)"));
+const lensInitial = files.flatMap((p) => strippable(read(p)).split("\n").flatMap((line, n) =>
+  LENS_INITIAL.test(line) ? [`${p.replace(ROOT, "")}:${n + 1}`] : []));
+ok("no surface prints the lens as an initial", lensInitial.length === 0, lensInitial.join(", "));
+const lensMod = await import(join(ROOT, "app/lib/opinionLens.ts")).catch(() => null);
+const LENS_WORDS = { left: "Progressive", center: "Pragmatic", right: "Conservative" };
+const lensSrc = strippable(read(join(ROOT, "app/lib/opinionLens.ts")));
+const lensValues = [...lensSrc.matchAll(/^\s*["']?\w+["']?\s*:\s*["'`]([^"'`]*)["'`]/gm)].map((m) => m[1]);
+ok("the lens map names exactly Progressive, Pragmatic, Conservative",
+   lensValues.length > 0 && lensValues.every((v) => Object.values(LENS_WORDS).includes(v))
+   && Object.values(LENS_WORDS).every((v) => lensValues.includes(v))
+   && (!lensMod || Object.entries(LENS_WORDS).every(([k, v]) => lensMod.opinionLensLabel(k) === v)),
+   JSON.stringify(lensValues));
 
 // R. A daily read of the whole roster. /about said "Every day Void reads
 //    1,061 sources" while hundreds of its feeds were paused (broken or

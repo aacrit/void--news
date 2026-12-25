@@ -624,9 +624,9 @@ export default function OnAirPanel({ inline = false }: { inline?: boolean } = {}
                               <div className="fp__track-row fp__track-row--opinion">
                                 <span className="fp__track-label">Opinion</span>
                                 <span className="fp__track-hl">{ep.opinion_headline || "Opinion"}</span>
-                                {ep.opinion_lean && (
+                                {opinionLensLabel(ep.opinion_lean) && (
                                   <span className={`fp__track-lean fp__track-lean--${ep.opinion_lean}`}>
-                                    {ep.opinion_lean[0].toUpperCase()}
+                                    {opinionLensLabel(ep.opinion_lean)}
                                   </span>
                                 )}
                               </div>
