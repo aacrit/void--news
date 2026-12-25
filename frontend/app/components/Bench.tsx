@@ -795,7 +795,7 @@ export default function Bench({
               <span
                 className="bench__tally"
                 data-zero={n === 0 ? "true" : undefined}
-                style={{ color: n ? `var(${BUCKET_TOKEN[bucket]})` : undefined }}
+                style={{ color: n ? `var(${BUCKET_TOKEN[bucket]}-text)` : undefined }}
               >
                 {n || "0"}
               </span>

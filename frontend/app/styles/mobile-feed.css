@@ -269,7 +269,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: var(--lean-dot-color, var(--text-muted));
+  background-color: var(--lean-dot-color, var(--fg-muted));
   flex-shrink: 0;
 }
 

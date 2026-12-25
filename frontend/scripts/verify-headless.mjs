@@ -553,6 +553,62 @@ function hexOf(rgb) {
   return "#" + m.slice(0, 3).map((n) => Math.round(Number(n)).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
+/* The contrast of every element matching `sel` against the paper it sits on,
+   with the element's own opacity flattened onto that paper. Run in the page
+   (page.evaluate(contrastRows, sel)); used by lean-label-contrast for the
+   feed's lean labels and the Bench's column tallies. */
+function contrastRows(sel) {
+    /* getComputedStyle hands back rgb(), rgba() OR color(srgb a b c) here,
+       because the lean colour is a color-mix() of two tokens and Chromium
+       serialises that in the srgb colour space with 0..1 channels. Reading
+       all three shapes with one "first three numbers" regex multiplied
+       every mixed colour by 255 and produced ratios like 1.21:1. */
+    const chan = (str) => {
+      const nums = (str.match(/-?\d*\.?\d+(e[-+]?\d+)?/gi) ?? []).map(Number);
+      if (nums.length < 3) return null;
+      const [a, b, c] = nums;
+      return /^color\(/i.test(str.trim())
+        ? [a * 255, b * 255, c * 255]
+        : [a, b, c];
+    };
+    const lum = (ch) => {
+      const [r, g, b] = ch.map((v) => {
+        const c = Math.min(255, Math.max(0, v)) / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const paperOf = (el) => {
+      for (let n = el; n; n = n.parentElement) {
+        const bg = getComputedStyle(n).backgroundColor;
+        const a = bg.match(/-?\d*\.?\d+/g);
+        if (a && (a.length < 4 || Number(a[3]) > 0.9)) return bg;
+      }
+      /* Every ancestor is transparent on the feed, so the paper is the
+         body's. documentElement is not it: it is transparent too, and
+         falling through to it returned the UA default white and read the
+         dark mode as a light one. */
+      const b = getComputedStyle(document.body).backgroundColor;
+      const a = b.match(/-?\d*\.?\d+/g);
+      return a && (a.length < 4 || Number(a[3]) > 0.9)
+        ? b : getComputedStyle(document.documentElement).backgroundColor;
+    };
+    return [...document.querySelectorAll(sel)].map((el) => {
+      const cs = getComputedStyle(el);
+      const op = Number(cs.opacity);
+      const fg = chan(cs.color);
+      const bg = chan(paperOf(el));
+      if (!fg || !bg) return { text: el.textContent.trim().slice(0, 24), ratio: -1, op, raw: cs.color };
+      /* Flatten the element's own opacity onto its paper, which is what
+         the reader's eye receives. */
+      const mixed = fg.map((c, i) => c * op + bg[i] * (1 - op));
+      const L1 = lum(mixed);
+      const L2 = lum(bg);
+      const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      return { text: el.textContent.trim().slice(0, 24), ratio: Math.round(ratio * 100) / 100, op, raw: cs.color };
+    });
+  }
+
 async function scenarios(browser) {
   /* Deep Dive, desktop: inline under the card. */
   await withPage(browser, { width: 1440, route: "/" }, "deep-dive-inline", async (page) => {
@@ -738,62 +794,33 @@ async function scenarios(browser) {
           .map((a) => a.finished.catch(() => {}))),
         new Promise((r) => setTimeout(r, 2500)),
       ])).catch(() => {});
-      const rows = await page.evaluate(() => {
-        /* getComputedStyle hands back rgb(), rgba() OR color(srgb a b c) here,
-           because the lean colour is a color-mix() of two tokens and Chromium
-           serialises that in the srgb colour space with 0..1 channels. Reading
-           all three shapes with one "first three numbers" regex multiplied
-           every mixed colour by 255 and produced ratios like 1.21:1. */
-        const chan = (str) => {
-          const nums = (str.match(/-?\d*\.?\d+(e[-+]?\d+)?/gi) ?? []).map(Number);
-          if (nums.length < 3) return null;
-          const [a, b, c] = nums;
-          return /^color\(/i.test(str.trim())
-            ? [a * 255, b * 255, c * 255]
-            : [a, b, c];
-        };
-        const lum = (ch) => {
-          const [r, g, b] = ch.map((v) => {
-            const c = Math.min(255, Math.max(0, v)) / 255;
-            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-          });
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        };
-        const paperOf = (el) => {
-          for (let n = el; n; n = n.parentElement) {
-            const bg = getComputedStyle(n).backgroundColor;
-            const a = bg.match(/-?\d*\.?\d+/g);
-            if (a && (a.length < 4 || Number(a[3]) > 0.9)) return bg;
-          }
-          /* Every ancestor is transparent on the feed, so the paper is the
-             body's. documentElement is not it: it is transparent too, and
-             falling through to it returned the UA default white and read the
-             dark mode as a light one. */
-          const b = getComputedStyle(document.body).backgroundColor;
-          const a = b.match(/-?\d*\.?\d+/g);
-          return a && (a.length < 4 || Number(a[3]) > 0.9)
-            ? b : getComputedStyle(document.documentElement).backgroundColor;
-        };
-        return [...document.querySelectorAll(".sigil__lean-label")].map((el) => {
-          const cs = getComputedStyle(el);
-          const op = Number(cs.opacity);
-          const fg = chan(cs.color);
-          const bg = chan(paperOf(el));
-          if (!fg || !bg) return { text: el.textContent.trim().slice(0, 24), ratio: -1, op, raw: cs.color };
-          /* Flatten the element's own opacity onto its paper, which is what
-             the reader's eye receives. */
-          const mixed = fg.map((c, i) => c * op + bg[i] * (1 - op));
-          const L1 = lum(mixed);
-          const L2 = lum(bg);
-          const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
-          return { text: el.textContent.trim().slice(0, 24), ratio: Math.round(ratio * 100) / 100, op, raw: cs.color };
-        });
-      });
+      const rows = await page.evaluate(contrastRows, ".sigil__lean-label");
       if (!assert(rows.length > 0, "lean-label-present", "the feed carries lean labels")) return;
       const bad = rows.filter((r) => r.ratio < 4.5);
       assert(bad.length === 0, "lean-label-contrast",
         bad.length ? bad.slice(0, 4).map((r) => `"${r.text}" ${r.ratio}:1 (${r.raw}) at opacity ${r.op}`).join("; ")
                    : `${rows.length} labels, lowest ${Math.min(...rows.map((r) => r.ratio))}:1`);
+
+      /* The Bench's column tallies, in the Deep Dive. Three of seven measured
+         under 4.5:1 in light mode (centre-left 3.85, centre-right 3.76,
+         centre 4.42, UX audit 2026-12-24 F4) and axe passed them, because it
+         reports text over the grain as "incomplete". They read the rung's
+         -text token now (tokens.css); this measures every non-zero one. */
+      await page.locator("[data-story-index='0'] .story-card__stretch-link, .lead-story a.story-card__stretch-link, .story-card__stretch-link").first().click();
+      await page.locator(".bench__tally").first().waitFor({ state: "attached", timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(800);
+      await page.evaluate(() => Promise.race([
+        Promise.all(document.getAnimations()
+          .filter((a) => a.effect?.getTiming?.().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {}))),
+        new Promise((r) => setTimeout(r, 2500)),
+      ])).catch(() => {});
+      const tallies = await page.evaluate(contrastRows, ".bench__tally:not([data-zero='true'])");
+      if (!assert(tallies.length > 0, "bench-tally-present", "the Deep Dive's Bench prints its tallies")) return;
+      const low = tallies.filter((r) => r.ratio < 4.5);
+      assert(low.length === 0, "bench-tally-contrast",
+        low.length ? low.slice(0, 4).map((r) => `tally "${r.text}" ${r.ratio}:1 (${r.raw}) at opacity ${r.op}`).join("; ")
+                   : `${tallies.length} tallies, lowest ${Math.min(...tallies.map((r) => r.ratio))}:1`);
     });
   }
 

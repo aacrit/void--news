@@ -343,8 +343,14 @@
   transform: scale(1.25);
 }
 
+/* --focus-ring was never defined, so this declaration was invalid at
+   computed-value time: the outline reset to none and beat the global
+   :focus-visible ring, and a keyboard reader tabbed through 40 marks with
+   nothing drawn (UX audits 12-20 and 12-24, F3). The global ring's token.
+   test/css-lint.mjs now fails on any var() whose property is defined
+   nowhere. */
 .bench__mark:focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--accent-warm);
   outline-offset: 2px;
 }
 

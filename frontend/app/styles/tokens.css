@@ -394,6 +394,11 @@
   --bias-center-right: #E0705E;  /* warm coral, 5.5:1 on #1C1A17 (was #D05C48, 4.4:1) */
   --bias-right:        #EA6559;  /* crimson, 5.4:1 on #1C1A17, still 4.9 through a 90% fade (was #CC3E34: the comment said 5.1, it measured 3.6) */
   --bias-far-right:    #F04A40;  /* the extreme is the most saturated, 4.7:1 on #1C1A17 (was #B02E26, 2.7:1) */
+  /* Text variants (light values in :root below): on walnut the fills
+     already clear AA as text, so the text tokens are the fills. */
+  --bias-center-left-text:  var(--bias-center-left);
+  --bias-center-text:       var(--bias-center);
+  --bias-center-right-text: var(--bias-center-right);
   --type-reporting:    #6490B8;
 
   /* Text — all pass WCAG AA 4.5:1 on --bg-primary (#1C1A17) */
@@ -519,6 +524,21 @@
   --bias-center-right: #C4503E;  /* warm brick — 4.6:1 */
   --bias-right:        #9C2C22;  /* deep crimson — 5.9:1 */
   --bias-far-right:    #6E1610;  /* very deep maroon — 8.1:1 — deepest red */
+
+  /* The same rungs as small TEXT (the Bench's column tallies, 11 to 12px).
+     Three of the seven fills measured under 4.5:1 as text on the light paper
+     with its grain (UX audit 2026-12-24, F4): centre-left 3.85, centre-right
+     3.76, centre 4.42, sampled at #EDE8DC. These are the same hues darkened
+     until they clear 5:1 on #E6E0D2, the darkest grain sampled; the other
+     four already did. Dark mode reads the fills (4.76 to 7.36:1). The
+     headless lean-label-contrast scenario measures .bench__tally. */
+  --bias-far-left-text:     var(--bias-far-left);
+  --bias-left-text:         var(--bias-left);
+  --bias-center-left-text:  #256090;  /* 5.45:1 on #EDE8DC */
+  --bias-center-text:       #256840;  /* 5.48:1 */
+  --bias-center-right-text: #9B3F31;  /* 5.45:1 */
+  --bias-right-text:        var(--bias-right);
+  --bias-far-right-text:    var(--bias-far-right);
 
   /* Sensationalism Scale */
   --sense-low:    #22C55E;

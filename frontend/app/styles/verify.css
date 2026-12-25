@@ -46,12 +46,14 @@
   text-decoration-color: var(--cin-amber-muted);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
-  filter: var(--cin-haze-mid);
   cursor: pointer;
+  /* --cin-haze-mid and --rack-focus-dur/-ease were never defined, so the
+     filter and this whole transition were invalid and did nothing
+     (test/css-lint.mjs, 2026-12-24). The filter is dropped, as it rendered;
+     the transition takes the rack tokens that exist. */
   transition:
-    text-decoration-color var(--rack-focus-dur) var(--rack-focus-ease),
-    filter var(--rack-focus-dur) var(--rack-focus-ease),
-    background-color var(--rack-focus-dur) var(--rack-focus-ease);
+    text-decoration-color var(--dur-fast) var(--ease-rack),
+    background-color var(--dur-fast) var(--ease-rack);
   border-radius: var(--radius-md);
   padding: 0 1px;
   position: relative;
@@ -77,7 +79,7 @@
 /* [C-P0] Rack focus pull — sibling text dims when a mark is focused */
 .dd-summary:has(.claim-mark--focused) {
   color: var(--fg-tertiary);
-  transition: color var(--rack-focus-dur) var(--ease-rack);
+  transition: color var(--dur-fast) var(--ease-rack);
 }
 
 .claim-mark--focused {
