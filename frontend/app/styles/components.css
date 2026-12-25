@@ -1557,6 +1557,37 @@ button:focus-visible .sigil-word__beam {
     padding: 0 var(--space-2);
   }
 }
+/* The dateline sheds words instead of clipping them. It is the row's flexible
+   item, so its room is whatever the wordmark, badge, tagline and links leave,
+   and no width breakpoint can know that: with Standards in the row it served
+   "Dec 24, 2026 · AS OF 1:0..." at 1440 (UX audits 2026-12-20 and 12-24, F9),
+   and at 1600 the tagline took the room back. So the row's own width decides:
+   the element is a size container and its parts drop in order of least use,
+   "as of" first, then the time, then the date (an empty dateline is better
+   than "Dec 2..."). Thresholds are the content width each part needs at the
+   chrome's 11 to 12px type, with a few px to spare. verify-responsive.mjs
+   asserts the dateline is never clipped. */
+@media (min-width: 1280px) {
+  .nav-dateline-line { container-type: inline-size; }
+}
+@container (max-width: 236px) {
+  .nav-dateline-line .nav-asof { display: none; }
+}
+@container (max-width: 190px) {
+  .nav-dateline-line__sep,
+  .nav-dateline-line__time { display: none; }
+}
+@container (max-width: 96px) {
+  .nav-dateline-line__date { display: none; }
+}
+/* On a dated row the experimental badge (shown from 1320, experimental.css)
+   took the dateline's last room: on the front page at 1440 the date and time
+   need about 200px and had 137. The dateline is functional and the badge
+   repeats the experimental banner, so on a dated row the badge waits for
+   1600, where the tagline joins it. Rows with a nameplate carry no badge. */
+@media (min-width: 1320px) and (max-width: 1599px) {
+  .nav-header:has(.nav-dateline-line) .exp-badge { display: none; }
+}
 .nav-dateline-line__sep {
   margin: 0 var(--space-1);
   opacity: 0.4;
@@ -3690,6 +3721,16 @@ button:focus-visible .sigil-word__beam {
   .nav-pages .nav-page { padding-left: var(--space-2); padding-right: var(--space-2); }
   /* Standards is a desktop link (NavBar PAGE_LINKS `wide`); the footer
      carries it here. */
+  .nav-pages .nav-page--wide { display: none; }
+}
+/* Standards also stands down from 1024 to 1199. At 1024 the wordmark jumps to
+   30px and a section nameplate sits beside it, and with Standards in the row
+   the left group shrank under them: the nameplate was drawn over "Audio" and
+   "History" by up to 56px at 1024 and 41px at 1100 (UX audits 2026-12-20 and
+   12-24, F1). The footer and the drawer carry it here as they do at 768.
+   frontend/scripts/verify-responsive.mjs "masthead" asserts no two masthead
+   boxes overlap at 1024, 1100, 1180 and 1440. */
+@media (min-width: 1024px) and (max-width: 1199px) {
   .nav-pages .nav-page--wide { display: none; }
 }
 

@@ -1,5 +1,6 @@
 /* ===========================================================================
-   verify-responsive.mjs: nothing may exceed the viewport, and sticky must stick.
+   verify-responsive.mjs: nothing may exceed the viewport, sticky must stick,
+   and no two boxes in the masthead may overlap.
 
    Two defects shipped on the History page and neither was visible by reading
    the CSS:
@@ -100,6 +101,68 @@ for (const width of [1024, 1440]) {
   await page.close();
 }
 
+/* The masthead: no two of its boxes may overlap, and the dateline may not be
+   clipped. From 1024 to about 1150 the section nameplate was drawn over
+   "Audio" and "History" on seven routes, and at 1440 the dateline served
+   "AS OF 1:0..." (UX audits 2026-12-20 and 12-24, F1 and F9; 1280 and 1600
+   added because the dateline clipped there too). Neither was
+   overflow, so the check above could not see it: this one compares the boxes
+   pairwise. A box counts only when it is rendered (display, visibility and a
+   non-zero size); an overlap under 1px is rounding. */
+const MASTHEAD_WIDTHS = [1024, 1100, 1180, 1280, 1440, 1600];
+const MASTHEAD_PAGES = ["/", "/paper/", "/audio/", "/onair/", "/weekly/", "/history/",
+  "/history/partition-of-india/", "/sources/", "/standards/"];
+note("\nmasthead");
+for (const path of MASTHEAD_PAGES) {
+  for (const width of MASTHEAD_WIDTHS) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    await page.goto(`http://localhost:${PORT}${BASE}${path}`, { waitUntil: "networkidle" });
+    await page.waitForTimeout(250);
+    const r = await page.evaluate(() => {
+      const SEL = [".nav-logo", ".nav-nameplate", ".exp-badge", ".nav-tagline",
+        ".nav-dateline-line", ".nav-sections a.nav-page", ".nav-pages a.nav-page",
+        ".nav-search-btn", ".theme-toggle"];
+      const seen = new Set();
+      const boxes = [];
+      for (const sel of SEL) {
+        for (const el of document.querySelectorAll(`.nav-header ${sel}`)) {
+          if (seen.has(el)) continue;
+          seen.add(el);
+          const cs = getComputedStyle(el);
+          const b = el.getBoundingClientRect();
+          if (cs.display === "none" || cs.visibility === "hidden" || b.width < 1 || b.height < 1) continue;
+          const name = (el.textContent || el.getAttribute("aria-label") || el.className).trim().slice(0, 24);
+          boxes.push({ name: `${sel.split(" ")[0]}(${name})`, b: { l: b.left, r: b.right, t: b.top, bo: b.bottom } });
+        }
+      }
+      const hits = [];
+      for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+          const a = boxes[i].b, c = boxes[j].b;
+          const w = Math.min(a.r, c.r) - Math.max(a.l, c.l);
+          const h = Math.min(a.bo, c.bo) - Math.max(a.t, c.t);
+          if (w > 1 && h > 1) hits.push(`${boxes[i].name} x ${boxes[j].name} ${Math.round(w)}px`);
+        }
+      }
+      const dl = document.querySelector(".nav-header .nav-dateline-line");
+      const clipped = dl && getComputedStyle(dl).display !== "none" && dl.scrollWidth > dl.clientWidth + 1
+        ? `dateline clipped: ${dl.scrollWidth}px of text in ${dl.clientWidth}px` : null;
+      return { n: boxes.length, hits, clipped };
+    });
+    const bad = [...r.hits, ...(r.clipped ? [r.clipped] : [])];
+    if (r.n < 3) {
+      failures.push(`masthead ${path} @${width}: only ${r.n} box(es) found, the selectors no longer match`);
+      note(`  [FAIL] ${path} ${width}px: ${r.n} masthead boxes found`);
+    } else if (bad.length) {
+      failures.push(`masthead ${path} @${width}: ${bad.join("; ")}`);
+      note(`  [FAIL] ${path} ${width}px: ${bad.join("; ")}`);
+    } else {
+      note(`  [ok]   ${path} ${width}px: ${r.n} boxes, none overlap, dateline whole`);
+    }
+    await page.close();
+  }
+}
+
 await browser.close();
 server.close();
 
@@ -108,4 +171,4 @@ if (failures.length) {
   failures.forEach((f) => console.log(`  - ${f}`));
   process.exit(1);
 }
-console.log(`\nPASS  ${PAGES.length} page(s) x ${WIDTHS.length} width(s): nothing exceeds the viewport, and sticky sticks`);
+console.log(`\nPASS  ${PAGES.length} page(s) x ${WIDTHS.length} width(s): nothing exceeds the viewport, sticky sticks, and the masthead's boxes do not overlap`);
