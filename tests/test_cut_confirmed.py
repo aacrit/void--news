@@ -181,29 +181,24 @@ def card_gate_checks() -> None:
     finally:
         dg.clear_card_gates()
 
-    # A misattachment cuts only a number the card lost. Replayed over
-    # 2026-11-12..20 the misattachment verdict also fired on TRUE TL;DR lines
-    # whose cards were never cut ("ages 9 and 10" beside Bedford Avenue).
-    real = rigor.audit_text
-
-    def fake(title, summary, verifier, *, where, state, point=False):
-        out = []
-        for n in ("47", "10"):
-            if f" {n} " in f" {summary} ":
-                out.append({"rule": "E-13", "kind": "misattached", "where": where,
-                            "status": "confirmed",
-                            "message": f'summary puts {n} beside "x", but no source sentence'})
-        return out
-    rigor.audit_text = fake
-    try:
-        lost_card = dict(bad, summary="Missiles landed 47 miles inside the border.")
-        g = cut_confirmed.card_gates([lost_card], build=d)[BAD_CARD]
-        check("a misattached number the card lost is cut from the TL;DR",
-              bool(g("Strikes hit towns 47 miles from the border.")))
-        check("a misattached number the card kept is not",
-              g("Two children, ages 9 and 10 , were among the dead.") is None)
-    finally:
-        rigor.audit_text = real
+    # A misattachment is never cut by the card gate (A3, 2026-12-25). It used
+    # to cut a number the card lost; replayed, the verdict fired on TRUE lines
+    # ("ages 9 and 10" beside Bedford Avenue, the Senate's 71 to 27), because
+    # the index cannot tell a name spelled another way from a rival. Planted
+    # with the real audit: "Operation Safe Harbor" is the source's name for
+    # 312, so "Operation Lifeline" beside 312 is what the old rule cut.
+    moved = "Crews from Operation Lifeline moved 312 people by evening."
+    lost_card = dict(bad, summary=f"{GOOD_1} {moved}")
+    v = G.Verifier(G.build_record(BAD_CARD, [article(BAD_CARD, i) for i in range(3)],
+                                  stage=G.STAGE_PRE))
+    found = rigor.audit_text("", moved, v, where="card", state=rigor.CONFIRMABLE)
+    check("the index suspects the misattachment and says it cannot confirm it",
+          [(f["kind"], f["status"]) for f in found] == [("misattached", "cannot confirm")],
+          str(found))
+    g = cut_confirmed.card_gates([lost_card], build=d)[BAD_CARD]
+    check("the card gate never cuts a misattachment from the TL;DR", g(moved) is None)
+    check("the card gate still cuts a number in no source",
+          bool(g("Strikes destroyed 4,700 homes across the region.")))
 
     # The brief: TL;DR headline grounded, the Opinion's title spoken.
     os.environ["VOID_EXPORT_BUILD_DIR"] = str(d)
@@ -225,13 +220,13 @@ def card_gate_checks() -> None:
 
 
 def context_checks() -> None:
-    """A sentence that fails only in its card's context is still cut.
+    """A sentence suspected only in its card's context is reported, not cut.
 
     2026-12-13, both runs: the gate read headline and summary together and
     confirmed one misattached number per day on a summary sentence whose name
-    came from the headline. The cut asked each sentence alone, found nothing,
-    left the card "not cuttable", and the edition was held for a line it could
-    have cut. Planted: "the operation" resolves only to the head's name.
+    came from the headline. Since A3 (2026-12-25) a misattachment against the
+    committed index is "cannot confirm": reported, never cut, never a hold.
+    Planted: "the operation" resolves only to the head's name.
     """
     d, _db = build_tree(with_head=False)
     cid = "c-ctx"
@@ -239,16 +234,12 @@ def context_checks() -> None:
     c = card(cid, f"{GOOD_1} {ctx} {GOOD_2}", title="Operation Lifeline clears the valley")
     rec = G.build_record(cid, [article(cid, i) for i in range(3)], stage=G.STAGE_PRE)
     (d / G.DIRNAME / f"{cid}.json").write_text(json.dumps(rec))
-    before = [f for f in rigor.audit_cluster(c, d, True)["findings"] if f["status"] == "confirmed"]
-    check("(the failure) the gate confirms a summary sentence only in its card's context",
-          len(before) == 1 and before[0]["message"].startswith("summary ")
-          and not rigor.audit_text("", ctx, G.Verifier(rec), where="card", state=rigor.CONFIRMABLE),
-          str(before))
-    p = cut_confirmed.plan_card(c, d, True)
-    check("that sentence is cut, the rest kept word for word",
-          p is not None and p["summary"] == f"{GOOD_1} {GOOD_2}", str(p and p["summary"]))
-    check("nothing is left for the gate to hold the edition on", p is not None and not p["left"],
-          str(p and p["left"]))
+    found = rigor.audit_cluster(c, d, True)["findings"]
+    check("the gate suspects the summary sentence in its card's context, and cannot confirm it",
+          [(f["kind"], f["status"]) for f in found] == [("misattached", "cannot confirm")]
+          and found[0]["message"].startswith("summary "), str(found))
+    check("nothing is cut and nothing holds the edition",
+          cut_confirmed.plan_card(c, d, True) is None)
     head = card(cid, f"{GOOD_1} {GOOD_2}", title="Flood Destroys 4,700 Homes")
     hp = cut_confirmed.plan_card(head, d, True)
     check("a headline finding is still never cut", hp is not None and not hp["sentences"] and hp["left"],

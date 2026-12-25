@@ -1,0 +1,19 @@
+{
+ "class": "unit-conversion",
+ "gate": "E-13",
+ "product": "card",
+ "covers": [
+  "pipeline/editorial/corrections.json#2026-12-24-card-fp7-range-and-sequence"
+ ],
+ "note": "Two source figures joined with 'or' as if one converted to the other (250 km is 155 miles, not 186). Planted from the 2026-12-24 FP-7 card's shape. derived_grounding.repair_card cuts the second figure.",
+ "planted": {
+  "title": "Ukraine Unveils New Cruise Missile",
+  "summary": "Officials said the missile can hit targets within 250km, or up to 186 miles, of the launcher.",
+  "source_text": "Officials said the missile can hit targets within 250km of the launcher.\nA caption said it can reach up to 186 miles."
+ },
+ "clean": {
+  "title": "Ukraine Unveils New Cruise Missile",
+  "summary": "Officials said the missile can hit targets within 250km (155 miles) of the launcher.",
+  "source_text": "Officials said the missile can hit targets within 250km of the launcher.\nIts range is 155 miles."
+ }
+}

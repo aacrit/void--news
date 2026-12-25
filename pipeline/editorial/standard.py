@@ -698,11 +698,19 @@ def _numbers(text: str) -> set[str]:
 # that wrote "30km", so against it a card's glued-only number cannot be
 # confirmed absent and is not asked. Evidence without the flag (a stand-in
 # object) is treated as able to answer, as for decimals.
+#
+# Read as written (A4, 2026-12-25): a clock time gives its hour, a day ordinal
+# beside a month is the day, and a number spelled out of ten or more is read
+# (grounding.numbers_in, the same function on both sides). A record written
+# before that read no spelled number in its sources, so against it a card's
+# spelled-only number is not asked, exactly as for glued units.
 def _checkable_numbers(text: str, ev) -> set[str]:
     nums = _numbers(text)
-    if getattr(ev, "units", True):
-        return nums
-    return nums - _grounding.glued_numbers_in(text)
+    if not getattr(ev, "units", True):
+        nums -= _grounding.glued_numbers_in(text)
+    if not getattr(ev, "spelled", True):
+        nums -= _grounding.written_numbers_in(text)
+    return nums
 
 
 _DEFINITE = re.compile(r"\bthe\s+([a-z]+)\b")
@@ -765,21 +773,144 @@ def _card_sentences(title: str, summary: str):
     return out
 
 
-def _misattached(ev, n: str, names: list[str]) -> str | None:
-    """The card's name the sources do not put beside `n`, when they put a rival."""
+# Words a name can carry that say nothing about WHICH thing it names: "Juror
+# Number 2", "No. 10", "Martin Luther King Jr", "Acme Inc". A name left with
+# nothing else after its first word has nothing to test, and is never a rival.
+_NAME_FILLER = frozenset({"number", "no", "jr", "sr", "inc"})
+_MONTH_WORDS = frozenset("""
+january february march april may june july august september october november
+december jan feb mar apr jun jul aug sep sept oct nov dec
+""".split())
+_TOKEN_TRIM = "\"'“”‘’()[],;:.!?"
+
+
+def _name_rest(name: str) -> list[str]:
+    """The distinctive words of a name after its first, fillers dropped."""
+    return [w for w in (_grounding.context_word(t) for t in name.split(" ")[1:])
+            if w and w not in _NAME_FILLER]
+
+
+def _sentence_tokens(sent: str) -> list[str]:
+    return [_grounding.name_key(t.strip(_TOKEN_TRIM)) for t in (sent or "").split()]
+
+
+def _positions(tokens: list[str], name: str) -> list[int]:
+    """Token positions of `name` in a folded sentence (every word of it)."""
+    want = name.split(" ")
+    k = len(want)
+    out: list[int] = []
+    for i in range(len(tokens) - k + 1):
+        if tokens[i:i + k] == want:
+            out.extend(range(i, i + k))
+    return out
+
+
+def _date_day(tokens: list[str], i: int) -> bool:
+    """The number at `i` is a day of the month ("December 27", "27 December")."""
+    return ((i > 0 and tokens[i - 1] in _MONTH_WORDS)
+            or (i + 1 < len(tokens) and tokens[i + 1] in _MONTH_WORDS))
+
+
+def _nearest_names(sent: str, n: str, names: list[str]) -> set[str]:
+    """The card's names nearest the number `n`, within six words of it.
+
+    A literal name is placed where it is written; a name a definite noun
+    phrase resolved to ("the operation") is placed where "the <word>" is. A
+    number that is a day of the month counts nothing beside a name and has
+    no nearest name: "Al Nassr play on December 27" dates the match.
+    """
+    toks = _sentence_tokens(sent)
+    num_at = [i for i, t in enumerate((sent or "").split())
+              if n in _grounding.numbers_in(t)]
+    num_at = [i for i in num_at if not _date_day(toks, i)]
+    if not num_at:
+        return set()
+    dist: dict[str, int] = {}
+    for nm in names:
+        pos = _positions(toks, nm)
+        if not pos:
+            first = nm.split(" ")[0]
+            pos = [i for i in range(1, len(toks))
+                   if toks[i] == first and toks[i - 1] == "the"]
+        if pos:
+            dist[nm] = min(abs(p - q) for p in pos for q in num_at)
+    if not dist:
+        return set()
+    best = min(dist.values())
+    if best > _grounding.CONTEXT_WINDOW:
+        return set()
+    return {nm for nm, d in dist.items() if d == best}
+
+
+def _misattached(ev, n: str, names: list[str], sent: str | None = None, *,
+                 report: bool = False) -> str | None:
+    """The card's name the sources do not put beside `n`, when they put a rival.
+
+    TWO FORMS, by what the evidence can see (A3, 2026-12-25). Over 26 editions
+    the index form below cut 69 lines at the final check, and every one a
+    reviewer could read against the publisher's page was TRUE: a name the
+    source spells another way ("U.S. Senate", "Juror #2", "Jones, 55") read as
+    a rival, a list of four people each with a number, a date beside a club.
+    The index holds exact name strings, a six-word window and a 2% Bloom rate,
+    so it cannot tell a variant from a rival.
+
+    Against a committed index (a Verifier: the final check, F-1, the card
+    gate, a cached card in Stage 2) the answer is "cannot confirm". Nothing
+    is returned unless `report` asks for it, and a reported finding is
+    classed "cannot confirm" by `rigor.audit_text`: never cut, never a hold.
+
+    Against the text in memory (Stage 2, `grounding.TextIndex`), the STRONG
+    form, read from the source sentences and not from Bloom pairs, and all
+    four must hold:
+      1. the name is the card's nearest name to the number, within six words,
+         or the name "the operation" resolves to (a day of the month has none);
+      2. a source sentence carrying the number holds a different name with the
+         same first word and no other word in common;
+      3. no source sentence carrying the number holds any other word of the
+         card's name;
+      4. the name has a distinctive word left after its first, once "number",
+         "no", "jr", "sr" and "inc" are dropped.
+    That is the Iraq card: "4,419 ... during Operation Inherent Resolve"
+    against sources that put 4,419 beside Operation Iraqi Freedom alone.
+    """
     if not getattr(ev, "contexts", False):
         return None
+    held = getattr(ev, "num_sentences", None)
+    if held is not None:
+        near = _nearest_names(sent or "", n, names) if sent else set(names)
+        carrying = [(nm, ws) for nums, nm, ws in held if n in nums]
+        if not carrying:
+            return None
+        for nm in names:
+            if nm not in near:
+                continue
+            first = nm.split(" ")[0]
+            rest = set(_name_rest(nm))
+            if not rest:
+                continue
+            if any(rest & ws for _nms, ws in carrying):
+                continue
+            if any(nm in nms for nms, _ws in carrying):
+                continue
+            rival = any(r != nm and r.split(" ")[0] == first
+                        and not (set(_name_rest(r)) & rest)
+                        for nms, _ws in carrying for r in nms)
+            if rival:
+                return nm
+        return None
+    if not report:
+        return None
     for nm in names:
-        toks = nm.split(" ")
         if ev.has_pair(n, "P:" + nm):
             continue
-        if not ev.has_pair(n, "F:" + toks[0]):
+        if not ev.has_pair(n, "F:" + nm.split(" ")[0]):
             continue
         # Every distinctive word of the name beside the number in some source
         # sentence means the name is there in another form ("Donald Trump"
-        # for "President Donald Trump"): not a rival.
-        rest = [w for w in (_grounding.context_word(t) for t in toks[1:]) if w]
-        if rest and all(ev.has_pair(n, w) for w in rest):
+        # for "President Donald Trump"): not a rival. A name with no
+        # distinctive word left has nothing to test and is not one either.
+        rest = _name_rest(nm)
+        if not rest or all(ev.has_pair(n, w) for w in rest):
             continue
         return nm
     return None
@@ -813,7 +944,8 @@ def _name_key_bare(name: str) -> str:
 
 
 def e13_numbers_are_sourced(title: str, summary: str, sources,
-                            ignore_names: Iterable[str] = ()) -> list[Finding]:
+                            ignore_names: Iterable[str] = (),
+                            report_unconfirmable: bool = False) -> list[Finding]:
     """Every number in the card appears in its sources, beside what it counts.
 
     `ignore_names` are names the attachment half must not read as what a
@@ -822,6 +954,10 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
     names its own masthead beside a figure, so an outlet name is never found
     beside the number in a source, and a rival "Daily ..." name elsewhere
     would read as a misattachment.
+
+    `report_unconfirmable` adds the misattachments a committed index can
+    only suspect (see `_misattached`); `rigor.audit_text` asks for them and
+    classes them "cannot confirm". Every enforcing caller leaves it off.
     """
     ignore = {_name_key_bare(n) for n in ignore_names or () if n}
     ev = _evidence(sources)
@@ -838,6 +974,7 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
                 f"{field} states {n}, which appears in none of the source articles: "
                 f"source it or cut it",
             ))
+    findings.extend(e13_units_convert(title, summary))
     for field, sent, names in _card_sentences(title, summary):
         for n in sorted(_checkable_numbers(sent, ev)):
             if not ev.has_number(n):
@@ -845,7 +982,8 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
             if _appositive_confirmed(ev, n, sent):
                 continue
             rival = _misattached(ev, n, [nm for nm in names
-                                         if _name_key_bare(nm) not in ignore])
+                                         if _name_key_bare(nm) not in ignore],
+                                 sent, report=report_unconfirmable)
             if rival:
                 findings.append(Finding(
                     "E-13",
@@ -853,6 +991,177 @@ def e13_numbers_are_sourced(title: str, summary: str, sources,
                     f"carrying {n} names it and one names another "
                     f"\"{rival.split(' ')[0]} ...\": \"{sent[:90]}\""))
     return findings
+
+
+# ---------------------------------------------------------------------------
+# Unit conversion (A1, 2026-12-25). The FP-7 card said the missile could "hit
+# targets within 250km, or up to 186 miles", which reads as one distance in
+# two units; 250 km is 155 miles, and 186 miles was a second figure from a
+# photo caption. Two measures of one quantity joined by "or", "about" or a
+# parenthesis must convert, within 3% or the second figure's own rounding
+# (see _uc_close), or the second figure is cut (derived_grounding.repair_card). Emitted as an
+# E-13 finding: a number that does not mean what the sentence says it means.
+# ---------------------------------------------------------------------------
+_UC_NUM = r"(\d[\d,]*(?:\.\d+)?)"
+_UC_UNITS = {
+    "km": ("length", 1.0), "kms": ("length", 1.0), "kilometer": ("length", 1.0),
+    "kilometers": ("length", 1.0), "kilometre": ("length", 1.0),
+    "kilometres": ("length", 1.0),
+    "mi": ("length", 1.609344), "mile": ("length", 1.609344),
+    "miles": ("length", 1.609344),
+    "kg": ("mass", 1.0), "kilogram": ("mass", 1.0), "kilograms": ("mass", 1.0),
+    "kilo": ("mass", 1.0), "kilos": ("mass", 1.0),
+    "lb": ("mass", 0.45359237), "lbs": ("mass", 0.45359237),
+    "pound": ("mass", 0.45359237), "pounds": ("mass", 0.45359237),
+    "c": ("temp", "c"), "°c": ("temp", "c"), "celsius": ("temp", "c"),
+    "degrees celsius": ("temp", "c"),
+    "f": ("temp", "f"), "°f": ("temp", "f"), "fahrenheit": ("temp", "f"),
+    "degrees fahrenheit": ("temp", "f"),
+}
+_UC_UNIT = (r"(degrees\s+(?:celsius|fahrenheit)|kilomet(?:er|re)s?|kms?|miles?|mi|"
+            r"kilograms?|kilos?|kg|lbs?|pounds?|°\s?[cf]|celsius|fahrenheit|[cf])")
+_UC_JOIN = (r"\s*(?:,\s*)?(?:\(\s*|(?:or|about)\s+)"
+            r"(?:(?:or|about|up\s+to|roughly|nearly|around|some|approximately|almost|"
+            r"more\s+than|over|under)\s+)*")
+_UC_RE = re.compile(r"(?<![\w.])" + _UC_NUM + r"\s?" + _UC_UNIT + r"\b" + _UC_JOIN
+                    + _UC_NUM + r"\s?" + _UC_UNIT + r"\b", re.I)
+
+
+def _uc_unit(u: str):
+    return _UC_UNITS.get(re.sub(r"\s+", " ", u.lower().replace("° ", "°")))
+
+
+def _uc_close(want: float, got_raw: str) -> bool:
+    """`got_raw` is `want` within 3%, or within its last written digit
+    ("15 km (9 miles)": 9.3 written as 9), or a round figure (a whole
+    multiple of ten) within 10%. The last is measured: over the 4,025
+    archived cards (2026-12-25) the only other pairs a 3% rule caught were
+    round conversions a writer chose ("15 kilometers (10 miles)", "150
+    kilometers (90 miles)"); the FP-7 card's 186 for 155 is 20% out."""
+    got = float(got_raw.replace(",", ""))
+    digits = got_raw.replace(",", "").split(".")
+    step = 10 ** -len(digits[1]) if len(digits) == 2 else 1
+    if abs(got - want) <= max(0.03 * abs(want), step / 2.0 + 1e-9):
+        return True
+    return len(digits) == 1 and got >= 10 and got % 10 == 0 \
+        and abs(got - want) <= 0.10 * abs(want)
+
+
+def _uc_convert(x: float, a, b) -> float | None:
+    if a[0] != b[0] or a[1] == b[1]:
+        return None
+    if a[0] == "temp":
+        return x * 9 / 5 + 32 if a[1] == "c" else (x - 32) * 5 / 9
+    return x * a[1] / b[1]
+
+
+def unit_conversion_problems(text: str) -> list[tuple[str, str]]:
+    """(the joined span, the second figure's span) for each pair that does not convert."""
+    out = []
+    for m in _UC_RE.finditer(text or ""):
+        a, b = _uc_unit(m.group(2)), _uc_unit(m.group(4))
+        if not a or not b:
+            continue
+        x = float(m.group(1).replace(",", ""))
+        want = _uc_convert(x, a, b)
+        if want is None:
+            continue
+        back = _uc_convert(float(m.group(3).replace(",", "")), b, a)
+        if _uc_close(want, m.group(3)) or (back is not None and _uc_close(back, m.group(1))):
+            continue
+        out.append((m.group(0), text[m.end(2):m.end(0)]))
+    return out
+
+
+def e13_units_convert(title: str, summary: str) -> list[Finding]:
+    out = []
+    for field, text in (("headline", title), ("summary", summary)):
+        for span, _second in unit_conversion_problems(text):
+            out.append(Finding(
+                "E-13", f"{field} joins two measures that do not convert as one: "
+                        f"\"{span[:80]}\""))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# E-16 on points (A1, 2026-12-25; 12-20 plan A2). A point that calls its own
+# subject separate, unrelated or unlinked is describing a member about another
+# story: "The Times of India featured a separate military test involving
+# India's Agni-Prime ballistic missile". Reported speech is the story's own
+# claim ("police said the fire was not linked to the protest") and is kept.
+# "Omitted by" the coverage is NOT read: "X gave the seismic readings, which
+# other outlets omitted" is the commonest true divergence point there is
+# (measured over the 4,025 archived rows, 2026-12-25), so it cannot tell a
+# member about another story from a detail one outlet carried.
+# ---------------------------------------------------------------------------
+_POINT_OFF_STORY = re.compile(
+    r"\b(?:a|an|in\s+a)\s+separate\s+(?:[\w-]+\s+){0,2}?"
+    r"(?:test|report|story|event|incident|development|matter|case|"
+    r"announcement|launch|operation|campaign)s?\b"
+    r"|\b(?:unrelated|unlinked|unconnected)\s+(?:to|with)\b"
+    r"|\bnot\s+(?:linked|related|connected)\s+(?:to|with)\b", re.I)
+_POINT_REPORTED = re.compile(
+    r"\b(?:said|says|say|stated|states|told|according to|announced|claimed|claims|"
+    r"insisted|denied|confirmed that|argu\w*|alleg\w*)\b", re.I)
+
+
+def e16_point_off_story(point: str) -> list[Finding]:
+    text = (point or "").strip()
+    m = _POINT_OFF_STORY.search(text)
+    if not m or _POINT_REPORTED.search(text):
+        return []
+    return [Finding("E-16", f'point calls its own subject "{m.group(0).strip()}", '
+                            f'another story: "{text[:90]}"')]
+
+
+# ---------------------------------------------------------------------------
+# A false consensus (A1, 2026-12-25; 12-20 plan gate 2). "All sources report
+# ... nearly seven billion dollars for Israel" while ten outlets' headlines
+# said $6 billion. A consensus point that opens on a universal and carries a
+# figure with a scale word fails when two or more member headlines carry a
+# different figure on that scale word. The point is cut (Stage 2 8d.3).
+# ---------------------------------------------------------------------------
+_UNIVERSAL = re.compile(
+    r"^\W*(?:all|every)\s+(?:of\s+the\s+)?(?:sources?|outlets?|reports?|members?|"
+    r"articles?|coverage|accounts?)\b", re.I)
+_SCALE_OF = {1e3: "thousand", 1e6: "million", 1e9: "billion", 1e12: "trillion"}
+
+
+def _scaled_figures(text: str) -> list[tuple[str, float]]:
+    """(scale word, value in that scale) for each figure written with a scale."""
+    from pipeline.editorial import derived_grounding as dg  # noqa: late, a cycle
+    out = []
+    for v in dg.digit_values(text) + dg.spoken_values(text):
+        t = v.text.lower()
+        for size, word in sorted(_SCALE_OF.items(), reverse=True):
+            if word in t or re.search(r"\d(?:" + {"thousand": "k", "million": "mn?|mln",
+                                                  "billion": "bn?|bln",
+                                                  "trillion": "tn|trn"}[word] + r")\b", t):
+                out.append((word, v.value / size))
+                break
+    return out
+
+
+def consensus_overclaim(point, headlines: Iterable[str]) -> list[Finding]:
+    text = point_text(point).strip()
+    if not _UNIVERSAL.match(text):
+        return []
+    claimed = _scaled_figures(text)
+    if not claimed:
+        return []
+    out = []
+    for word, val in claimed:
+        other = []
+        for h in headlines or ():
+            figs = [v for w, v in _scaled_figures(h or "") if w == word]
+            if figs and all(abs(v - val) > 0.05 * max(abs(val), 1e-9) for v in figs):
+                other.append(h)
+        if len(other) >= 2:
+            out.append(Finding(
+                "E-13", f"point says every source gives {val:g} {word}, and "
+                        f"{len(other)} member headlines give another figure: "
+                        f"\"{text[:80]}\""))
+    return out
 
 
 def e17_numbers_are_attached(title: str, summary: str, sources) -> list[Finding]:
@@ -865,7 +1174,9 @@ def e17_numbers_are_attached(title: str, summary: str, sources) -> list[Finding]
         words = {w for w in _grounding.context_words(sent)}
         if not words:
             continue
-        for n in sorted(_checkable_numbers(sent, ev)):
+        # A spelled number has no context pairs in the index (they are read
+        # per digit token), so this advisory question is not asked of one.
+        for n in sorted(_checkable_numbers(sent, ev) - _grounding.written_numbers_in(sent)):
             if not ev.has_number(n):
                 continue
             if not any(ev.has_pair(n, w) for w in words):
@@ -1348,7 +1659,8 @@ def validate_point(point, sources=None, outlets: Iterable[str] = ()) -> list[Fin
     text = point_text(point).strip()
     if not text:
         return []
-    out = [Finding(f.id, "point: " + f.message) for f in e16_topic_shift(text)]
+    out = [Finding(f.id, "point: " + f.message)
+           for f in e16_topic_shift(text) + e16_point_off_story(text)]
     ev = _evidence(sources) if sources is not None else None
     if ev is not None and getattr(ev, "present", False):
         for f in (e13_numbers_are_sourced("", text, ev, ignore_names=outlets)

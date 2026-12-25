@@ -461,7 +461,7 @@
   {
    "id": "2026-12-24-card-fp7-range-and-sequence",
    "product": "card",
-   "class": "number-misattached",
+   "class": "unit-conversion",
    "gate": "E-13",
    "date": "2026-12-24",
    "cluster": "12ef59a0-d135-4ed7-b8a1-7acb652f5aa2",
@@ -482,12 +482,12 @@
    "gap_classes": [
     "misattributed-claim"
    ],
-   "gate_note": "E-13 reads that a number is in the sources and beside which name; the unit-conversion check added with this entry (standard.py, two measures of one quantity joined by 'or' or a parenthesis must convert) reads the first error; no rule reads before/after (misattributed-claim)"
+   "gate_note": "E-13's unit-conversion check (2026-12-25, standard.unit_conversion_problems, cut by repair_card): two measures of one quantity joined by 'or', 'about' or a parenthesis must convert within 3%, else the second figure is cut. No rule reads before/after (misattributed-claim)."
   },
   {
    "id": "2026-12-24-card-fp7-other-stories",
    "product": "card",
-   "class": "cluster-contamination",
+   "class": "point-off-story",
    "gate": "E-16",
    "date": "2026-12-24",
    "cluster": "12ef59a0-d135-4ed7-b8a1-7acb652f5aa2",
@@ -560,8 +560,8 @@
   {
    "id": "2026-12-24-card-hbo-debt-holder",
    "product": "card",
-   "class": "number-misattached",
-   "gate": "E-13",
+   "class": "bare-referent-lede",
+   "gate": "pipeline/editorial/derived_grounding.py::bare_referent_lede",
    "date": "2026-12-24",
    "cluster": "ce29f003-6078-47d6-a11d-6f12a0d551fd",
    "reason": "The card opened, under an HBO headline, 'The company carries $87 billion in debt following its Warner Bros. Merger.' The one source of the figure, Morning Brew (member; read live 2026-12-24), says 'Skydance is sitting on $87 billion in debt after its Warner Bros. merger' and calls it the streamer's 'debt-ridden new owner'. The index holds 87|skydance and no 87|hbo. With the sentence that named Skydance gone, 'The company' reads as HBO. The sentence is cut; nothing is written in its place (the card's divergence point 2 still says 'Skydance's debt'). Second edit: 'fifteen years ago' is a count that goes stale (Rule 1); the sources give it as of today ('15 years since the final Harry Potter movie', The Mirror). Audit 2026-12-24, content H3.",
@@ -581,7 +581,7 @@
    "gap_classes": [
     "misattributed-claim"
    ],
-   "gate_note": "E-13 found 87 in the index; E-20 (advisory) flagged the lede and could not repair it, because consensus point 1 is a coverage line. The closed-list orphan cut added with this entry (a lede that opens on 'The company', 'The group', 'The firm' with no name in the headline is cut when it cannot be repaired) reads this shape"
+   "gate_note": "bare_referent_lede (2026-12-25, run in after_cut): a lede that opens on 'The company', 'The firm', 'The group', 'The agency' or 'The organization', which E-20 says points back at nothing, is cut when the E-20 repair changes nothing. The debt given to the wrong company is otherwise unread (misattributed-claim)."
   },
   {
    "id": "2026-12-24-card-nvidia-other-story",
@@ -641,8 +641,8 @@
   {
    "id": "2026-12-20-opinion-officers-hospitalized",
    "product": "opinion",
-   "class": "number-misattached",
-   "gate": "E-13",
+   "class": "number-wrong-predicate",
+   "gate": "pipeline/editorial/derived_grounding.py::check_predicate",
    "date": "2026-12-20",
    "brief": "a461c4ff-98c8-432d-9710-27a10e38c6b2",
    "reason": "The 2026-12-20 Opinion said police were 'hospitalizing forty-three injured officers'. The Jerusalem Post (jpost.com article-918709, member of 78f67016) says 'At least 43 police officers were injured, 13 of whom were taken to the hospital' (span held in the grounding index); the card says MDA evacuated 34 people to hospitals, including nine officers. No source hospitalizes 43. 43 is in the card beside 'injured', so check_numbers passed: the number exists, on another verb. 'From exile-like remove' is in no source (Netanyahu spoke by video). Audit 2026-12-20, content H1 and L4.",
@@ -660,10 +660,9 @@
     }
    ],
    "gap_classes": [
-    "characterisation-in-void-voice",
-    "misattributed-claim"
+    "characterisation-in-void-voice"
    ],
-   "gate_note": "E-13 passes it: every number is in the sources. No rule yet reads a number moved to another verb (\"hospitalizing\" for \"injured\"); that check is open (docs/OPEN-ITEMS.md)."
+   "gate_note": "check_predicate (2026-12-25) cuts a number said beside an outcome verb (\"hospitalizing\") that no story sentence carrying it says (\"injured\"). \"From exile-like remove\" is a characterisation no rule reads (characterisation-in-void-voice)."
   },
   {
    "id": "2026-12-20-tldr-officers-cause",
@@ -689,8 +688,8 @@
   {
    "id": "2026-12-20-radio-officers-hospitalized",
    "product": "radio",
-   "class": "number-misattached",
-   "gate": "E-13",
+   "class": "number-wrong-predicate",
+   "gate": "pipeline/editorial/derived_grounding.py::check_predicate",
    "date": "2026-12-20",
    "brief": "a461c4ff-98c8-432d-9710-27a10e38c6b2",
    "reason": "On Air of 2026-12-20 speaks 'hospitalizing forty-three injured officers' in Void Opinion (see 2026-12-20-opinion-officers-hospitalized), and its LEAD opens 'rally against his newly formed coalition' directly after a line naming only Netanyahu, so the coalition is heard as Netanyahu's; it is Eisenkot's. Withdrawn until re-rendered, as on 2026-12-16.",
@@ -700,7 +699,7 @@
     "/audio/world/2026-12-20-am.mp3",
     "/audio/world/2026-12-20-am.chapters.json"
    ],
-   "gate_note": "E-13 passes it: every number is in the sources. No rule yet reads a number moved to another verb (\"hospitalizing\" for \"injured\"); that check is open (docs/OPEN-ITEMS.md).",
+   "gate_note": "check_predicate (2026-12-25) cuts a number said beside an outcome verb (\"hospitalizing\") that no story sentence carrying it says (\"injured\"). The coalition heard as Netanyahu's has no rule (misattributed-claim).",
    "gap_classes": [
     "misattributed-claim"
    ]
@@ -708,8 +707,8 @@
   {
    "id": "2026-12-20-card-arms-false-consensus",
    "product": "card",
-   "class": "number-misattached",
-   "gate": "E-13",
+   "class": "false-consensus",
+   "gate": "pipeline/editorial/standard.py::consensus_overclaim",
    "date": "2026-12-20",
    "cluster": "149f4dfe-687a-4981-b302-bda79bef0c07",
    "reason": "Consensus point 1 said 'All sources report ... nearly seven billion dollars for Israel'. Eleven member articles from ten outlets put the Israel sales at $6 billion (Punch, Vanguard, Dawn, Al Jazeera, Channel News Asia, Manila Times, ARY, Express Tribune, SCMP, BBC 'plan to ship $6bn in arms to Israel', one Middle East Eye item); about 28 carry $7 billion or nearly $7 billion (NYT, Reuters, Guardian, Euronews, Japan Times and syndicators). Rule 1: where sources disagree, publish the disagreement. Single-digit figures are outside E-13's scope, so no number rule read it. Audit 2026-12-20, content H2.",
@@ -725,10 +724,7 @@
      "replace": "\\1 The New York Times, Euronews and The Japan Times report nearly $7 billion in arms for Israel; BBC News, Al Jazeera, Dawn and South China Morning Post report $6 billion."
     }
    ],
-   "gate_note": "E-13 passes it: every number is in the sources. No rule yet reads an \"All sources\" point whose members carry different figures; that check is open (docs/OPEN-ITEMS.md).",
-   "gap_classes": [
-    "misattributed-claim"
-   ]
+   "gate_note": "consensus_overclaim (2026-12-25, Stage 2 8d.3) drops an \"All sources\" point with a scaled figure when two or more member headlines carry another figure on that scale."
   },
   {
    "id": "2026-12-20-deepdive-houthi-jeddah-members",
@@ -796,7 +792,7 @@
   {
    "id": "2026-12-20-card-houthi-jeddah-other-story",
    "product": "card",
-   "class": "cluster-contamination",
+   "class": "point-off-story",
    "gate": "E-16",
    "date": "2026-12-20",
    "cluster": "34e24c6a-3cd5-425f-a0f9-b7b177283d86",
@@ -813,7 +809,7 @@
   {
    "id": "2026-12-20-card-gta-iran-other-story",
    "product": "card",
-   "class": "cluster-contamination",
+   "class": "point-off-story",
    "gate": "E-16",
    "date": "2026-12-20",
    "cluster": "216d4b73-eb28-429d-98c0-7ebf7dd88439",

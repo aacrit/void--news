@@ -17,16 +17,16 @@
   },
   "card_summary": {
    "sentences": 192,
-   "anchored": 59,
-   "checked": 59,
+   "anchored": 58,
+   "checked": 58,
    "byAnchor": {
-    "number": 59
+    "number": 58
    },
    "anchorTypes": [
     "number",
     "quote"
    ],
-   "coverage": 30.7
+   "coverage": 30.2
   },
   "points": {
    "sentences": 153,
@@ -185,5 +185,5 @@
   "F-5": "pass"
  },
  "floorDetail": {},
- "computedAt": "2026-12-25T00:46:38Z"
+ "computedAt": "2026-12-25T02:30:37Z"
 }

@@ -1,0 +1,25 @@
+{
+ "class": "false-consensus",
+ "gate": "pipeline/editorial/standard.py::consensus_overclaim",
+ "product": "card",
+ "covers": [
+  "pipeline/editorial/corrections.json#2026-12-20-card-arms-false-consensus"
+ ],
+ "note": "An 'All sources' point with a scaled figure while two or more member headlines carry another figure on that scale. Planted from the 2026-12-20 arms card's shape. Stage 2 drops the point.",
+ "planted": {
+  "point": "All sources report arms sales totaling nearly seven billion dollars.",
+  "headlines": [
+   "Washington plans $6bn arms sale",
+   "Officials approve $6 billion in arms",
+   "Nearly $7 billion arms package notified"
+  ]
+ },
+ "clean": {
+  "point": "All sources report arms sales totaling nearly seven billion dollars.",
+  "headlines": [
+   "Nearly $7bn arms package notified",
+   "Officials approve $7 billion in arms",
+   "Washington plans $6bn arms sale"
+  ]
+ }
+}

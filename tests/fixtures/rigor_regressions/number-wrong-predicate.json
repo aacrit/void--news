@@ -1,0 +1,18 @@
+{
+ "class": "number-wrong-predicate",
+ "gate": "pipeline/editorial/derived_grounding.py::check_predicate",
+ "product": "opinion",
+ "covers": [
+  "pipeline/editorial/corrections.json#2026-12-20-opinion-officers-hospitalized",
+  "pipeline/editorial/corrections.json#2026-12-20-radio-officers-hospitalized"
+ ],
+ "note": "A number the story carries, said beside another outcome verb (hospitalized for injured). Planted from the 2026-12-20 Opinion's shape.",
+ "planted": {
+  "sentence": "Police dispersed the crowd, hospitalizing forty-three injured officers.",
+  "evidence": "Rioters injured 43 officers, police said. Thirteen were taken to hospital."
+ },
+ "clean": {
+  "sentence": "Police dispersed the crowd after rioters left forty-three officers injured.",
+  "evidence": "Rioters injured 43 officers, police said. Thirteen were taken to hospital."
+ }
+}

@@ -136,12 +136,18 @@ def _entity(x: dict) -> list:
 GATES = {
     "E-13": lambda x: [f for f in std.validate_candidate(x) if f.id == "E-13"],
     "E-14": lambda x: [f for f in std.validate_candidate(x) if f.id == "E-14"],
-    "E-16": lambda x: std.e16_topic_shift(x["summary"]),
+    "E-16": lambda x: (std.validate_point(x["point"]) if "point" in x
+                       else std.e16_topic_shift(x["summary"])),
     "pipeline/editorial/derived_grounding.py::check_total": lambda x: _derived("check_total", x),
     "pipeline/editorial/derived_grounding.py::check_numbers": lambda x: _derived("check_numbers", x),
     "pipeline/editorial/derived_grounding.py::check_dates": lambda x: _derived("check_dates", x),
     "pipeline/editorial/derived_grounding.py::check_lifted_quote": lambda x: _derived("check_lifted_quote", x),
     "pipeline/editorial/derived_grounding.py::check_headline": lambda x: _derived("check_headline", x),
+    "pipeline/editorial/derived_grounding.py::check_predicate": lambda x: _derived("check_predicate", x),
+    "pipeline/editorial/derived_grounding.py::bare_referent_lede": lambda x: [
+        r for r in [dg.bare_referent_lede(x["title"], x["summary"])] if r],
+    "pipeline/editorial/standard.py::consensus_overclaim": lambda x: std.consensus_overclaim(
+        x["point"], x["headlines"]),
     "pipeline/editorial/standard.py::sentences": lambda x: [
         s for s in std.sentences(x["summary"]) if re.search(r"\s[A-Z]\.$", s)],
     "pipeline/editorial/same_event.py::entity_outliers": _entity,

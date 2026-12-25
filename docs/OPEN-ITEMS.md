@@ -11,9 +11,9 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
-## Two error shapes with no check yet (2026-12-25)
+## Two error shapes with no check yet (2026-12-25): gates built, one item left
 
-Filed as `number-misattached` with gap `misattributed-claim` until they have gates: (1) a number moved to another verb ("hospitalizing forty-three" where 43 were injured), proposed `derived_grounding.check_predicate`; (2) an "All sources" consensus point whose members carry different figures, proposed `standard.consensus_overclaim`. Each needs a fixture in `tests/fixtures/rigor_regressions/` and an entry in `tests/test_corrections.py` GATES. Also: a correction that appends must be a guarded regex, since `find`/`replace` re-applies; a schema check for it belongs in `corrections.schema_problems`.
+Built 2026-12-25 with fixtures in `tests/fixtures/rigor_regressions/` and entries in `tests/test_corrections.py` GATES: `derived_grounding.check_predicate` (class `number-wrong-predicate`, run in `sentence_problem`), `standard.consensus_overclaim` (class `false-consensus`, Stage 2 8d.3), plus the unit-conversion check (E-13, `unit-conversion`), the bare-referent lede cut (`derived_grounding.bare_referent_lede`, `bare-referent-lede`) and E-16 on points (`point-off-story`). The 12-20 and 12-24 entries are refiled under these classes, edits unchanged. Left: a correction that appends must be a guarded regex, since `find`/`replace` re-applies; a schema check for it belongs in `corrections.schema_problems`.
 
 ---
 

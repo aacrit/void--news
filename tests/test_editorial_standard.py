@@ -1016,8 +1016,201 @@ def test_csam_gate_reads_the_cluster_not_one_passing_mention() -> None:
           "one body mention in 23 does not")
 
 
+# A3 (2026-12-25): E-13's name test cut true sentences. Over 26 editions it
+# made 69 final-check cuts, and all ten a reviewer read against the
+# publisher's page were true. Each shape below is one of them, planted with
+# synthetic one-line sources, and none may be flagged, at write time or by the
+# cut. The Iraq shape (a number moved to a rival operation) must still be.
+TRUE_NAME_SHAPES = [
+    ("a list of four people, each with a number",
+     "Andy Duong got 100 years, Andre Mills 40 years, Andre Jones up to 75 years "
+     "and Ali Khan 15 years.",
+     "The judge sentenced Andy Duong to 100 years and Andre Mills to 40 years.\n"
+     "Jones, 55, faces up to 75 years.\nAli Khan received 15 years."),
+    ("a title and full name against a title and bare surname",
+     "Prime Minister Andy Burnham unveiled a plan to replace the 700-year-old "
+     "House of Lords.",
+     "Prime Minister Burnham called the 700-year-old chamber out of date."),
+    ("a body spelled out against the same body abbreviated",
+     "The United States Senate voted 71 to 27 on Monday to confirm the nominee.",
+     "The Senate voted 71-27 on Monday after a long debate in which United States "
+     "trade officials testified."),
+    ("a title written two ways",
+     "His final film as director was the 2024 legal thriller Juror Number 2.",
+     "His last film, Juror No. 2, came out in 2024."),
+    ("a date beside an organisation",
+     "Al Nassr will next play on December 27, the league said.",
+     "The league resumes on December 27 with Al Ittihad at home.\nAl Nassr lead the table."),
+    ("a benchmark named with its country",
+     "US West Texas Intermediate crude settled at $76.68 a barrel.",
+     "West Texas Intermediate, which traders watched closely all week, settled at "
+     "$76.68 a barrel, US Energy Department data showed."),
+]
+
+
+def test_e13_name_test_spares_true_shapes() -> None:
+    """A3: the strong form cuts the Iraq shape and none of six true ones."""
+    from pipeline.editorial import standard as std
+    from pipeline.editorial import derived_grounding as dg
+    from pipeline.editorial import grounding as G
+    for label, sent, src in TRUE_NAME_SHAPES:
+        found = [f.message for f in std.e13_numbers_are_sourced("", sent, src)]
+        assert not found, f"{label}: {found}"
+        kept, cuts = dg.repair_card(sent, src)
+        assert kept == sent and not cuts, f"{label}: cut {cuts}"
+    iraq_sent = ("The Pentagon reported 4,419 U.S. military deaths during "
+                 "Operation Inherent Resolve.")
+    iraq_src = ("The withdrawal ends Operation Inherent Resolve, which began in 2014.\n"
+                "The Pentagon reported 4,419 U.S. military deaths during Operation "
+                "Iraqi Freedom, which began in 2003.")
+    found = [f.message for f in std.e13_numbers_are_sourced("", iraq_sent, iraq_src)]
+    assert found and "operation inherent resolve" in found[0], found
+    kept, cuts = dg.repair_card(iraq_sent, iraq_src)
+    assert cuts and not kept, (kept, cuts)
+    # Against a committed index the same Iraq line is only suspected: E-13
+    # reports it when asked, never on its own (the enforcing callers).
+    rec = G.build_record("c-a3", [{"id": "a1", "url": "https://example.org/1",
+                                   "title": "t", "summary": "", "full_text": iraq_src}],
+                         stage=G.STAGE_PRE)
+    v = G.Verifier(rec)
+    assert not std.e13_numbers_are_sourced("", iraq_sent, v), "enforced against an index"
+    assert std.e13_numbers_are_sourced("", iraq_sent, v, report_unconfirmable=True)
+    kept, cuts = dg.repair_card(iraq_sent, v)
+    assert not cuts, cuts
+    # The empty remainder: a name whose words after the first are fillers has
+    # nothing to test and is never a rival, against the index either.
+    juror = TRUE_NAME_SHAPES[3]
+    rec = G.build_record("c-a3j", [{"id": "a1", "url": "https://example.org/1",
+                                    "title": "t", "summary": "", "full_text": juror[2]}],
+                         stage=G.STAGE_PRE)
+    assert not std.e13_numbers_are_sourced("", juror[1], G.Verifier(rec),
+                                           report_unconfirmable=True)
+    print("PASS  E-13 name test: six true shapes spared, the Iraq shape still cut in "
+          "Stage 2 and only reported against an index")
+
+
+# A4 (2026-12-25): numbers read as they are written, planted both ways. Each
+# row is (label, card sentence, a source that supports it, one that does not).
+WRITTEN_NUMBERS = [
+    ("a clock time gives its hour only",
+     "The closure starts at 10:00 p.m. on Friday.",
+     "The closure starts at 10 p.m. on Friday.",
+     "The closure starts at 9 p.m. on Friday."),
+    ("a clock time's minutes are not asked",
+     "The closure runs from 11:01 p.m. on Friday.",
+     "The closure runs from 11 p.m. on Friday.",
+     "The closure runs from 9 p.m. on Friday."),
+    ("a source's day ordinal is the day",
+     "The outbreak was declared over on November 11.",
+     "The outbreak was declared over on the 11th of November.",
+     "The outbreak was declared over on the 12th of November."),
+    ("a spelled number of ten or more is checked",
+     "Rioters injured forty-three officers.",
+     "Rioters injured 43 officers.",
+     "Rioters injured 34 officers."),
+    ("a source's spelled number confirms a card's digits",
+     "Rioters injured 43 officers.",
+     "Rioters injured forty-three officers.",
+     "Rioters injured thirty-four officers."),
+    ("a spelled mantissa is the number, as a digit one is",
+     "The fund raised fifteen million dollars.",
+     "The fund raised $15 million.",
+     "The fund raised $16 million."),
+    ("twenty,000 is not read as 0",
+     "About twenty,000 people marched.",
+     "About 20,000 people marched.",
+     "About 30,000 people marched."),
+]
+
+
+def test_e13_reads_numbers_as_written() -> None:
+    from pipeline.editorial import standard as std
+    from pipeline.editorial import grounding as G
+
+    def absent(sent, src):
+        return [f.message for f in std.e13_numbers_are_sourced("", sent, src)
+                if "appears in none" in f.message]
+    for label, sent, good, bad in WRITTEN_NUMBERS:
+        assert not absent(sent, good), f"{label}: {absent(sent, good)}"
+        assert absent(sent, bad), f"{label}: the wrong source passed"
+    # Neither side asks what the writer did not write.
+    assert G.numbers_in("at 6:42 p.m. and 6:00 a.m.") == []
+    assert G.numbers_in("twenty seventeen, nineteen forty-eight, seven billion, "
+                        "the twenty-first century, three people") == []
+    assert G.numbers_in("seven billion eight hundred million") == ["7.8"]
+    # A record written before spelled numbers were read cannot confirm their
+    # absence: the card's spelled-only number is not asked of it.
+    rec = G.build_record("c-a4", [{"id": "a1", "url": "https://example.org/1", "title": "t",
+                                   "summary": "", "full_text": "Rioters injured forty-three officers."}],
+                         stage=G.STAGE_PRE)
+    assert rec.get("spelled") is True
+    old = dict(rec)
+    old.pop("spelled")
+    old["numbers"] = [n for n in rec["numbers"] if n != "43"]
+    assert absent("Rioters injured forty-three officers.", G.Verifier(rec)) == []
+    assert absent("Rioters injured forty-three officers.", G.Verifier(old)) == []
+    assert absent("Rioters injured 43 officers.", G.Verifier(old))
+    print("PASS  E-13 reads clock hours, day ordinals and spelled numbers as written, "
+          "both ways")
+
+
+def test_a1_gates() -> None:
+    """A1 (2026-12-25): the five gates for the 2026-12-20 and 12-24 errors,
+    planted with synthetic one-line sources."""
+    from pipeline.editorial import standard as std
+    from pipeline.editorial import derived_grounding as dg
+    # Unit conversion: two source figures joined as one measure.
+    bad = "Officials said it can hit targets within 250km, or up to 186 miles, of the border."
+    assert std.unit_conversion_problems(bad)
+    for ok in ("It can hit targets within 250km (155 miles).", "It weighs 50 kg (110 pounds).",
+               "It reached 40C (104F).", "The trail runs 15 km (9 miles)."):
+        assert not std.unit_conversion_problems(ok), ok
+    assert std.unit_conversion_problems("It reached 40C (120F).")
+    assert not std.unit_conversion_problems("The trail runs 15 kilometers (10 miles).")
+    src = "Officials said it can hit targets within 250km of the border.\nA caption said up to 186 miles."
+    ids = [f.message for f in std.e13_numbers_are_sourced("", bad, src)]
+    assert any("do not convert" in m for m in ids), ids
+    kept, cuts = dg.repair_card(bad, src)
+    assert kept == "Officials said it can hit targets within 250km of the border.", kept
+    assert cuts and "186" in cuts[0].sentence, cuts
+    # Bare referent: cut when E-20 fires and the repair changes nothing.
+    head = "Streamer Debuts New Fantasy Series Amid Protests"
+    summ = "The company carries $87 billion in debt after its merger. The series retells the books."
+    new, kcuts, lede = dg.after_cut(head, summ, ["All sources report the streamer debuted a series."])
+    assert new == "The series retells the books." and kcuts and lede is None, (new, kcuts)
+    new, kcuts, lede = dg.after_cut(head, summ, ["The streamer debuted a new fantasy series on Thursday."])
+    assert lede and "The company" in new and not kcuts, (new, kcuts, lede)
+    assert dg.bare_referent_lede(head, "The streamer debuted it. The company said more.") is None
+    # E-16 on points: a point that calls its own subject separate or unrelated.
+    for p in ("One outlet featured a separate military test of a ballistic missile.",
+              "One outlet covered licensing issues unrelated to the ban.",
+              "One outlet covered a deportation drive, which was unlinked to the strikes."):
+        assert [f.id for f in std.validate_point(p)] == ["E-16"], p
+    for p in ("Police said the fire was not linked to the protest.",
+              "One outlet gave the seismic readings, which other outlets omitted.",
+              "Reuters reported two separate attacks on the convoy."):
+        assert not std.validate_point(p), p
+    # A number on another verb (derived products).
+    ev = dg.Evidence("Rioters injured 43 officers, police said. Thirteen were taken to hospital.")
+    assert dg.check_predicate("Police were hospitalizing forty-three injured officers.", ev)
+    assert dg.check_predicate("Rioters left forty-three officers injured.", ev) is None
+    assert dg.check_predicate("Thirteen officers were hospitalized.", ev) is None
+    # A false consensus.
+    pt = "All sources report arms sales totaling nearly seven billion dollars."
+    assert std.consensus_overclaim(pt, ["Plan for $6bn sale", "$6 billion in arms approved",
+                                        "Nearly $7bn package"])
+    assert not std.consensus_overclaim(pt, ["Nearly $7bn package", "$6bn sale"])
+    assert not std.consensus_overclaim("The sales total nearly seven billion dollars.",
+                                       ["Plan for $6bn sale", "$6 billion in arms approved"])
+    print("PASS  A1 gates: unit conversion, bare referent, point off story, predicate, "
+          "false consensus")
+
+
 ALL_TESTS = (
     test_csam_gate_reads_the_cluster_not_one_passing_mention,
+    test_e13_name_test_spares_true_shapes,
+    test_e13_reads_numbers_as_written,
+    test_a1_gates,
     test_e13_catches_a_fabricated_number,
     test_e13_appositive_age_is_attached_to_its_name,
     test_e13_title_case_head_is_not_one_long_name,
