@@ -18,6 +18,20 @@ lives in this file.
 
 ---
 
+## Rule 1: the fact checker stops cutting true sentences; five new gates; On Air openings; Google News politeness (2026-12-25)
+
+From the Fable plan of 2026-12-24 (A3 to A6, A9, A10).
+
+- **A3:** E-13's name test (a number beside the "wrong" name) cut true sentences: replaying every recorded cut, 89 of 109 were this rule, and the ones read by hand were true (a list of four people, "Burnham" against "Andy Burnham", "Senate" against "U.S. Senate"). Against the committed index it is now always "cannot confirm", never cut; in Stage 2, with the source text in memory, it cuts only on a strong form (nearest name within six words, a rival name sharing only its first word, no other word of the name beside the number in any source). All 89 replayed misattachment cuts no longer cut; every other cut is unchanged. The Iraq fixture still fails in Stage 2.
+- **A4:** numbers read as written: "9:10 p.m." gives 9, "11th of November" gives 11, spelled numbers of ten or more are checked, "twenty,000" is 20000. Five more replayed wrong cuts go. No index format bump: a `spelled` flag makes a spelled-only number "cannot confirm" against older records.
+- **A5:** Stage 2 counts the cuts it makes on a regenerated card; `test_rigor` asserts reasons sum to cuts.
+- **A1 gates**, each with a fixture and measured false hits on the archive: unit conversion (3%, 10% for a round figure; 0 false hits), bare-referent lede (0), a point that calls its own subject separate or unrelated (53 of 28,597 archived points, all other-story points), `check_predicate` (only the 12-20 "hospitalizing forty-three" in 1,095 brief sentences), `consensus_overclaim` (only the 12-20 arms point in 1,232). The 12-20 and 12-24 corrections are refiled under their own classes, edits unchanged.
+- **A6:** On Air drops a desk item whose first sentence was cut (and keeps each item's own story rank, which a drop used to shift); C-18 refuses an opening on a pronoun before a name; extent words the card does not carry are logged, never cut. The derived gate exempts Void's own date line and "To <Place>." lines.
+- **A9:** Google News and TownNews /search/ feeds are fetched four at a time with one retry on 429 (Retry-After capped at 10 s, a 300 s group budget); the counts land in `engine.json`.
+- **Left open:** the "Group of 20" number cut is still a false positive; `remember()` still runs before `bind_ranks` in On Air.
+
+---
+
 ## Rule 1: nineteen corrections from the 2026-12-20 and 2026-12-24 audits (2026-12-25)
 
 Applied to `feed.json`, `archive.json` and four Deep Dive files, every one a cut or a removal; nothing new is written except the $6bn/$7bn split, which names only outlets whose own headlines carry each figure. Verified by a review that read the publishers' pages.
