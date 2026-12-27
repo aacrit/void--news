@@ -1,0 +1,192 @@
+{
+ "collected_at": "2026-12-27T15:43:20Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16395927/Made-Chelsea-James-Taylor-Maeva-DAscanio-thyroid-cancer.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Made In Chelsea star James Taylor calls his wife Maeva D'Ascanio 'my brave woman' after she revealed her thyroid cancer diagnosis",
+      "published": "Sun, 27 Dec 2026 11:21:29 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/made-chelseas-james-taylor-hails-38015758",
+      "title": "Made In Chelsea's James Taylor hails 'brave' wife Maeva after cancer diagnosis",
+      "published": "Sun, 27 Dec 2026 14:50:02 +0000"
+     }
+    },
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.dailymail.com/news/royals/article-16396071/King-Charles-Sandringham-royals-Christmas-Kate-Georgina.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Back again! King Charles arrives at Sandringham church service with royals days after Christmas walkabout - but Kate and Georgina Sperling absent after THAT interaction",
+      "published": "Sun, 27 Dec 2026 15:14:55 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/royals/king-charles-sandringham-camilla-royals-38016161",
+      "title": "King Charles attends second church service at Sandringham without Camilla",
+      "published": "Sun, 27 Dec 2026 15:09:11 +0000"
+     }
+    },
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16395559/Princess-Andre-cruel-trolls-grieving-family-video-death-grandmother-Amy-Price.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Princess Andre hits back at cruel trolls telling her how she 'should and shouldn't feel' after she posted a festive family video following the death of her grandmother Amy Price",
+      "published": "Sun, 27 Dec 2026 01:09:42 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/princess-andre-hits-back-cruel-38015530",
+      "title": "Princess Andre hits back at cruel trolls in tearful video as she grieves loss of nan",
+      "published": "Sun, 27 Dec 2026 12:38:09 +0000"
+     }
+    },
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16395995/Big-Audio-Dynamite-drummer-Greg-Roberts-dies-Christmas.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Big Audio Dynamite drummer Greg Roberts dies 'unexpectedly' on Christmas Eve aged 70 - just weeks after retiring",
+      "published": "Sun, 27 Dec 2026 13:27:42 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/greg-roberts-founding-member-big-38016094",
+      "title": "Greg Roberts, founding member of Big Audio Dynamite, dies aged 70",
+      "published": "Sun, 27 Dec 2026 14:19:44 +0000"
+     }
+    },
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailymail.com/tvshowbiz/article-16395955/Stephen-Merchant-girlfriend-Mircea-Monroe-spark-engagement-rumours.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Stephen Merchant and his stunning girlfriend Mircea Monroe spark engagement rumours as she shows off ring on a Christmas walk before sharing a kiss",
+      "published": "Sun, 27 Dec 2026 14:54:38 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/3am/celebrity-news/stephen-merchant-mircea-monroe-love-38015775",
+      "title": "Stephen Merchant sparks engagement speculation as girlfriend flashes ring on wedding finger",
+      "published": "Sun, 27 Dec 2026 12:33:03 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 24,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-919488",
+      "title": "Eisenkot vows crackdown on violence as ministers blame Netanyahu, Ben-Gvir for Tel Aviv riots",
+      "published": "Sun, 27 Dec 2026 11:53:18 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-politics/2026-12-27/ty-article/.premium/100-arrested-31-officers-wounded-as-pro-netanyahu-rally-erupts-into-riots/000001a2-b52a-da91-afeb-fdbfb5f50000",
+      "title": "Pro-Netanyahu Tel Aviv rally erupts into riots: Over 100 arrested, 37 police officers wounded",
+      "published": "Sun, 27 Dec 2026 04:04:50 +0200"
+     }
+    },
+    {
+     "score": 23,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/article-919501",
+      "title": "Supreme Court upholds Mahdi Tounsi's detention, cites intent to engage in military activity",
+      "published": "Sun, 27 Dec 2026 14:09:09 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-crime/2026-12-27/ty-article/.premium/israels-top-court-rejects-appeal-by-palestinian-student-detained-without-trial/000001a2-b73f-dd7b-a3aa-b7ff05840000",
+      "title": "Israel's top court orders to keep in jail Palestinian student held without trial",
+      "published": "Sun, 27 Dec 2026 14:25:40 +0200"
+     }
+    },
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.jpost.com/middle-east/article-919437",
+      "title": "Turkey tightened security around Hamas chief over fears of Israeli assassination attempt - report",
+      "published": "Sun, 27 Dec 2026 07:04:20 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/middle-east-news/2026-12-27/ty-article/turkey-reportedly-moves-hamas-leader-to-secure-site-over-assassination-fears/000001a2-b631-df19-ade3-f63d52790000",
+      "title": "Turkey reportedly moves Hamas leader to secure site over assassination fears",
+      "published": "Sun, 27 Dec 2026 12:06:33 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkish-man-linked-to-erdogan-backed-network-sought-in-indian-counterterrorism-probe/",
+      "title": "Turkish man linked to Erdogan-backed network sought in Indian counterterrorism probe",
+      "published": "Sun, 20 Dec 2026 23:05:07 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 303,
+    "left": 10
+   }
+  }
+ }
+}
