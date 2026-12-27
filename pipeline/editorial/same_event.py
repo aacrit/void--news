@@ -716,6 +716,59 @@ korea german germani franc french spain spanish itali ukrain ukrainian
 nato eu turkey turkish brazil mexico canada australia middl east west
 """.split())
 
+# Every other country, its demonym and the distinctive word of a two-word name
+# (2026-12-27). BROAD_GEOGRAPHY names the big newsmakers only, so a smaller
+# country reads as a story's own word: on the 2026-12-27 edition a Boxing Day
+# Test card carried eight reports of the New Zealand Christmas wildfire,
+# because "zealand" was modal in the cricket headlines and in the cluster's
+# own title, and the headline pass keeps any member that shares one of those.
+# A country names where a story happened, never which story it is. Generic
+# halves of compound names (south, united, republic, islands, coast, new) are
+# left out: they are not names.
+COUNTRY_WORDS = frozenset("""
+afghanistan afghan albania albanian algeria algerian andorra angola angolan
+antigua barbuda argentina argentine argentinian armenia armenian austria
+austrian azerbaijan azerbaijani bahamas bahrain bahraini bangladesh
+bangladeshi barbados belarus belarusian belgium belgian belize benin bhutan
+bolivia bolivian bosnia bosnian herzegovina botswana brunei bulgaria
+bulgarian burkina faso burundi cambodia cambodian cameroon cameroonian verde
+chad chile chilean colombia colombian comoros congo congolese costa rica
+croatia croatian cuba cuban cyprus cypriot czech czechia denmark danish
+djibouti dominica dominican ecuador ecuadorian egypt egyptian salvador
+eritrea eritrean estonia estonian eswatini ethiopia ethiopian fiji fijian
+finland finnish gabon gambia georgia georgian ghana ghanaian greece greek
+grenada guatemala guatemalan guinea guyana haiti haitian honduras honduran
+hungary hungarian iceland icelandic indonesia indonesian iraq iraqi ireland
+irish jamaica jamaican jordan jordanian kazakhstan kazakh kenya kenyan
+kiribati kosovo kuwait kuwaiti kyrgyzstan kyrgyz laos lao latvia latvian
+lebanon lebanese lesotho liberia liberian libya libyan liechtenstein
+lithuania lithuanian luxembourg madagascar malawi malawian malaysia
+malaysian maldives mali malian malta maltese mauritania mauritius
+micronesia moldova moldovan monaco mongolia mongolian montenegro
+montenegrin morocco moroccan mozambique mozambican myanmar burma burmese
+namibia namibian nauru nepal nepali nepalese netherlands dutch zealand
+zealander zealanders nicaragua nicaraguan niger nigeria nigerian nigerien
+macedonia norway norwegian oman omani palau palestine palestinian panama
+panamanian papua paraguay paraguayan peru peruvian philippines philippine
+filipino poland polish portugal portuguese qatar qatari romania romanian
+rwanda rwandan kitts nevis lucia grenadines samoa marino principe saudi
+arabia senegal senegalese serbia serbian seychelles sierra leone singapore
+singaporean slovakia slovak slovenia slovenian somalia somali sudan
+sudanese lanka sri lankan suriname sweden swedish switzerland swiss syria
+syrian taiwan taiwanese tajikistan tajik tanzania tanzanian thailand thai
+timor togo tonga trinidad tobago tunisia tunisian turkmenistan turkmen
+tuvalu uganda ugandan emirates emirati uruguay uruguayan uzbekistan uzbek
+vanuatu vatican venezuela venezuelan vietnam vietnamese yemen yemeni zambia
+zambian zimbabwe zimbabwean england english scotland scottish wales welsh
+greenland macau puerto rico
+""".split())
+
+# Read by rival_event_members only. The headline pass keeps its own small list
+# on purpose: it keeps a member that shares any one word with the cluster's
+# headline, and that word is often the country, for a report of the same event
+# in other words (see incoherent_members). Widening its list would cut those.
+COUNTRY_STEMS = frozenset(st for w in COUNTRY_WORDS for st in topic_stems(w))
+
 
 def modal_vocabulary(member_titles: list[str]) -> set[str]:
     """Stems carried by at least MODAL_MIN of the member headlines."""
@@ -781,6 +834,67 @@ def incoherent_members(member_titles: list[str],
 
 
 # ---------------------------------------------------------------------------
+# A second event riding on a place name (2026-12-27).
+#
+# The headline pass keeps a member that shares any modal or headline stem, and
+# a country counts as one. That is right for a lone report phrased in other
+# words ("Inside the riots threatening Israel's new government" in a cluster
+# about violent pro-Netanyahu protests shares only "Israel", and reads as the
+# same story), and wrong when the place is all a whole second story shares: the
+# 2026-12-27 Boxing Day Test card carried eight reports of the New Zealand
+# Christmas wildfire, each sharing "zealand" and nothing else with the
+# cricket. The two cases differ in one way a headline can show: the wildfire
+# reports agree with EACH OTHER (wildfire, destroys, hundreds, Christmas) on
+# words the core never uses. So a member goes here only when it shares nothing
+# but geography with the core AND belongs to a rival vocabulary that at least
+# RIVAL_MIN_MEMBERS such members carry. A lone geography-only member stays,
+# however foreign it reads (that day's Maori reparations piece among them):
+# one report cannot show a second event, and a wrong cut deletes coverage.
+# ---------------------------------------------------------------------------
+RIVAL_MIN_MEMBERS = 3     # members a rival stem must appear in
+RIVAL_MIN_STEMS = 2       # rival stems a member must carry to be cut
+
+
+def rival_event_members(members: list[tuple[str, str]], cluster_title: str,
+                        vocab: set[str], already: set[int] = frozenset()
+                        ) -> list[int]:
+    """Members that share only geography with the core, agree with each other
+    on words the core never uses, and name none of the core's entities.
+
+    `members` are (headline, summary) pairs; `vocab` is the headline pass's
+    modal vocabulary and `already` what that pass removed. Abstains (returns
+    []) when the rival would be half the cluster or more, since then there is
+    no core to defend. The entity veto keeps a reaction to the core's event:
+    on 2026-12-27 four reports of Cuba's president answering "US aggression"
+    shared only "Cuba" with a cluster about a US warship off Cuba, and agreed
+    with each other, but their summaries name the core's own people and places
+    (Trump, Florida, the United States).
+    """
+    member_titles = [t for t, _s in members]
+    geo = BROAD_GEOGRAPHY | COUNTRY_STEMS
+    core = (vocab | topic_stems(cluster_title or "")) - geo
+    stems = [topic_stems(t) for t in member_titles]
+    cand = [i for i, st in enumerate(stems)
+            if i not in already and st and not (st & core)]
+    if len(cand) < RIVAL_MIN_MEMBERS:
+        return []
+    df: dict[str, int] = {}
+    for i in cand:
+        for x in stems[i] - geo:
+            df[x] = df.get(x, 0) + 1
+    rival = {x for x, k in df.items() if k >= RIVAL_MIN_MEMBERS}
+    out = [i for i in cand if len((stems[i] - geo) & rival) >= RIVAL_MIN_STEMS]
+    if len(out) >= RIVAL_MIN_MEMBERS:
+        per, _head, bag = entity_bag(members, cluster_title,
+                                     exclude=_PLACE_ENTITY_KEYS)
+        if bag is not None:
+            out = [i for i in out if not (per[i] & bag)]
+    if len(out) < RIVAL_MIN_MEMBERS or 2 * (len(out) + len(already)) >= len(member_titles):
+        return []
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Entity coherence (rev 85): cut, do not abstain.
 #
 # On 2026-10-01 the Putin card ("Putin Warns Russia Will Use All Weapons if
@@ -828,6 +942,12 @@ asia asian arab middle east west western moscow washington london beijing
 """.split())
 
 
+# For the rival pass's entity veto only: a place is not the core's name, and
+# neither is a half of one ("New" of New Zealand, "Day" of Boxing Day, which
+# otherwise joined Christmas Day to it). The entity pass keeps its own lists.
+_PLACE_ENTITY_KEYS = frozenset(COUNTRY_WORDS | {"new", "day"})
+
+
 def _entity_key(tok: str) -> str | None:
     w = re.sub(r"['’]s$", "", tok).lower().strip("'’-")
     if len(w) < 3 or w in _ENTITY_STOP or w in _BROAD_ENTITIES:
@@ -847,15 +967,15 @@ def _midsentence_caps(text: str) -> set[str]:
     return out
 
 
-def entity_outliers(members: list[tuple[str, str]],
-                    cluster_title: str) -> tuple[list[int], set[str]]:
-    """Indices of members whose entities share nothing with the title's bag.
+def entity_bag(members: list[tuple[str, str]], cluster_title: str,
+               exclude: frozenset = frozenset()
+               ) -> tuple[list[set[str]], set[str], set[str] | None]:
+    """(entities per member, the title's entities, the core's bag).
 
-    `members` are (headline, summary) pairs. Headline tokens count only when
-    the cluster's own summaries use them as names (a Title Case headline
-    capitalises every word). Returns ([], bag) when the title names nothing or
-    fewer than ENTITY_MIN_ANCHORED members carry it, and when cutting would
-    take more than ENTITY_MAX_CUT_SHARE of the cluster.
+    The bag is the title's entities widened by every entity at least two
+    title-anchored members share; None when fewer than ENTITY_MIN_ANCHORED
+    members carry the title's entities (no core to define). Keys in `exclude`
+    are not entities at all.
     """
     # Names as the cluster's own summaries use them. Headlines are Title Case
     # and capitalise every word, so a headline token counts only when some
@@ -870,21 +990,36 @@ def entity_outliers(members: list[tuple[str, str]],
             k = _entity_key(m.group(0))
             if k and k in vocab:
                 out.add(k)
-        return out
+        return out - exclude
 
     per = [ents(t, s) for t, s in members]
     head = {k for m in _ENTITY_TOKEN.finditer(cluster_title or "")
-            for k in [_entity_key(m.group(0))] if k and k in vocab}
-    if not head:
-        return [], set()
+            for k in [_entity_key(m.group(0))] if k and k in vocab} - exclude
     anchored = [e for e in per if e & head]
-    if len(anchored) < ENTITY_MIN_ANCHORED:
-        return [], head
+    if not head or len(anchored) < ENTITY_MIN_ANCHORED:
+        return per, head, None
     counts: dict[str, int] = {}
     for e in anchored:
         for k in e:
             counts[k] = counts.get(k, 0) + 1
-    bag = head | {k for k, n in counts.items() if n >= 2}
+    return per, head, head | {k for k, n in counts.items() if n >= 2}
+
+
+def entity_outliers(members: list[tuple[str, str]],
+                    cluster_title: str) -> tuple[list[int], set[str]]:
+    """Indices of members whose entities share nothing with the title's bag.
+
+    `members` are (headline, summary) pairs. Headline tokens count only when
+    the cluster's own summaries use them as names (a Title Case headline
+    capitalises every word). Returns ([], bag) when the title names nothing or
+    fewer than ENTITY_MIN_ANCHORED members carry it, and when cutting would
+    take more than ENTITY_MAX_CUT_SHARE of the cluster.
+    """
+    per, head, bag = entity_bag(members, cluster_title)
+    if not head:
+        return [], set()
+    if bag is None:
+        return [], head
     # Two independent signals, as in incoherent_members: a member goes only
     # when it names at least two entities, none in the bag, AND shares no
     # word with the cluster's headline.
@@ -900,6 +1035,34 @@ def entity_outliers(members: list[tuple[str, str]],
 MIN_MEMBERS_TO_TRIM = 6   # below this one removal is a large share of a small
                           # cluster, and the borderline calls (a wire stub with
                           # a generic headline) cost more than they fix.
+
+
+def coherence_cuts(members: list[tuple[str, str]], cluster_title: str
+                   ) -> tuple[list[int], bool, str, set[str]]:
+    """The 8c.6 decision for one cluster, with no database: which members go.
+
+    `members` are (headline, summary) pairs. Returns (indices to remove,
+    by_entity, status, headline vocabulary). by_entity is True when only the
+    entity pass cut (the summary is kept for the card repair). status is
+    "abstained" or "reported" when nothing is removed for want of a core,
+    otherwise "checked".
+    """
+    titles = [t for t, _s in members]
+    idx, vocab = incoherent_members(titles, cluster_title)
+    no_vocab = len(vocab) < MODAL_MIN_STEMS
+    no_core = bool(idx) and (len(members) < MIN_MEMBERS_TO_TRIM
+                             or len(idx) * 2 > len(members))
+    if no_vocab or no_core:
+        # Where the headline pass abstains or only reports, the entity
+        # pass decides (rev 85): the card's own headline is the core.
+        eidx: list[int] = []
+        if len(members) >= ENTITY_MIN_MEMBERS:
+            eidx, _bag = entity_outliers(members, cluster_title)
+        if not eidx:
+            return idx, False, ("abstained" if no_vocab else "reported"), vocab
+        return eidx, True, "checked", vocab
+    rival = rival_event_members(members, cluster_title, vocab, set(idx))
+    return sorted(set(idx) | set(rival)), False, "checked", vocab
 
 
 def split_incoherent_candidates(supabase, candidate_ids: list[str],
@@ -952,31 +1115,19 @@ def split_incoherent_candidates(supabase, candidate_ids: list[str],
             if len(aids) < 3:
                 continue
             member_titles = [arts[a].get("title") or "" for a in aids]
-            idx, vocab = incoherent_members(
-                member_titles, titles_by_cluster.get(cid, ""))
             head = titles_by_cluster.get(cid, "")[:44]
-            by_entity = False
-            no_vocab = len(vocab) < MODAL_MIN_STEMS
-            no_core = bool(idx) and (len(aids) < MIN_MEMBERS_TO_TRIM
-                                     or len(idx) * 2 > len(aids))
-            if no_vocab or no_core:
-                # Where the headline pass abstains or only reports, the entity
-                # pass decides (rev 85): the card's own headline is the core.
-                eidx: list[int] = []
-                if len(aids) >= ENTITY_MIN_MEMBERS:
-                    eidx, _bag = entity_outliers(
-                        [(arts[a].get("title") or "", arts[a].get("summary") or "")
-                         for a in aids], titles_by_cluster.get(cid, ""))
-                if not eidx:
-                    if no_vocab:
-                        metrics["abstained"] += 1
-                    else:
-                        metrics["reported"] += 1
-                        log(f"  [coherence-report] \"{head}\": {len(idx)} of {len(aids)} "
-                            f"members share none of {sorted(vocab)[:4]}, not trimmed "
-                            f"({'too small' if len(aids) < MIN_MEMBERS_TO_TRIM else 'no core'})")
-                    continue
-                idx, by_entity = eidx, True
+            idx, by_entity, status, vocab = coherence_cuts(
+                [(arts[a].get("title") or "", arts[a].get("summary") or "")
+                 for a in aids], titles_by_cluster.get(cid, ""))
+            if status == "abstained":
+                metrics["abstained"] += 1
+                continue
+            if status == "reported":
+                metrics["reported"] += 1
+                log(f"  [coherence-report] \"{head}\": {len(idx)} of {len(aids)} "
+                    f"members share none of {sorted(vocab)[:4]}, not trimmed "
+                    f"({'too small' if len(aids) < MIN_MEMBERS_TO_TRIM else 'no core'})")
+                continue
             if not idx:
                 continue
 
