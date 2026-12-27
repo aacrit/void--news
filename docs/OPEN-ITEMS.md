@@ -11,6 +11,12 @@ because it sends the next session chasing a fixed bug.
 
 ---
 
+## A cluster joined on a place name alone (2026-12-27)
+
+The 2026-12-27 cricket card (Australia v New Zealand, third Test) carried eight members about other stories, the New Zealand Christmas wildfire (seven) and Maori reparations (one), sharing only "New Zealand"; `same_event.entity_outliers` did not flag them. The inflated source count, and a sports lexicon that knew cricket only by the word "cricket" (so the card was filed "general" and escaped the 0.78x soft-news demotion), put a Test match at #19 while the wildfire lost its own card. Correction `2026-12-27-deepdive-cricket-members` removes the eight. Open: the categorizer vocabulary and the place-name join, both in progress.
+
+---
+
 ## Two error shapes with no check yet (2026-12-25): gates built, one item left
 
 Built 2026-12-25 with fixtures in `tests/fixtures/rigor_regressions/` and entries in `tests/test_corrections.py` GATES: `derived_grounding.check_predicate` (class `number-wrong-predicate`, run in `sentence_problem`), `standard.consensus_overclaim` (class `false-consensus`, Stage 2 8d.3), plus the unit-conversion check (E-13, `unit-conversion`), the bare-referent lede cut (`derived_grounding.bare_referent_lede`, `bare-referent-lede`) and E-16 on points (`point-off-story`). The 12-20 and 12-24 entries are refiled under these classes, edits unchanged. Left: a correction that appends must be a guarded regex, since `find`/`replace` re-applies; a schema check for it belongs in `corrections.schema_problems`.

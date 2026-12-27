@@ -174,12 +174,12 @@
   }
  },
  "corrections": {
-  "entries": 41,
+  "entries": 42,
   "ungated": [],
   "unapplied": 0,
   "bySurface": {
    "card": 16,
-   "deepdive": 10,
+   "deepdive": 11,
    "brief": 4,
    "opinion": 5,
    "radio": 6
@@ -192,5 +192,5 @@
   "F-5": "pass"
  },
  "floorDetail": {},
- "computedAt": "2026-12-27T12:12:17Z"
+ "computedAt": "2026-12-27T18:55:37Z"
 }
