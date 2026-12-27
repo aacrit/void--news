@@ -4,7 +4,7 @@ Outputs (into OUT dir, later copied to frontend/public/data/):
   feed.json                {clusters:[...top-100 world by rank_world...], builtAt}
   brief.json               latest daily_briefs row (world), JSONB/array parsed
   weekly.json              latest weekly_digests row, JSONB parsed
-  archive.json             all printed_stories rows (permalinks + /story pages)
+  archive/                 all printed_stories rows, monthly shards (permalinks + /story pages)
   archiveMap.json          {cluster_id: "/story/<printed_id>/"} latest edition
   methodology.json         10 recent articles w/ bias (sources methodology)
   deepdive/<cluster>.json  per displayed cluster: fetchDeepDiveData shape
@@ -164,7 +164,7 @@ json.dump(weekly, open(os.path.join(OUT, "weekly.json"), "w", encoding="utf-8"),
           ensure_ascii=False)
 print(f"weekly.json: {'ok' if weekly else 'MISSING'}")
 
-# ---- archive.json (printed_stories) + archiveMap.json ----
+# ---- archive/ (printed_stories, monthly shards) + archiveMap.json ----
 prows = c.execute("SELECT * FROM printed_stories ORDER BY printed_on DESC, "
                   "CAST(edition_position AS INT) ASC").fetchall()
 archive = []
@@ -181,8 +181,11 @@ for r in prows:
         if k in d:
             d[k] = pnum(r[k])
     archive.append(d)
-json.dump(archive, open(os.path.join(OUT, "archive.json"), "w", encoding="utf-8"),
-          ensure_ascii=False)
+# Monthly shards plus an index, through the one writer the export uses
+# (pipeline/utils/archive_store.py): one file would grow past GitHub's 100 MB.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pipeline"))
+from utils.archive_store import write_archive  # noqa: E402
+write_archive(OUT, archive)
 
 # latest printed edition -> permalink map keyed by source_cluster_id
 latest_day = c.execute("SELECT printed_on FROM printed_stories ORDER BY printed_on DESC LIMIT 1").fetchone()
@@ -195,7 +198,7 @@ if latest_day:
             amap[r["source_cluster_id"]] = f"/story/{r['id']}/"
 json.dump(amap, open(os.path.join(OUT, "archiveMap.json"), "w", encoding="utf-8"),
           ensure_ascii=False)
-print(f"archive.json: {len(archive)} printed rows;  archiveMap.json: {len(amap)} permalinks")
+print(f"archive/: {len(archive)} printed rows;  archiveMap.json: {len(amap)} permalinks")
 
 # ---- deepdive/<cluster>.json (fetchDeepDiveData shape) for displayed clusters ----
 disp_ids = [d["id"] for d in clusters]

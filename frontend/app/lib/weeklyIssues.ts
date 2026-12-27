@@ -15,7 +15,7 @@
    LIMIT would yield one row forever.
 
    The deploy tree is therefore the archive of record — exactly as it already
-   is on the daily side (printed_stories -> build-data/archive.json ->
+   is on the daily side (printed_stories -> build-data/archive/ ->
    lib/archive.ts -> prerendered /story/<id>).
 
    Server-only and deterministic: runs at `next build` inside async server

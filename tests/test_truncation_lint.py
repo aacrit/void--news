@@ -268,9 +268,10 @@ if len(served_count_failures(_old, 68, 60)) != 2 or served_count_failures(_new, 
     sys.exit(1)
 
 OUT = ROOT / "frontend" / "out" / "story"
-ARCHIVE = ROOT / "frontend" / "build-data" / "archive.json"
-if OUT.is_dir() and ARCHIVE.exists():
-    rows = _json.loads(ARCHIVE.read_text(encoding="utf-8"))
+BUILD_DATA = ROOT / "frontend" / "build-data"
+from utils.archive_store import archive_present, load_archive  # noqa: E402
+if OUT.is_dir() and archive_present(BUILD_DATA):
+    rows = load_archive(BUILD_DATA)
     bad, seen, short = [], 0, 0
     for row in rows:
         page_path = OUT / row["id"] / "index.html"

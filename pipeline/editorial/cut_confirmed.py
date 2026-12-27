@@ -278,8 +278,10 @@ def _write_json(path: pathlib.Path, obj) -> None:
     # indent=2 until 2026-12-16, so every edition with a cut rewrote the whole
     # archive.json in a second format: 61.5 MB indented against 49.7 MB
     # compact, and a whole-file diff in the data commit on top of the real one.
-    # The file is bound for GitHub's 100 MB per-file limit, which would refuse
-    # the data commit and ship no edition (tests/test_feed_buildable.py).
+    # The file was bound for GitHub's 100 MB per-file limit, which would refuse
+    # the data commit and ship no edition (tests/test_feed_buildable.py); the
+    # archive is monthly shards now, written by utils/archive_store.py in this
+    # same format.
     path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
 
 
@@ -331,10 +333,10 @@ def apply(build: pathlib.Path, plans: list[dict], db: str | None = None,
     feed["clusters"] = kept
     _write_json(feed_path, feed)
 
-    arch_path = build / "archive.json"
+    from pipeline.utils import archive_store
     latest = ""
-    if arch_path.exists():
-        arch = json.loads(arch_path.read_text(encoding="utf-8"))
+    if archive_store.archive_present(build):
+        arch = archive_store.load_archive(build)
         latest = max((r.get("printed_on") or "" for r in arch), default="")
         rows = []
         for r in arch:
@@ -343,7 +345,7 @@ def apply(build: pathlib.Path, plans: list[dict], db: str | None = None,
                 if _apply_text(r, p):
                     done["archive_rows"] += 1
             rows.append(r)
-        _write_json(arch_path, rows)
+        archive_store.write_archive(build, rows)
 
     if db and pathlib.Path(db).exists():
         con = sqlite3.connect(db)

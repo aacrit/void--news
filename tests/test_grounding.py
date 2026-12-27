@@ -468,7 +468,7 @@ check("the export caps each served summary", '"summary": cap_summary(a["summary"
 
 # --- rev 85: published corrections hold in the committed tree ---------------
 # A printed card is a permanent /story/ page and the export rewrites
-# archive.json from a database that still holds the error, so a correction
+# the archive from a database that still holds the error, so a correction
 # lives in pipeline/editorial/corrections.json and the export applies it. The
 # gate asserts no committed copy still carries a corrected text.
 row = {"id": "x", "summary": "A. The Pentagon reported 9 deaths during the operation. B.",
@@ -494,7 +494,8 @@ check("corrections: a card that no longer carries the text is left alone",
 
 _bd = ROOT / "frontend" / "build-data"
 _feed = json.loads((_bd / "feed.json").read_text(encoding="utf-8"))["clusters"]
-_arch = json.loads((_bd / "archive.json").read_text(encoding="utf-8"))
+from utils.archive_store import load_archive  # noqa: E402
+_arch = load_archive(_bd)
 left = corrections.unapplied(_feed, "id") + corrections.unapplied(_arch, "source_cluster_id")
 check("every published correction holds in the committed feed and archive", not left,
       f"{len(left)}: {left[:3]}")

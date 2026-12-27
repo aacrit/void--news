@@ -1,10 +1,10 @@
 """Published corrections, applied at export so the database cannot undo them.
 
-A printed card is permanent: `printed_stories` feeds `build-data/archive.json`,
+A printed card is permanent: `printed_stories` feeds `build-data/archive/`,
 which prerenders `/story/<id>/`, and the same text sits in `feed.json` until the
 next run replaces the feed. Before this file there was no way to correct one.
 Editing the committed JSON by hand lasts until the next export, which rewrites
-`archive.json` from the state database, and the database still holds the error.
+the archive from the state database, and the database still holds the error.
 
 So a correction lives here, in `corrections.json`, and `export_static.py`
 applies it to every row it writes, from any database, on every run.

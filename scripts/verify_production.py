@@ -924,7 +924,7 @@ def check_withdrawn_audio_gone(p: Page) -> list[str]:
 # from the committed archive. Those GETs are paced and capped, and a network
 # error is a skip, never a failure: only a live page carrying the opener is a
 # defect.
-_ARCHIVE_JSON = Path(__file__).resolve().parents[1] / "frontend/build-data/archive.json"
+_BUILD_DATA = Path(__file__).resolve().parents[1] / "frontend/build-data"
 _A01_SAMPLE = 8
 _DD_SUMMARY_RE = re.compile(r'class="dd-summary"[^>]*>(.*?)</div>', re.DOTALL)
 # Mirrors pipeline/editorial/corrections.py _AFTER_QUOTE.
@@ -953,8 +953,9 @@ def check_story_no_topic_shift(p: Page) -> list[str]:
     if not m:
         return out
     origin = (m.group(1) or m.group(2)).rstrip("/")
+    from pipeline.utils.archive_store import load_archive
     try:
-        rows = json.loads(_ARCHIVE_JSON.read_text(encoding="utf-8"))
+        rows = load_archive(_BUILD_DATA)
     except (OSError, ValueError):
         return out
     repaired = sorted(r["id"] for r in rows if isinstance(r, dict) and r.get("auto_corrected"))

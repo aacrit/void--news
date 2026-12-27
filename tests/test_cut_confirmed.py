@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT))
 from pipeline.editorial import cut_confirmed  # noqa: E402
 from pipeline.editorial import grounding as G  # noqa: E402
 from pipeline.validation import rigor  # noqa: E402
+from pipeline.utils import archive_store  # noqa: E402
 
 failures: list[str] = []
 
@@ -100,7 +101,7 @@ def build_tree(with_head: bool = True) -> tuple[pathlib.Path, str]:
     archive = [dict(c, source_cluster_id=c["id"], printed_on="2026-10-04") for c in cards]
     archive.append(dict(card(BAD_CARD, f"{GOOD_1} {BAD}"), source_cluster_id=BAD_CARD,
                         printed_on="2026-10-03"))
-    (d / "archive.json").write_text(json.dumps(archive))
+    archive_store.write_archive(d, archive)
 
     db = str(d / "state.db")
     con = sqlite3.connect(db)
@@ -266,9 +267,9 @@ def lede_checks() -> None:
     run = json.loads((d / rigor.RUN_NAME).read_text())
     run["stage2"]["fresh_ids"] += ["c-lede", "c-twin"]
     (d / rigor.RUN_NAME).write_text(json.dumps(run))
-    arch = json.loads((d / "archive.json").read_text())
+    arch = archive_store.load_archive(d)
     arch += [dict(c, source_cluster_id=c["id"], printed_on="2026-10-04") for c in (lede_card, twin_card)]
-    (d / "archive.json").write_text(json.dumps(arch))
+    archive_store.write_archive(d, arch)
     con = sqlite3.connect(db)
     for c in (lede_card, twin_card):
         rec = G.build_record(c["id"], [article(c["id"], i) for i in range(3)], stage=G.STAGE_PRE)
@@ -286,7 +287,7 @@ def lede_checks() -> None:
     by = {c["id"]: c for c in json.loads((d / "feed.json").read_text())["clusters"]}
     check("E-20: a lede the cut orphans takes consensus point 1 in the feed",
           by["c-lede"]["summary"] == want, by["c-lede"]["summary"])
-    today = {r["source_cluster_id"]: r for r in json.loads((d / "archive.json").read_text())
+    today = {r["source_cluster_id"]: r for r in archive_store.load_archive(d)
              if r["printed_on"] == "2026-10-04"}
     con = sqlite3.connect(db)
     sc = con.execute("SELECT summary FROM story_clusters WHERE id='c-lede'").fetchone()[0]
@@ -340,7 +341,7 @@ def main() -> int:
           by.get(STUB_CARD, {}).get("summary") == f"{GOOD_1} {BAD}", json.dumps(by.get(STUB_CARD)))
     check("a clean card is untouched", by.get(CLEAN_CARD) == clean_before)
 
-    arch = json.loads((d / "archive.json").read_text())
+    arch = archive_store.load_archive(d)
     today = {r["source_cluster_id"]: r for r in arch if r["printed_on"] == "2026-10-04"}
     check("the latest archive row is cut the same way",
           today.get(BAD_CARD, {}).get("summary") == f"{GOOD_1} {GOOD_2}"
@@ -392,10 +393,17 @@ def main() -> int:
     # cut_confirmed wrote indent=2, so every edition with a cut flipped the
     # whole archive.json (61.5 MB indented, 49.7 MB compact) toward GitHub's
     # 100 MB per-file limit. export_static.wj is json.dump(ensure_ascii=False).
-    arch_text = (d / "archive.json").read_text(encoding="utf-8")
+    # The archive is monthly shards now (2026-12-27): each one, and the index.
+    shard_texts = [f.read_text(encoding="utf-8")
+                   for f in sorted(archive_store.shard_dir(d).iterdir()) if f.is_file()]
     check("the archive is rewritten compact, byte for byte the exporter's format",
-          arch_text == json.dumps(json.loads(arch_text), ensure_ascii=False)
-          and "\n" not in arch_text, arch_text[:80])
+          len(shard_texts) >= 2 and all(
+              t == json.dumps(json.loads(t), ensure_ascii=False) and "\n" not in t
+              for t in shard_texts), str([t[:40] for t in shard_texts]))
+    check("the cut leaves the archive as monthly shards, with no archive.json beside them",
+          not (d / "archive.json").exists()
+          and (archive_store.shard_dir(d) / "2026-10.json").is_file()
+          and len(archive_store.load_archive(d)) == len(arch))
     check("the feed is rewritten in the exporter's format too",
           "\n" not in (d / "feed.json").read_text(encoding="utf-8"))
 
@@ -408,14 +416,16 @@ def main() -> int:
     (d3 / "feed.json").write_text(json.dumps(feed3))
     (d3 / cut_confirmed.CUTS_NAME).write_text(json.dumps(
         {"builtAt": "2026-10-03T12:00:00Z", "cards": [{"id": "yesterday", "title": "Old"}]}))
-    arch3_before = (d3 / "archive.json").read_text()
+    def _shards(t):
+        return {f.name: f.read_text() for f in archive_store.shard_dir(t).iterdir()}
+    arch3_before = _shards(d3)
     done3 = cut_confirmed.run(d3, db3)
     cuts3 = json.loads((d3 / cut_confirmed.CUTS_NAME).read_text())
     check("a zero-cut run writes cuts.json for its own build, with no cards",
           cuts3.get("builtAt") == BUILT and cuts3.get("cards") == []
           and not done3.get("sentences"), json.dumps(cuts3)[:200])
     check("a zero-cut run leaves the archive untouched",
-          (d3 / "archive.json").read_text() == arch3_before)
+          _shards(d3) == arch3_before)
 
     # Idempotent: a second pass over the cut tree changes nothing.
     before = (d / "feed.json").read_text()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Widen archive rows printed under the old 60-member cap (CEO 2026-12-25).
 
-Standalone: reads ``frontend/build-data/archive.json``, the git history of
+Standalone: reads the archive shards (``frontend/build-data/archive/``), the git history of
 ``frontend/public/data/deepdive/<cluster>.json`` (the run's own served Deep
 Dive), and optionally a state snapshot opened READ-ONLY. Writes nothing
 unless ``--write``. Never imports ``export_static`` (importing it runs the
@@ -23,7 +23,7 @@ edition's Deep Dive file and fetches only the blobs it reads.
 
 The export keeps the result: export_static.py carries a committed row's wider
 list over the database's 60 (widen.carry_wider), since the state database
-still holds the 60 and rebuilds archive.json from them every run.
+still holds the 60 and rebuilds the archive from them every run.
 """
 from __future__ import annotations
 
@@ -42,6 +42,7 @@ from archive.print_archive import MEMBER_CAP  # noqa: E402
 from archive.widen import OLD_MEMBER_CAP, widen_row  # noqa: E402
 from editorial import corrections  # noqa: E402
 from utils.bias_aggregation import state_affiliated_names  # noqa: E402
+from utils.archive_store import load_archive, write_archive  # noqa: E402
 
 DD = "frontend/public/data/deepdive"
 
@@ -68,14 +69,15 @@ def versions(git_dir: str, cid: str) -> list[list]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--archive", default=str(REPO / "frontend/build-data/archive.json"))
+    ap.add_argument("--build-dir", default=str(REPO / "frontend/build-data"),
+                    help="the directory holding archive/ (or a legacy archive.json)")
     ap.add_argument("--git-dir", default=str(REPO / ".git"))
     ap.add_argument("--state", help="state snapshot, opened read-only (article ids, outlet ids)")
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
 
-    archive_path = Path(args.archive)
-    rows = json.loads(archive_path.read_text(encoding="utf-8"))
+    build_dir = Path(args.build_dir)
+    rows = load_archive(build_dir)
 
     # Outlet ids: the state's own article rows first, then the roster table,
     # then the archive's own members. An outlet name with two ids and no
@@ -160,10 +162,9 @@ def main() -> int:
         print(f"    {day} {rid}  {why}")
     print(f"rows still listing fewer members than member_count: {still}")
     if args.write:
-        # export_static.wj's exact format, so the diff is only the widening.
-        with open(archive_path, "w", encoding="utf-8") as fh:
-            json.dump(rows, fh, ensure_ascii=False)
-        print(f"wrote {archive_path} ({archive_path.stat().st_size:,} bytes)")
+        # export_static's own writer and format, so the diff is only the widening.
+        shards = write_archive(build_dir, rows)
+        print(f"wrote {build_dir}/archive/ ({len(rows)} rows in {len(shards)} shard(s))")
     return 0
 
 

@@ -20,6 +20,7 @@
 
 import { readFileSync } from "fs";
 import { join } from "path";
+import { readArchiveRows } from "./archiveStore";
 import {
   parseBiasDiversity,
   mapClustersToStories,
@@ -106,19 +107,16 @@ export function getArchiveRows(): Promise<PrintedStoryRow[]> {
   if (_rowsPromise) return _rowsPromise;
   _rowsPromise = (async () => {
     // Static export (2026-08-30 Cloudflare migration): the permanent archive is
-    // emitted as build-data/archive.json by the pipeline (was a paginated
-    // Supabase read). Read the whole file once; callers share this in-memory
-    // copy. An unavailable file resolves to [] (no /story pages), never throws.
+    // emitted by the pipeline as monthly shards under build-data/archive/
+    // (2026-12-27; it was one archive.json, and a paginated Supabase read
+    // before that). Read it whole once through lib/archiveStore; callers share
+    // this in-memory copy. An unavailable archive resolves to [] (no /story
+    // pages), never throws.
     try {
-      const raw = readFileSync(
-        join(process.cwd(), "build-data", "archive.json"),
-        "utf-8",
-      );
-      const rows = JSON.parse(raw) as PrintedStoryRow[];
-      return Array.isArray(rows) ? rows : [];
+      return readArchiveRows<PrintedStoryRow>(join(process.cwd(), "build-data"));
     } catch (e) {
       console.warn(
-        `[archive] build-data/archive.json unavailable at build time (${e}); no /story pages will be generated.`,
+        `[archive] build-data/archive/ unavailable at build time (${e}); no /story pages will be generated.`,
       );
       return [];
     }

@@ -381,14 +381,15 @@ def main() -> int:
     # --- APPLIED, in the committed tree ---------------------------------------
     print("\nthe committed tree")
     feed = json.loads((BD / "feed.json").read_text(encoding="utf-8"))["clusters"]
-    arch = json.loads((BD / "archive.json").read_text(encoding="utf-8"))
+    from utils.archive_store import load_archive
+    arch = load_archive(BD)
     brief_live = json.loads((PUB / "data" / "brief.json").read_text(encoding="utf-8"))
     podcast = (PUB / "podcast-world.xml").read_text(encoding="utf-8")
 
     left = C.unapplied(feed, "id") + C.unapplied(arch, "source_cluster_id")
-    check("no card correction is unapplied in feed.json or archive.json", not left, str(left[:3]))
+    check("no card correction is unapplied in feed.json or the archive", not left, str(left[:3]))
     left = C.unapplied_members(arch)
-    check("no deepdive correction is unapplied in archive.json (members, member_count, "
+    check("no deepdive correction is unapplied in the archive (members, member_count, "
           "source_count)", not left, str(left[:3]))
     from archive.print_archive import MEMBER_CAP  # noqa: E402
     over = [r["id"][:8] for r in arch

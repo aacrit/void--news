@@ -162,7 +162,7 @@ def check_the_collapse_is_three_even_groups():
 # the rule and assert the committed export was counted by it.
 
 FEED = ROOT / "frontend/build-data/feed.json"
-ARCHIVE = ROOT / "frontend/build-data/archive.json"
+BUILD_DATA = ROOT / "frontend/build-data"
 DEEPDIVE = ROOT / "frontend/public/data/deepdive"
 HIST_KEYS = ("lean_buckets", "lean_left_count", "lean_center_count",
              "lean_right_count", "polarization", "lean_outlet_count")
@@ -261,8 +261,9 @@ def check_committed_export_is_per_outlet():
         if bad:
             out.append(f"{c['id'][:8]}: card histogram {[bd.get(k) for k in bad]} "
                        f"!= its Deep Dive {[h.get(k) for k in bad]} on {bad}")
-    if ARCHIVE.exists():
-        arch = json.loads(ARCHIVE.read_text(encoding="utf-8"))
+    from utils.archive_store import archive_present, load_archive
+    if archive_present(BUILD_DATA):
+        arch = load_archive(BUILD_DATA)
         latest = max((r.get("printed_on") or "" for r in arch), default="")
         for r in arch:
             bd = by_id.get(r.get("source_cluster_id"))

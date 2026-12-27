@@ -237,6 +237,16 @@ def _load(path: pathlib.Path, default=None):
         return default
 
 
+def _load_archive(build: pathlib.Path) -> list:
+    """The printed archive (monthly shards, pipeline/utils/archive_store.py);
+    [] when the tree holds none or it does not read, as `_load` does."""
+    from pipeline.utils import archive_store
+    try:
+        return archive_store.load_archive(build) or []
+    except Exception:
+        return []
+
+
 def displayable(c: dict) -> bool:
     """`tests/test_feed_buildable.displayable`, the front page's predicate."""
     return (c.get("source_count") or 0) >= MIN_SOURCES and bool(
@@ -699,7 +709,7 @@ def compute(build: pathlib.Path | None = None, public: pathlib.Path | None = Non
     build = pathlib.Path(build or build_dir())
     public = pathlib.Path(public or PUBLIC)
     feed = _load(build / "feed.json", {}) or {}
-    archive = _load(build / "archive.json", []) or []
+    archive = _load_archive(build)
     brief = _load(public / "brief.json")
     built_at = feed.get("builtAt")
     run = run_counters(build, built_at)

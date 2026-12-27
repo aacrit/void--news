@@ -1312,10 +1312,11 @@ def test_source_check_alignment():
     check("the absent item is not shown to the model at all", "Johannesburg" not in calls[-1])
 
     # 4. Per-piece evidence, on the committed printed week of Issue #27.
-    if not ARCHIVE_PRINTED.exists():
-        check("archive.json is present for the evidence test", False)
+    from utils.archive_store import archive_present, load_archive
+    if not archive_present(BUILD_DATA):
+        check("the printed archive is present for the evidence test", False)
         return
-    archive = json.loads(ARCHIVE_PRINTED.read_text())
+    archive = load_archive(BUILD_DATA)
     week = [dict(r, id=r.get("source_cluster_id") or r.get("id"))
             for r in _printed_rows(archive, "2026-09-21", "2026-09-27")
             if isinstance(r.get("summary"), str) and r["summary"].strip()]
@@ -1364,7 +1365,7 @@ def test_source_check_alignment():
 #
 # The corpus is the archive's printed rows for week_start..week_end, and only
 # the fields Stage 2 wrote: title, summary, consensus, divergence.
-ARCHIVE_PRINTED = ROOT / "frontend" / "build-data" / "archive.json"
+BUILD_DATA = ROOT / "frontend" / "build-data"
 
 #: Void's own section titles may be quoted as names. Nothing else is allowed.
 SECTION_TITLE_QUOTES = frozenset({
@@ -1534,10 +1535,11 @@ def test_quotations_verbatim():
           str(issue_recap_findings(issue, printed)))
 
     # The committed issues.
-    if not ARCHIVE_PRINTED.exists():
-        check("archive.json exists", False, str(ARCHIVE_PRINTED))
+    from utils.archive_store import archive_present, load_archive
+    if not archive_present(BUILD_DATA):
+        check("the printed archive exists", False, str(BUILD_DATA))
         return
-    archive = json.loads(ARCHIVE_PRINTED.read_text())
+    archive = load_archive(BUILD_DATA)
     seen = 0
     for path in (ISSUES_JSON, WEEKLY_JSON):
         blob = json.loads(path.read_text())
