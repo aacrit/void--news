@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "pipeline"))
 
 from editorial.same_event import (  # noqa: E402
+    coherence_cuts,
     entity_outliers,
     MODAL_MIN_STEMS,
     ambient_stems,
@@ -458,6 +459,103 @@ def check_entity_coherence() -> int:
     return failed
 
 
+# 2026-12-27: a cricket Test card carried eight reports of a New Zealand
+# wildfire that shared only "New Zealand" with it. Synthetic one-line
+# headlines (no publisher prose); the shape is the one that shipped: a cricket
+# core whose modal headline vocabulary holds the country, and a second event
+# whose reports agree with each other on words the core never uses.
+CRICKET_TITLE = "New Zealand on top on day two as Australia's batting falters in Melbourne"
+CRICKET_CORE = [
+    "Australia 81-3 at stumps after rain in third New Zealand Test",
+    "Rain cuts short day one of the Boxing Day Test against New Zealand",
+    "New Zealand bowlers take three wickets as rain halts third Test",
+    "Australia 195-7 at lunch on day two of the New Zealand Test",
+    "Seamer takes 100th Test wicket as New Zealand press in Melbourne",
+    "Australia openers fall early in rain-hit New Zealand Test",
+    "New Zealand 28-0 at tea in reply in third Test",
+    "Captain's 58 steadies Australia against New Zealand in Test",
+    "Pitch invaders delay play during rain break in New Zealand Test",
+    "Australia slump against New Zealand pace attack in third Test",
+    "New Zealand seamer matches national record in Boxing Day Test",
+    "Rain returns as New Zealand chase lead in third Test",
+]
+CRICKET_FIRE = [
+    "New Zealand wildfire destroys homes, hundreds evacuated on Christmas",
+    "New Zealand Christmas wildfire razes homes, displaces hundreds",
+    "Wildfire in New Zealand destroys homes as hundreds flee on Christmas",
+    "New Zealand wildfire forces hundreds to evacuate, homes destroyed",
+]
+
+
+def check_rival_event() -> int:
+    """A place name alone cannot keep a second event in a cluster."""
+    failed = 0
+    members = [(t, "") for t in CRICKET_CORE + CRICKET_FIRE]
+    idx, _be, status, _v = coherence_cuts(members, CRICKET_TITLE)
+    want = set(range(len(CRICKET_CORE), len(members)))
+    ok = status == "checked" and set(idx) == want
+    failed += 0 if ok else 1
+    print(f"  [{'ok  ' if ok else 'FAIL'}] cricket card: the wildfire reports that "
+          f"share only 'New Zealand' are cut, every cricket report kept; "
+          f"want {sorted(want)} got {sorted(idx)}")
+    # The same day without the wildfire: nothing to cut.
+    idx, _be, _st, _v = coherence_cuts([(t, "") for t in CRICKET_CORE], CRICKET_TITLE)
+    ok = not idx
+    failed += 0 if ok else 1
+    print(f"  [{'ok  ' if ok else 'FAIL'}] cricket card alone: nothing cut; got {sorted(idx)}")
+    # A genuine story whose members share the country AND event words stays
+    # together, even when some reports name only the country and the event.
+    fire_title = "Wildfire near Christchurch destroys homes in New Zealand"
+    fire = [(t, "") for t in CRICKET_FIRE + [
+        "New Zealand firefighters battle Christchurch wildfire overnight",
+        "Hundreds return home after New Zealand wildfire contained",
+        "Christchurch wildfire: New Zealand sends more firefighters",
+        "New Zealand counts cost of Christmas wildfire",
+    ]]
+    idx, _be, _st, _v = coherence_cuts(fire, fire_title)
+    ok = not idx
+    failed += 0 if ok else 1
+    print(f"  [{'ok  ' if ok else 'FAIL'}] wildfire card: reports sharing the "
+          f"country and the event stay together; got {sorted(idx)}")
+    # One report that shares only the country is NOT cut: a lone report cannot
+    # show a second event, and the same story told in other words looks the
+    # same ("Inside the riots threatening Israel's new government" beside
+    # reports of violent pro-Netanyahu protests, 2026-12-27).
+    lone = [(t, "") for t in CRICKET_CORE + [CRICKET_FIRE[0]]]
+    idx, _be, _st, _v = coherence_cuts(lone, CRICKET_TITLE)
+    ok = not idx
+    failed += 0 if ok else 1
+    print(f"  [{'ok  ' if ok else 'FAIL'}] a lone country-only member stays; got {sorted(idx)}")
+    # A rival group that names the core's own people is a reaction to the core
+    # event, not a second event, and stays (four reports of Cuba's president
+    # answering a US warship story, 2026-12-27).
+    navy_title = "US Navy warship seen off Cuba as Democrats press Trump"
+    navy = [(t, s) for t, s in [
+        ("Navy warship spotted off Cuba coast", "The vessel was seen by residents while Trump spoke in Washington."),
+        ("Democrats urge Trump to recall Navy warship from Cuba", "Lawmakers wrote to Trump on Friday."),
+        ("Pentagon confirms Navy warship near Cuba", "The Navy said the destroyer was on a routine patrol, and Trump declined to comment."),
+        ("Trump says Navy warship off Cuba is a warning", "Trump told reporters the Navy would stay."),
+        ("Navy warship holds position off Cuba", "Officials said the Navy ship remained offshore."),
+        ("Navy warship off Cuba draws crowds on the seafront", "Residents filmed the Navy ship as Trump spoke."),
+        ("Democrats demand briefing on Navy warship near Cuba", "They asked the Navy and Trump for answers."),
+        ("Second Navy warship heads toward Cuba", "The Navy confirmed the move on Sunday."),
+        ("Trump defends Navy warship deployment to Cuba", "Trump said the Navy was within its rights."),
+        ("Senate Democrats question Navy warship mission off Cuba", "They wrote to the Navy secretary."),
+        ("Navy warship off Cuba visible from Havana", "The Navy did not say how long it would stay, Trump said."),
+        ("Cuba president vows no surrender to aggression", "The president said Cuba would resist Trump and the Navy."),
+        ("Cuba president: no surrender to aggression", "He answered Trump in a speech on Saturday."),
+        ("Cuba leader says country will not surrender to aggression", "The speech replied to Trump directly."),
+        ("Cuba leader rejects aggression, will not surrender", "He answered Trump at a rally."),
+    ]]
+    idx, _be, _st, _v = coherence_cuts(navy, navy_title)
+    ok = not idx
+    failed += 0 if ok else 1
+    print(f"  [{'ok  ' if ok else 'FAIL'}] a reaction naming the core's people stays; "
+          f"got {sorted(idx)}")
+    print()
+    return failed
+
+
 def main() -> int:
     failed = 0
     for name, a, b, ta, tb, mast, want in CASES:
@@ -475,6 +573,7 @@ def main() -> int:
     failed += check_bench()
     failed += check_coherence()
     failed += check_entity_coherence()
+    failed += check_rival_event()
     return 1 if failed else 0
 
 

@@ -171,6 +171,15 @@ def test_categorizer_edge_cases():
     # ...but real AI coverage still resolves to the science/tech desk
     assert cat("OpenAI and Anthropic limit new AI models") == "science"
     assert cat("Google limits Meta use of Gemini AI models") == "science"
+    # cricket by its own words (2026-12-27): a Boxing Day Test card came out
+    # "general" and escaped the soft-news gate. Sports maps to the culture desk.
+    assert cat("New Zealand on top on day two as Australia's batting falters") == "culture"
+    assert cat("Australia slump to 81-3 as rain hits third New Zealand Test") == "culture"
+    assert cat("Late wickets give Australia hope against New Zealand") == "culture"
+    # ...but a test that is not cricket is not sports
+    for t in ("North Korea test-fires missile into the sea", "Athlete fails drug test",
+              "Blood test results delay surgery for 12 patients"):
+        assert categorize_article({"title": t, "summary": "", "full_text": ""})[0] != "sports", t
 
 
 def _run():

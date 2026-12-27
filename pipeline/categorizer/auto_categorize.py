@@ -304,8 +304,84 @@ CATEGORY_KEYWORDS: dict[str, dict[str, int]] = {
         # Additional sports
         "cricket": 2, "rugby": 2, "f1": 3, "formula 1": 3,
         "grand prix": 3, "marathon": 2, "triathlon": 2,
+        # Cricket by its own words (2026-12-27): a Test report names the
+        # wickets, the innings and the format, rarely the word "cricket".
+        # Only words with no common non-sport sense. "Test", "batting",
+        # "innings" ("his next innings" is a cricketer entering politics),
+        # "wicket" ("a sticky wicket") and scores are read in context by
+        # _is_cricket_title, never here.
+        "batsman": 3, "batsmen": 3,
+        "t20": 3, "t20i": 3, "ipl": 3,
+        "test match": 3, "boxing day test": 3,
+        "champions league": 3, "europa league": 3,
     },
 }
+
+
+# ---------------------------------------------------------------------------
+# Cricket headlines (2026-12-27). A Boxing Day Test cluster titled "New
+# Zealand dominate day two in Melbourne as Australia's batting woes continue"
+# scored no sports keyword, fell through to "general", escaped the soft-news
+# demotion and printed at #19. Cricket copy says "Test", "wicket", "81-3",
+# "at tea", almost never "cricket". "Test" alone is a nuclear, missile, drug
+# or blood test, so it counts only in a cricket phrase or beside a second
+# cricket signal, and never beside a word that names another kind of test.
+# ---------------------------------------------------------------------------
+_CRICKET_STRONG = re.compile(
+    r"\b(?:(?<!sticky )wickets?|batsm[ae]n|"
+    r"test match(?:es)?|boxing day test|ashes (?:test|series|squad)|"
+    r"at stumps|big bash|ranji trophy|sheffield shield|"
+    r"test (?:against|series|squad|debut|century|captain|cricket|win|victory))\b"
+)
+# The formats are written in capitals; matched on the headline as printed so
+# the Italian "odi" ("you hate") and the Serbian "odiše" never read as cricket.
+_CRICKET_FORMATS = re.compile(r"\b(?:ODIs?|T20Is?|T20s?|IPL)\b")
+# "Third Test" is cricket; "his first test", "the government's first test:" are
+# not. An ordinal Test counts unless a possessive precedes it or a colon or
+# the end of the headline follows it.
+_ORDINAL_TEST = re.compile(
+    r"\b(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|opening) test\b")
+_FIGURATIVE_BEFORE = re.compile(
+    r"(?:['’]s|s['’]|\b(?:his|her|its|their|our|my|your|real|biggest|toughest|"
+    r"early|key|major))\s+$")
+_CRICKET_WEAK = (
+    re.compile(r"\btest\b"),
+    re.compile(r"\bbatting\b"),
+    # "innings" is figurative as often as not ("a new innings in politics").
+    re.compile(r"\binnings\b"),
+    re.compile(r"\b(?:bowlers?|bowling|bowled|openers|seamers?)\b"),
+    re.compile(r"\bday (?:one|two|three|four|five|1|2|3|4|5)\b"),
+    re.compile(r"\bat (?:lunch|tea)\b"),
+    re.compile(r"\bby \d{1,3} runs\b|\b\d{1,3}-run (?:win|defeat|victory|lead)\b"),
+    # A cricket score: runs, then wickets (0-10), as "81-3" or "81/3".
+    re.compile(r"\b\d{2,3}[-/](?:10|\d)\b(?![-/]\d)"),
+)
+# A word that names another kind of test vetoes every cricket reading.
+_NOT_CRICKET_TEST = re.compile(
+    r"\b(?:nuclear|missiles?|rockets?|ballistic|hypersonic|icbm|weapons?|bomb|"
+    r"drugs?|doping|blood|dna|covid|pcr|antigen|hiv|cancer|screening|exams?|"
+    r"stress|crash|flight|engine|satellite|launch(?:es|ed)?|test-fires?|"
+    r"test-fired|lab|patients?|students?|driving|citizenship|loyalty|litmus)\b"
+)
+
+
+def _is_cricket_title(title: str) -> bool:
+    """True when a headline is cricket by its own vocabulary: one unambiguous
+    cricket term, a format in capitals (ODI, T20I, IPL), an ordinal Test used
+    as a fixture, or two distinct context signals (a bare "test", "batting",
+    a bowler, "day two", "at tea", "by 77 runs", a runs-wickets score). Any
+    word naming another kind of test vetoes it."""
+    tl = (title or "").lower()
+    if _NOT_CRICKET_TEST.search(tl):
+        return False
+    if _CRICKET_STRONG.search(tl) or _CRICKET_FORMATS.search(title or ""):
+        return True
+    for m in _ORDINAL_TEST.finditer(tl):
+        after = tl[m.end():].lstrip()
+        if (not _FIGURATIVE_BEFORE.search(tl[:m.start()])
+                and after and not after.startswith((":", "of "))):
+            return True
+    return sum(1 for p in _CRICKET_WEAK if p.search(tl)) >= 2
 
 # ---------------------------------------------------------------------------
 # NER entity label to category boost mapping
@@ -488,8 +564,13 @@ def categorize_article(article: dict) -> list[str]:
                 category_scores[category] = category_scores.get(category, 0.0) + 5.0
 
     # 4. Select categories
+    # A cricket headline is sports even when it scored no keyword at all,
+    # which is the usual case ("Australia slump to 81-3 in third Test").
+    # Decided here, before the low-score fall-through to "general", or the
+    # title override below never sees it.
+    _cricket = _is_cricket_title(title)
     if not category_scores or max(category_scores.values()) == 0:
-        return ["general"]  # default when no keywords matched
+        return ["sports"] if _cricket else ["general"]  # default when no keywords matched
 
     # Sort by score descending
     sorted_cats = sorted(category_scores.items(), key=lambda x: x[1], reverse=True)
@@ -504,7 +585,7 @@ def categorize_article(article: dict) -> list[str]:
     # 1.5 to reduce "general" catch-all assignments (was 20% of clusters).
     MIN_SCORE_THRESHOLD = 1.0
     if primary_score < MIN_SCORE_THRESHOLD:
-        return ["general"]
+        return ["sports"] if _cricket else ["general"]
 
     result = [sorted_cats[0][0]]
 
@@ -598,6 +679,12 @@ def categorize_article(article: dict) -> list[str]:
         # Culture/Religion: strong religious markers
         (r"\b(pope|vatican|easter|ramadan|eid al|dalai lama)\b", "culture"),
     ]
+    # Cricket ranks with the sports markers at the head of the list: it is
+    # sports whatever an incidental keyword elsewhere scored.
+    if _cricket:
+        if result[0] != "sports":
+            result = ["sports"] + [c for c in result if c != "sports"]
+        return result
     for pattern, override_cat in _TITLE_OVERRIDES:
         if re.search(pattern, _tl):
             if result[0] != override_cat:
