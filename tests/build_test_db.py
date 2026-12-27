@@ -9,7 +9,7 @@ unnoticed for weeks and a permalink gap shipped for six consecutive editions.
 
 This builds `pipeline_state.db` from data already in git: `feed.json` supplies
 story_clusters, `public/data/deepdive/<id>.json` supplies articles, sources and
-bias_scores, and the printed edition in `archive.json` supplies printed_stories.
+bias_scores, and the printed edition in the archive shards supplies printed_stories.
 With it:
 
     python tests/build_test_db.py --out /tmp/state.db
@@ -40,6 +40,16 @@ def _read(path: str, commit: str | None) -> str:
         return subprocess.check_output(["git", "show", f"{commit}:{path}"],
                                        text=True, cwd=ROOT)
     return (ROOT / path).read_text()
+
+
+def _archive(commit: str | None) -> list[dict]:
+    """The printed archive, in either layout (pipeline/utils/archive_store.py)."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from pipeline.utils import archive_store
+    if commit:
+        return archive_store.load_archive_at(commit, ROOT)
+    return archive_store.load_archive(ROOT / "frontend" / "build-data")
 
 
 def _deepdive(cluster_id: str, commit: str | None) -> list[dict]:
@@ -188,7 +198,7 @@ def build(out: Path, commit: str | None = None, clusters_limit: int = 100) -> di
     # linked (they are ghosts to the bench selector, which is exactly what a
     # rank-36-and-below cluster looks like to Stage 2).
     try:
-        archive = json.loads(_read("frontend/build-data/archive.json", commit))
+        archive = _archive(commit)
         bench_ids = {c["id"] for c in clusters}
         floor = min((c.get("rank_world") or 0) for c in clusters) if clusters else 10.0
         tail = 0
@@ -229,7 +239,7 @@ def build(out: Path, commit: str | None = None, clusters_limit: int = 100) -> di
     # printed_stories for the latest edition, so the archive and permalink map
     # have a prior day to reconcile against.
     try:
-        archive = json.loads(_read("frontend/build-data/archive.json", commit))
+        archive = _archive(commit)
         printed_cols = {r[1] for r in conn.execute("PRAGMA table_info(printed_stories)")}
         days = sorted({r["printed_on"] for r in archive}, reverse=True)[:2]
         # printed_stories.printed_on is an FK to printed_days, so the day rows

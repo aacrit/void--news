@@ -6,7 +6,7 @@ Every ranking change since rev 56 has been justified by "replay the real rows"
 through rank 31"), but the harness was rebuilt by hand each time and never
 committed. This is that harness.
 
-It reads `frontend/build-data/feed.json` (and `archive.json` for content_type)
+It reads `frontend/build-data/feed.json` (and the archive shards for content_type)
 straight out of git history, runs the REAL `feed_ranker.apply_feed_ordering`
 over the snapshot, and reports which stories the gates and caps moved. No DB,
 no network, no LLM, $0.
@@ -42,9 +42,9 @@ from evals import checks as _checks  # noqa: E402
 from ranker import feed_ranker as fr  # noqa: E402
 from utils.display_window import is_displayable  # noqa: E402
 from utils.feed_config import DISPLAYED  # noqa: E402
+from utils.archive_store import load_archive_at  # noqa: E402
 
 FEED_PATH = "frontend/build-data/feed.json"
-ARCHIVE_PATH = "frontend/build-data/archive.json"
 
 
 def _git(*args: str) -> str:
@@ -63,7 +63,7 @@ def load_snapshot(commit: str) -> tuple[list[dict], dict]:
     feed = json.loads(_git("show", f"{commit}:{FEED_PATH}"))["clusters"]
     content_types: dict[str, str] = {}
     try:
-        archive = json.loads(_git("show", f"{commit}:{ARCHIVE_PATH}"))
+        archive = load_archive_at(commit)
         latest = max(r["printed_on"] for r in archive)
         for row in archive:
             if row.get("printed_on") == latest and row.get("source_cluster_id"):

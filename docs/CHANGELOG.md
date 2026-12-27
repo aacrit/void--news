@@ -18,6 +18,16 @@ lives in this file.
 
 ---
 
+## The archive is split by month (2026-12-27)
+
+`frontend/build-data/archive.json` was one 57.5 MB array growing about 0.4 MB a day (more with the 120-source cap) toward GitHub's 100 MB per-file limit, which would have refused the pipeline's whole data commit around 2027-04-22. It is now `frontend/build-data/archive/YYYY-MM.json` plus `index.json`, which records how many rows each shard contributes in turn, so the shards read back as exactly the array written (the export orders newest month first). Shards are 10 to 12.5 MB.
+
+- One reader and writer per language: `pipeline/utils/archive_store.py` and `frontend/app/lib/archiveStore.ts`; every consumer reads through them. A reader falls back to a legacy `archive.json` only when `archive/` is absent.
+- Proven identical: the canonical sha256 of the rows before and after, read through both readers; all 26,966 built files compared with a build of the unchanged tree (only `sitemap.xml` stamps and one page's `<head>` tag order differ). The real exporter was run end to end against the 2026-12-25 state snapshot in a throwaway tree: it wrote five shards and kept all 161 widened member lists.
+- Gate `archive_gate()` in `tests/test_feed_buildable.py`, which runs before the pipeline's data commit: no shard over 40 MB, no `archive.json` beside the shards, the index names exactly the shards on disk, every row in its month, ids unique. No workflow change: `git add frontend/build-data` and the rebase resolver's `frontend/build-data/*` pattern already cover the shard paths.
+
+---
+
 ## Rule 1: the fact checker stops cutting true sentences; five new gates; On Air openings; Google News politeness (2026-12-25)
 
 From the Fable plan of 2026-12-24 (A3 to A6, A9, A10).

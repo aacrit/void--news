@@ -5,7 +5,8 @@ Runs at the END of a pipeline run (Cloudflare migration): the browser and the
 
   frontend/build-data/  (read via fs at build, NOT shipped to the client)
       feed.json         {clusters:[...the Stage 2 bench, by rank_world...], builtAt}
-      archive.json      all printed_stories rows (generateStaticParams + /story)
+      archive/          all printed_stories rows, one shard per month plus an
+                        index (utils/archive_store.py; generateStaticParams + /story)
       archiveMap.json   {source_cluster_id: "/story/<id>/"} latest edition
       engine.json       what the bias engine read and did on the latest run
                         (validation/engine_health.py; /sources reads it)
@@ -36,6 +37,7 @@ from editorial import grounding  # noqa: E402
 from editorial import corrections  # noqa: E402
 from editorial.corrections import cap_summary  # noqa: E402
 from editorial.excerpt import normalize_card as _normalize_excerpt  # noqa: E402
+from utils.archive_store import archive_present, load_archive, write_archive  # noqa: E402
 DB = (
     sys.argv[1]
     if len(sys.argv) > 1
@@ -283,7 +285,7 @@ if want("weekly"):
     # SELECT's LIMIT would yield one row forever.
     #
     # The deploy tree is therefore the archive of record, exactly as it already
-    # is for the daily side (printed_stories -> build-data/archive.json ->
+    # is for the daily side (printed_stories -> build-data/archive/ ->
     # lib/archive.ts -> prerendered /story/<id>). This merge is append-only on
     # (edition, week_start): a re-run of the same week replaces its own entry
     # and every other issue survives.
@@ -311,7 +313,7 @@ if want("weekly"):
         print(f"weekly-issues.json: {len(merged)} issue(s)")
 
 if want("archive"):
-    # ── archive.json + archiveMap.json ──
+    # ── archive/ (monthly shards, utils/archive_store.py) + archiveMap.json ──
     prows = c.execute(
         "SELECT * FROM printed_stories ORDER BY printed_on DESC, CAST(edition_position AS INT) ASC"
     ).fetchall()
@@ -333,11 +335,10 @@ if want("archive"):
     # keeps that list here; without this the next export would cut it back.
     # Before the corrections, so a member a correction removed is removed again.
     from archive.widen import carry_wider  # noqa: E402
-    _arch_committed = BUILD_DIR / "archive.json"
-    if _arch_committed.exists():
+    if archive_present(BUILD_DIR):
         try:
-            _committed_rows = json.loads(_arch_committed.read_text(encoding="utf-8")) or []
-        except ValueError:
+            _committed_rows = load_archive(BUILD_DIR) or []
+        except (OSError, ValueError):
             _committed_rows = []
         _carried = carry_wider(archive, _committed_rows, removed=corrections.removed_members)
         del _committed_rows
@@ -363,7 +364,7 @@ if want("archive"):
         print(f"  [correction] {_line}")
     print(f"archive repair: {len(_repaired)} card(s) carried an E-16 topic-shift "
           f"sentence, removed and marked auto_corrected")
-    wj(BUILD_DIR / "archive.json", archive)
+    _shards = write_archive(BUILD_DIR, archive)
 
     latest = c.execute("SELECT printed_on FROM printed_stories ORDER BY printed_on DESC LIMIT 1").fetchone()
     amap = {}
@@ -375,7 +376,8 @@ if want("archive"):
             if r["source_cluster_id"] and r["source_cluster_id"] not in amap:
                 amap[r["source_cluster_id"]] = f"/story/{r['id']}/"
     wj(BUILD_DIR / "archiveMap.json", amap)
-    print(f"archive.json: {len(archive)} rows; archiveMap.json: {len(amap)} permalinks")
+    print(f"archive/: {len(archive)} rows in {len(_shards)} shard(s); "
+          f"archiveMap.json: {len(amap)} permalinks")
 
 if want("feed"):
     # ── deepdive/<cluster>.json for displayed clusters (typed DB is indexed -> fast) ──
@@ -529,9 +531,8 @@ if want("feed"):
         if h and isinstance(d.get("bias_diversity"), dict):
             d["bias_diversity"].update(h)
     wj(BUILD_DIR / "feed.json", {"clusters": clusters, "builtAt": built_at})
-    _arch_path = BUILD_DIR / "archive.json"
-    if _arch_path.exists():
-        _arch = json.loads(_arch_path.read_text(encoding="utf-8"))
+    if archive_present(BUILD_DIR):
+        _arch = load_archive(BUILD_DIR)
         _latest = max((r.get("printed_on") or "" for r in _arch), default="")
         _n = 0
         for r in _arch:
@@ -543,7 +544,7 @@ if want("feed"):
                 bd.update(h)
                 _n += 1
         if _n:
-            wj(_arch_path, _arch)
+            write_archive(BUILD_DIR, _arch)
     print(f"lean histogram: {len(lean_hist)} clusters re-counted one vote per outlet")
     print(f"grounding/: {gr} cluster files (build-data, not served); "
           f"{gr_kept} kept from Stage 2's whole-body index")

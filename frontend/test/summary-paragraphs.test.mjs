@@ -4,7 +4,7 @@
    lib/summaryParagraphs.ts splits a one-string summary into a lede and
    paragraphs in the renderer. Because it touches every story's text, the
    control runs over the REAL summaries: today's feed and the whole printed
-   archive (build-data/feed.json, build-data/archive.json).
+   archive (build-data/feed.json, the build-data/archive/ shards).
 
      - joined back with single spaces, the paragraphs ARE the input with its
        whitespace runs collapsed, exactly (Rule 1: a split may read badly, it
@@ -33,6 +33,7 @@ function check(name, cond, detail = "") {
 }
 
 execFileSync("npx", ["tsc", join(ROOT, "app/lib/summaryParagraphs.ts"), join(ROOT, "app/lib/utils.ts"),
+  join(ROOT, "app/lib/archiveStore.ts"),
   "--outDir", out, "--module", "es2022", "--target", "es2022",
   "--moduleResolution", "bundler", "--skipLibCheck"], { stdio: "inherit" });
 /* The sources import each other without extensions (the bundler resolves
@@ -55,11 +56,14 @@ const collapse = (s) => s.replace(/\s+/g, " ").trim();
 const words = (s) => (s.match(/\S+/g) ?? []).length;
 
 const summaries = [];
-for (const f of ["build-data/feed.json", "build-data/archive.json"]) {
-  const p = join(ROOT, f);
-  if (!existsSync(p)) continue;
-  const d = JSON.parse(readFileSync(p, "utf8"));
-  const rows = Array.isArray(d) ? d : d.clusters ?? [];
+const store = await import(pathToFileURL(find("archiveStore.js")).href);
+const BUILD_DATA = join(ROOT, "build-data");
+const sources = [];
+if (existsSync(join(BUILD_DATA, "feed.json"))) {
+  sources.push(JSON.parse(readFileSync(join(BUILD_DATA, "feed.json"), "utf8")).clusters ?? []);
+}
+if (store.archivePresent(BUILD_DATA)) sources.push(store.readArchiveRows(BUILD_DATA));
+for (const rows of sources) {
   for (const r of rows) if (typeof r.summary === "string" && r.summary.trim()) summaries.push(r.summary);
 }
 check("there are real summaries to test", summaries.length > 20, `${summaries.length}`);

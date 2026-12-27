@@ -31,7 +31,7 @@ is taken from the state database where the article still exists there, and
 is ``None`` (unknown) otherwise; nothing reads it from the archive.
 
 ``carry_wider`` is the export's half. ``export_static.py`` rebuilds
-``archive.json`` from ``printed_stories`` every run, and the state database
+the archive shards (``build-data/archive/``) from ``printed_stories`` every run, and the state database
 still holds the 60, so a widening written only to the committed file would be
 undone by the next export. ``carry_wider`` keeps the committed row's members
 when they are a proven superset of the database's and within its count, and

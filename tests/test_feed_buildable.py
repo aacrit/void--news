@@ -118,6 +118,104 @@ def size_gate() -> int:
 
 
 # ---------------------------------------------------------------------------
+# The printed archive's shards (CEO 2026-12-27)
+# ---------------------------------------------------------------------------
+# archive.json was one array, 57 MB on 2026-12-27 and growing ~0.4 MB a day
+# toward the 100 MB file limit above. It is monthly shards now, written and
+# read by ONE module per language (pipeline/utils/archive_store.py,
+# frontend/app/lib/archiveStore.ts). The gate holds what makes the split safe:
+# no shard near the limit, no second copy beside it, an index that names
+# exactly the shards on disk, every row in the month its printed_on names,
+# ids unique across the whole archive, and the shards reading back in order.
+
+ARCHIVE_SHARD_MAX_MB = 40
+BUILD_DATA = ROOT / "frontend" / "build-data"
+
+
+def _archive_store():
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from pipeline.utils import archive_store
+    return archive_store
+
+
+def _archive_gate_self_test() -> list[str]:
+    """Each planted defect is caught, and an honest tree round-trips. Returns
+    what failed, empty when the gate works."""
+    import tempfile
+    store = _archive_store()
+    bad: list[str] = []
+    rows = [{"id": "d1", "printed_on": "2026-12-02", "t": "é"},
+            {"id": "d0", "printed_on": "2026-12-01"},
+            {"id": "n1", "printed_on": "2026-11-30"},
+            {"id": "x1", "printed_on": None},
+            # Out of month order on purpose: the index must keep it.
+            {"id": "d2", "printed_on": "2026-12-03"}]
+    with tempfile.TemporaryDirectory() as td:
+        t = pathlib.Path(td)
+        (t / store.LEGACY_NAME).write_text(json.dumps(rows[:1]))
+        if store.load_archive(t) != rows[:1]:
+            bad.append("the legacy archive.json is not read when no shard directory exists")
+        store.write_archive(t, rows + [{"id": "o1", "printed_on": "2026-10-09"}])
+        store.write_archive(t, rows)
+        if store.load_archive(t) != rows:
+            bad.append("the shards do not read back as the rows written, in order")
+        if (t / store.LEGACY_NAME).exists():
+            bad.append("the writer left archive.json beside the shards")
+        if (store.shard_dir(t) / "2026-10.json").exists():
+            bad.append("the writer left a shard that no longer holds a row")
+        names = sorted(f.name for f in store.shard_files(t))
+        if names != ["2026-11.json", "2026-12.json", "undated.json"]:
+            bad.append(f"unexpected shard names {names}")
+        if (store.shard_dir(t) / "2026-12.json").read_text(encoding="utf-8") != \
+                json.dumps([rows[0], rows[1], rows[4]], ensure_ascii=False):
+            bad.append("a shard is not in the exporter's compact format")
+        if store.layout_problems(t):
+            bad.append(f"an honest tree fails: {store.layout_problems(t)}")
+        if not store.layout_problems(t, max_mb=1e-6):
+            bad.append("a shard over the size cap passes")
+        d = store.shard_dir(t)
+        (t / store.LEGACY_NAME).write_text("[]")
+        if not any("archive.json" in x for x in store.layout_problems(t)):
+            bad.append("archive.json beside the shards passes")
+        (t / store.LEGACY_NAME).unlink()
+        nov = d / "2026-11.json"
+        honest = nov.read_text(encoding="utf-8")
+        nov.write_text(json.dumps([{"id": "n1", "printed_on": "2026-12-30"}]))
+        if not any("outside its month" in x for x in store.layout_problems(t)):
+            bad.append("a row in the wrong month's shard passes")
+        nov.write_text(json.dumps([{"id": "d1", "printed_on": "2026-11-30"}]))
+        if not any("appear twice" in x for x in store.layout_problems(t)):
+            bad.append("a duplicate id across shards passes")
+        nov.write_text(json.dumps([]))
+        if not any("does not read back" in x for x in store.layout_problems(t)):
+            bad.append("a shard short of its index passes")
+        nov.write_text(honest)
+        (d / "2026-09.json").write_text("[]")
+        if not any("not in the index" in x for x in store.layout_problems(t)):
+            bad.append("a shard the index does not name passes")
+    return bad
+
+
+def archive_gate(build_dir: pathlib.Path = BUILD_DATA) -> int:
+    broken = _archive_gate_self_test()
+    if broken:
+        for b in broken:
+            print(f"FAIL  archive gate self-test: {b}")
+        return 1
+    store = _archive_store()
+    problems = store.layout_problems(build_dir, max_mb=ARCHIVE_SHARD_MAX_MB)
+    for p in problems:
+        print(f"FAIL  archive: {p}")
+    if problems:
+        return 1
+    sizes = [f.stat().st_size / 1e6 for f in store.shard_files(build_dir)]
+    print(f"PASS  archive: {len(sizes)} shard(s), largest {max(sizes, default=0):.1f} MB "
+          f"(cap {ARCHIVE_SHARD_MAX_MB} MB), ids unique, every row in its month")
+    return 0
+
+
+# ---------------------------------------------------------------------------
 # Rule-based cards (CEO 2026-12-17)
 # ---------------------------------------------------------------------------
 # When the summary quota ran out, the floor printed source sentences verbatim
@@ -226,6 +324,7 @@ def excerpt_gate(clusters: list[dict], twenty: int) -> int:
 
 def main(path: str | None = None) -> int:
     rc = size_gate()
+    rc = archive_gate() or rc
     return feed_check(path) or rc
 
 

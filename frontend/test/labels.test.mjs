@@ -44,7 +44,7 @@ function compile(files) {
 // biasColors reads CSS variables through getColors(); under Node there is no
 // document, so it falls back to the SSR palette. No stub needed.
 compile(["app/lib/biasColors.ts", "app/lib/summaryHygiene.ts", "app/lib/outletVotes.ts", "app/lib/feedMapping.ts",
-  "app/components/about/demoSigil.ts"]);
+  "app/lib/archiveStore.ts", "app/components/about/demoSigil.ts"]);
 
 /* tsc anchors output at the common root of what it compiled and emits import
    specifiers extensionless, which Node's ESM resolver refuses. Find each file
@@ -590,12 +590,12 @@ if (existsSync(FEED)) {
   const og = readFileSync(join(ROOT, "app/story/[id]/ogCard.tsx"), "utf8");
   check("the share card prints the card's word (storyShapeLabel)", /storyShapeLabel\(/.test(og));
   check("the share card no longer reads the confidence gate", !/leanLabelState\s*\(/.test(og));
-  const ARCH = join(ROOT, "build-data/archive.json");
-  if (existsSync(FEED) && existsSync(ARCH)) {
+  const store = await load("archiveStore.js");
+  if (existsSync(FEED) && store.archivePresent(join(ROOT, "build-data"))) {
     const fm = await load("feedMapping.js");
     const feed = JSON.parse(readFileSync(FEED, "utf8"));
     const byId = new Map((feed.clusters ?? []).map((c) => [c.id, c]));
-    const rows = JSON.parse(readFileSync(ARCH, "utf8"));
+    const rows = store.readArchiveRows(join(ROOT, "build-data"));
     const latest = rows.reduce((m, r) => (r.printed_on > m ? r.printed_on : m), "");
     let shared = 0;
     for (const row of rows.filter((r) => r.printed_on === latest)) {

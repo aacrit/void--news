@@ -808,7 +808,7 @@ def _write_audio_static(audio_bytes: bytes, edition: str,
 
     Keeps a date-stamped file (podcast-friendly) + latest.mp3, and rotates so the
     working tree holds only the last few days. Returns a site-relative URL for
-    daily_briefs.audio_url. (Follow-up: move this + archive.json to R2 to keep
+    daily_briefs.audio_url. (Follow-up: move this + the printed archive to R2 to keep
     binaries out of git history.)
 
     `when` is the EDITION's moment (On Air passes the date it was produced
