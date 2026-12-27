@@ -1,0 +1,38 @@
+[
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 26,
+  "a": {
+   "title": "Premier League: Manchester City put pressure on Arsenal in Boxing Day return",
+   "summary": "For the grand return of England’s legendary December 26th matchday, the Premier League delivered a thrilling show, and Manchester City put pressure on league-leading Arsenal with a 2-1 victory over Newcastle.",
+   "link": "https://www.france24.com/en/tv-shows/sports/20261227-premier-league-manchester-city-put-pressure-on-arsenal-in-boxing-day-return",
+   "published": "Sun, 27 Dec 2026 11:11:36 GMT"
+  },
+  "b": {
+   "title": "Premier League : pour le retour du Boxing Day, City met la pression sur Arsenal",
+   "summary": "Pour le grand retour de la mythique journée anglaise du 26 décembre, le spectacle était au rendez-vous en Premier League et Manchester City a mis la pression sur le leader Arsenal en dominant Newcastle (2-1).",
+   "link": "https://www.france24.com/fr/%C3%A9missions/sports/20261227-premier-league-pour-le-retour-du-boxing-day-city-met-la-pression-sur-arsenal",
+   "published": "Sun, 27 Dec 2026 10:44:42 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 18,
+  "a": {
+   "title": "Thousands rally against Israel's new government, sparking clashes with police",
+   "summary": "Thousands took part in protests that led to clashes with police in Tel Aviv on Saturday night during demonstrations called by former Israeli premier Benjamin Netanyahu against his successor Gadi Eisenkot's government.",
+   "link": "https://www.france24.com/en/middle-east/20261226-thousands-rally-against-israel-s-new-govt-sparking-clashes-with-police",
+   "published": "Sat, 26 Dec 2026 21:11:41 GMT"
+  },
+  "b": {
+   "title": "Israël : manifestations contre le gouvernement, violents heurts avec la police",
+   "summary": "Une nouvelle manifestation réunissant des milliers de personnes à l'appel de l'ancien Premier ministre Benjamin Netanyahu contre le nouveau gouvernement de Gadi Eisenkot a tourné à l'affrontement samedi soir à Tel-Aviv, faisant 31 blessés parmi les policiers.",
+   "link": "https://www.france24.com/fr/vid%C3%A9o/20261227-isra%C3%ABl-manifestations-contre-le-gouvernement-violents-heurts-avec-la-police",
+   "published": "Sun, 27 Dec 2026 09:54:29 GMT"
+  }
+ }
+]
