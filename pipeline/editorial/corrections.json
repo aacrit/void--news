@@ -823,6 +823,27 @@
     }
    ],
    "gate_note": "E-16 on points now cuts a point that calls its own subject unrelated or unlinked to the story"
+  },
+  {
+   "id": "2026-12-27-deepdive-cricket-members",
+   "product": "deepdive",
+   "class": "membership-contamination",
+   "gate": "pipeline/editorial/same_event.py::entity_outliers",
+   "date": "2026-12-27",
+   "cluster": "47648b18-487d-43c9-91dc-c3beb60bcf86",
+   "reason": "Eight members of the Australia v New Zealand Test story were not about the match: seven report the New Zealand Christmas wildfire on the South Island (Bloomberg, ThePrint, Punch, The Manila Times, Al Arabiya, IOL, Al Jazeera) and one is Bloomberg on Maori reparations. They shared only the place name New Zealand. The card's own text is about the match and is unchanged. entity_outliers did not flag them; the clustering fix is in the same week's work.",
+   "notice": "eight articles about the New Zealand wildfire and Maori reparations were listed with this cricket story and counted in its sources; they are removed and the counts redone.",
+   "remove_members": [
+    "https://news.google.com/rss/articles/CBMiswFBVV95cUxOSnFYNVBEYkpLZ2oxbEVGR29zVGtWRUlrWXNmOGt1Z3p2eS1hMGNjVGhKa0VrQ2VIN0NFM1hTUjMyTXpFRzNZdDdVM2hhTlc2X2h3cU43YkFNeGM4b2tOaHhWWXB4M2VmY2MxVi10SGIxbGxLSXM3UUpCTkFGZkhIdTJmXzR1a3Q1QzRvU1NWc2xTZzBqaWZ1NjIzQkRSd0VaMkNaQndXcUlmVTI2VFVuZkdzSQ?oc=5",
+    "https://punchng.com/new-zealand-christmas-wildfire-razes-19-homes-displaces-over-600/?utm_source=rss.punchng.com&utm_medium=web",
+    "https://news.google.com/rss/articles/CBMitgFBVV95cUxQbTk0NFdjUFZIY1pFTXdxSWV2QUtOS043VzAwRlFjbXJzc3VqWnVYS2RoNkN1Qmc0NVVtSEFXaVhpeEN3MEwyWWlrY0sxU05tcmZGcXhjaVJuTDQxYWxmOXJVQnRmWkYxdWtzcVVGZmQ5emFwdFI3LUpUVmV2X0M5S2hxZXRpV1JnazFPTzNFeF90Zmc1OTk4OGZqSjlvVl9CV0dTT2FnMnZzdnlxcnFLWl9uWmk5Z9IBuwFBVV95cUxOU21vRjVpUHJ0S0NtYkNtWUFhS0t1ZTVHOXNIdmJkWGJZSEhDcEJqUDctZFlLQ1BNTjdnckFFTjI1WUh4NmdIV01obnNGTTZzc3NqcmV1SWJxMURVazBrRUZ3dGZ5eThCbzNtMTI1OWlBdDRZZkw1c3NKeUVFd3BJcmI5UEMyZmpnYmVjek1SUXVLMWowQUZ5b1VZMERaNWItSkg2d3NSWFlKdHhJanFZWExWaVBuTWY4VjY0?oc=5",
+    "https://news.google.com/rss/articles/CBMingFBVV95cUxOb3JEU2szZTJ3T05ETER0TTR2eDJYTjc5WkdBUE92LWdVSGhrYUtLcXNqQ3Z2SVhWRk4weGtiRnFydC12aHhFdUNvTjBZdzcxSzNuVlNra0tQZmZyRUFaeEpiSG5TMDZlSjNnU2FKbDAzWXJtT1lGcm5pckhGZEo1Ym5NQ0JtckVla3YzMXo5UHZ0eUpvTjhsQXFwMHhEQdIBowFBVV95cUxNZFIyaG4xRVl6eTlUZ2VQeWxSZ2ZWMmEyUGUwN3pqZVR1R3U1X0dxWXRCTTFIeml5NWsxMFdBdEJMRGZmeHBwNjViSGM0b3NsbW1sZGxuMDBoXzJYcU9lSVdUcFRkaWdoX3F0Smg4Sk1LM0FiUDlkbjJFVjRWLTNCbmRMazVZcGFQTmI4b2o4WG45M3FYVFVaM3NTVFFzZGZfVVRF?oc=5",
+    "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNTkRRcFJBOGRXSkR5RkFoVFh1Z09uRHpheHBpX3JoanVNZnFWTC00cTNKVXB0QWxnU2JrWndZTDNXT0tCeWdoWHJOYmRuNTNMUnQyWXZMUnRoekVtbzN5dUxHcWk5UGY2UjRBLW1OTnJVU2Y2QjRyNjZ5eGtsN2Y1ZElhcTdrdFNaOGtVdDRFeUpCRVpDT1cwWXBGZXNMUUFXQXBEUkFidnZiUXdfWjdYSEdKalJWVW5qNFV4MnVNLWU?oc=5",
+    "https://news.google.com/rss/articles/CBMivwFBVV95cUxQV2FnaTNKN1BNaERTZlZSaHVjcVJxdDVCcHBTaGtCb21sbEg3MXg4TVVlMV9WYmNRRTlDYUhld0dGWlp1czNVeDg5N3V0d1VxUHp3alV2V21pbjNqVkRyQW5KWXAxTXpYSVNzWHBtSm1kTTNGYjlMdDhzLUhIek5qY0FjZlBvLTRTTXY5QVpWVGFpaktsQnpEXzlBWDdXQjFKVjVSM1FTa0Q3dEQtbUJTMUFKV3BpM09zTU9aTWhWWdIBxAFBVV95cUxNTEV1bF9QUGxPTVV2U3NnV0ZNcTcwVVZ5S1A4RzZzdXhHN00yNE1oUnNqNUk3b1JmeDA3R0tySUVKYm8zYlJuZE1mcFp0S3dzWnlCU0hSVWpQLW1KOEE1MFhwd3Ezb090Y09La2xSd1hwQ283VDk3ZnZLSjRpRy0yVzBUSm40MFBnVld0ZHU4OTZ2MDhBQkRYcVdVcFFQVzU0WjNPajRWVUJCSlpwOGlFQjRycHNfcmFsbGdHNldjdHNRX2NK?oc=5",
+    "https://iol.co.za/news/world/2026-12-26-new-zealand-wildfire-destroys-19-homes-as-hundreds-flee-on-christmas-day/",
+    "https://www.aljazeera.com/news/2026/12/26/new-zealand-wildfire-destroys-16-homes-forces-hundreds-to-evacuate?traffic_source=rss"
+   ],
+   "gate_note": "entity_outliers did not flag members sharing only a place name; the clustering and outlier fix is open (docs/OPEN-ITEMS.md)"
   }
  ]
 }
