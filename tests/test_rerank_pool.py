@@ -197,6 +197,50 @@ main_src = (ROOT / "pipeline" / "main.py").read_text(encoding="utf-8")
 check("main.py's 8c calls the default (pool-only) re-rank",
       "rerank_all_clusters(sources, run_id=run_id)" in main_src)
 
+# --- 3. The headline the re-rank categorizes reaches the soft-news gate ---------
+# 2026-12-27: a Boxing Day Test card scored no sports keyword ("wicket", "81-3",
+# "day two" were unknown), came out "general", escaped the ranker's 0.78x
+# soft-news demotion and printed at #19. The re-rank categorizes by headline,
+# so the headline alone must land a cricket card on a soft-news desk, and a
+# headline about another kind of test must not. Synthetic one-line headlines.
+from categorizer.auto_categorize import categorize_article, map_to_desk  # noqa: E402
+from ranker.importance_ranker import _SOFT_NEWS_CATEGORIES  # noqa: E402
+
+
+def _desk(title: str) -> str:
+    return map_to_desk(categorize_article({"title": title, "summary": "", "full_text": ""})[0])
+
+
+CRICKET = [
+    "New Zealand on top on day two as Australia's batting falters in Melbourne",
+    "Australia slump to 81-3 as rain hits third New Zealand Test",
+    "Australia 195-7 at lunch on day two of the third Test",
+    "Openers reach 28-0 at tea in the Boxing Day Test",
+    "Late wickets give Australia hope against New Zealand",
+    "Seamer takes 100th Test wicket for New Zealand",
+    "India seal ODI series with nine-wicket win",
+    "Franchise names new captain for IPL season",
+    "Australia's bowlers fight back in Test against New Zealand",
+]
+NOT_SPORT = [
+    "North Korea test-fires missile into the sea",
+    "North Korea conducts third test of ballistic missile",
+    "Athlete fails drug test ahead of trial",
+    "Blood test results delay surgery for 12 patients",
+    "Iran denies nuclear test claims",
+    "Students sit national exam test on day two",
+    "Senate passes bill 52-48 on day two of debate",
+    "Former cricketer's next innings: a seat in parliament",
+    "The new government's first test: a budget vote",
+    "Coalition faces its first test in the Senate this week",
+    "Perché mi odi, chiede il sindaco",
+]
+for t in CRICKET:
+    check(f"cricket headline is soft news: {t!r}", _desk(t) in _SOFT_NEWS_CATEGORIES, _desk(t))
+for t in NOT_SPORT:
+    _c = categorize_article({"title": t, "summary": "", "full_text": ""})[0]
+    check(f"not sports: {t!r}", _c != "sports", _c)
+
 if failures:
     print(f"\nFAIL  {len(failures)} re-rank pool check(s)")
     sys.exit(1)
