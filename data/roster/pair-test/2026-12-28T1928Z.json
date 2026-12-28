@@ -1,0 +1,114 @@
+{
+ "collected_at": "2026-12-28T19:28:39Z",
+ "min_score": 18,
+ "pairs": {
+  "uk-tabloids": {
+   "right": "daily-mail",
+   "left": "the-mirror",
+   "matches": [
+    {
+     "score": 22,
+     "right": {
+      "url": "https://www.dailymail.com/news/article-16397543/donald-trump-press-conference-cuba.html?ns_mchannel=rss&amp;ito=1490&amp;ns_campaign=1490",
+      "title": "Trump threatens Cuba with 'crippling and devastating' attack 'the likes of which they've never contemplated' as Americans in Havana are warned to shelter in place",
+      "published": "Mon, 28 Dec 2026 18:27:12 +0000"
+     },
+     "left": {
+      "url": "https://www.mirror.co.uk/news/world-news/donald-trump-next-targets-iran-38018630",
+      "title": "Donald Trump hints at his next targets despite condemnation of Cuba attack",
+      "published": "Mon, 28 Dec 2026 18:46:05 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 130,
+    "left": 25
+   }
+  },
+  "israel": {
+   "right": "jerusalem-post",
+   "left": "haaretz",
+   "matches": [
+    {
+     "score": 19,
+     "right": {
+      "url": "https://www.jpost.com/israel-news/politics-and-diplomacy/article-919583",
+      "title": "Yair Golan, Yoram Cohen, Hamad Amar resign as MKs, replacements include 24-year-old Shai Fisher",
+      "published": "Mon, 28 Dec 2026 14:11:45 GMT"
+     },
+     "left": {
+      "url": "https://www.haaretz.com/israel-news/israel-crime/2026-12-26/ty-article/.premium/three-arrested-after-threatening-assaulting-eisenkot-coalition-lawmaker/000001a2-b333-de81-a5e2-b33b70050000",
+      "title": "Four arrested in separate incidents targeting Eisenkot coalition MK and minister",
+      "published": "Sat, 26 Dec 2026 20:10:45 +0200"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 26,
+    "left": 100
+   }
+  },
+  "india": {
+   "right": "india-today",
+   "left": "the-hindu",
+   "matches": [],
+   "error": null,
+   "feed_items": {
+    "right": 133,
+    "left": 60
+   }
+  },
+  "turkey": {
+   "right": "daily-sabah",
+   "left": "nordic-monitor",
+   "matches": [
+    {
+     "score": 21,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/turkiye-warns-eu-powers-of-risks-linked-to-made-in-europe-draft",
+      "title": "Türkiye warns EU powers of risks linked to 'Made in Europe' draft",
+      "published": "Wed, 16 Dec 2026 16:01:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/erdogan-ally-mobilizes-militants-across-europe-in-campaigns-aligned-with-russian-and-iranian-interests/",
+      "title": "Erdogan ally mobilizes militants across Europe in campaigns aligned with Russian and Iranian interests",
+      "published": "Sun, 13 Dec 2026 23:09:03 +0000"
+     }
+    },
+    {
+     "score": 20,
+     "right": {
+      "url": "https://www.dailysabah.com/politics/legislation/turkish-parliament-set-for-reopening-with-busy-agenda",
+      "title": "Turkish Parliament set for reopening with busy agenda",
+      "published": "Mon, 28 Sep 2026 13:28:00 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkish-man-linked-to-erdogan-backed-network-sought-in-indian-counterterrorism-probe/",
+      "title": "Turkish man linked to Erdogan-backed network sought in Indian counterterrorism probe",
+      "published": "Sun, 20 Dec 2026 23:05:07 +0000"
+     }
+    },
+    {
+     "score": 18,
+     "right": {
+      "url": "https://www.dailysabah.com/business/economy/erdogan-receives-ford-ceo-as-eu-lawmakers-back-made-in-europe-rules",
+      "title": "Erdoğan receives Ford CEO as EU lawmakers back 'Made in Europe' rules",
+      "published": "Tue, 15 Dec 2026 12:41:57 +0300"
+     },
+     "left": {
+      "url": "https://nordicmonitor.com/2026/12/turkey-loses-ground-in-made-in-europe-talks-as-erdogan-govt-faces-backlash-over-diplomatic-failures/",
+      "title": "Turkey loses ground in Made in Europe talks as Erdogan gov’t faces backlash over diplomatic failures",
+      "published": "Mon, 14 Dec 2026 23:01:36 +0000"
+     }
+    }
+   ],
+   "error": null,
+   "feed_items": {
+    "right": 309,
+    "left": 10
+   }
+  }
+ }
+}
