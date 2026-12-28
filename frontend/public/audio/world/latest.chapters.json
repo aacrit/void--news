@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Sunday 27 December 2026",
+ "title": "On Air \u00b7 Monday 28 December 2026",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 39.659
+   "endTime": 39.259
   },
   {
-   "startTime": 39.659,
-   "title": "Israeli Strike Kills Hezbollah Chief of",
+   "startTime": 39.259,
+   "title": "Sudan Declares Ethiopia Aggressor State After",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "01a76f2b-5833-466e-828e-876910dcf5f1",
-   "endTime": 153.109
+   "cluster_id": "8d8b30b1-337d-4267-bee3-e2794c5dbf8e",
+   "endTime": 158.239
   },
   {
-   "startTime": 153.109,
-   "title": "Russian Drone Breaches Polish Airspace Before",
+   "startTime": 158.239,
+   "title": "Palestinian Death Toll Reaches 75000 Amid",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "c8ada260-460c-4e42-b685-6af05cc547a9",
-   "endTime": 270.159
+   "cluster_id": "afb51806-12d6-4678-a603-01204f6a7a53",
+   "endTime": 289.009
   },
   {
-   "startTime": 270.159,
+   "startTime": 289.009,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 447.009
+   "endTime": 473.539
   },
   {
-   "startTime": 447.009,
+   "startTime": 473.539,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Unchecked disease outbreaks demand operational realism over grand institutional declarations.",
-   "endTime": 613.088
+   "subtitle": "Israeli Prime Minister Gadi Eisenkot Orders Interministerial Task Force After Tel Aviv Protests",
+   "endTime": 704.228
   },
   {
-   "startTime": 613.088,
-   "endTime": 627.289,
+   "startTime": 704.228,
+   "endTime": 718.429,
    "title": "Also from Void",
    "kind": "promo",
    "subtitle": "Weekly",
-   "promo": "weekly-01-verbatim"
+   "promo": "weekly-04-no-host"
   }
  ]
 }
