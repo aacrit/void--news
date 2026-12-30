@@ -1,0 +1,38 @@
+[
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 19,
+  "a": {
+   "title": "Live: Trump says Washington is having 'extremely good talks' with Cuba",
+   "summary": "US President Donald Trump on Tuesday hailed \"extremely good talks\" with Cuba following US airstrikes on the island, and said that Secretary of State Marco Rubio was speaking on an “hourly basis” with Cuban officials. Follow our liveblog for the latest updates.",
+   "link": "https://www.france24.com/en/americas/20261230-live-trump-says-washington-is-having-extremely-good-talks-with-cuba",
+   "published": "Wed, 30 Dec 2026 03:20:20 GMT"
+  },
+  "b": {
+   "title": "Trump habla con los mandatarios del Escudo de las Américas sobre la situación en Cuba",
+   "summary": "El presidente de Estados Unidos, Donald Trump, y su secretario de Estado, Marco Rubio, conversaron con mandatarios de países afiliados al Escudo de las Américas. El encuentro, celebrado apenas un día después del ataque a Cuba, puso de manifiesto el respaldo de algunos de estos líderes latinoamericanos a las acciones de Trump. Durante la reunión, el presidente afirmó que Rubio mantiene conversacion",
+   "link": "https://www.france24.com/es/video/20261230-trump-habla-con-los-mandatarios-del-escudo-de-las-am%C3%A9ricas-sobre-la-situaci%C3%B3n-en-cuba",
+   "published": "Wed, 30 Dec 2026 14:54:11 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 19,
+  "a": {
+   "title": "Hacker copied code for two Gemini AI models, Google says",
+   "summary": "Tech giant Google on Tuesday said that an unidentified hacker accessed and copied the code from two of Google's AI models – Gemini 4 Hydrogen and Carbon – in a cloud-based \"testing environment\". Concerns about AI cybersecurity risks have grown over the past several months in the wake of high-profile security incidents involving models built by OpenAI and Anthropic.",
+   "link": "https://www.france24.com/en/technology/20261230-hacker-copied-code-for-two-gemini-ai-models-google-says",
+   "published": "Wed, 30 Dec 2026 08:16:15 GMT"
+  },
+  "b": {
+   "title": "Un hacker roba el código de dos modelos de inteligencia artificial de Google",
+   "summary": "Google confirmó el 29 de diciembre que un hacker aún no identificado accedió y copió el código de dos de sus modelos de inteligencia artificial, Gemini 4 Hydrogen y Carbon. El ciberataque ocurrió entre el 24 y el 25 de diciembre. La compañía asegura que no hay indicios de que se hayan comprometido datos de usuarios, pero persisten las dudas sobre el alcance del robo.",
+   "link": "https://www.france24.com/es/ciencia-y-tecnolog%C3%ADas/20261230-un-hacker-roba-el-c%C3%B3digo-de-dos-modelos-de-inteligencia-artificial-de-google",
+   "published": "Wed, 30 Dec 2026 12:26:07 GMT"
+  }
+ }
+]
