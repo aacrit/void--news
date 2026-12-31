@@ -1,0 +1,56 @@
+[
+ {
+  "newsroom": "Deutsche Welle",
+  "lang_a": "en",
+  "lang_b": "de",
+  "score": 19,
+  "a": {
+   "title": "9 anticipated cultural highlights of 2027",
+   "summary": "Fans of David Bowie and Beethoven already know that 2027 will be special. Here are some of the noteworthy anniversaries and unusual events for the upcoming year.",
+   "link": "https://www.dw.com/en/9-anticipated-cultural-highlights-of-2027/a-80047910?maca=en-rss-en-all-1573-rdf",
+   "published": ""
+  },
+  "b": {
+   "title": "Beethoven, Bowie, documenta: Neun Kultur-Highlights 2027",
+   "summary": "Fans von David Bowie und Beethoven wissen vermutlich bereits, dass 2027 ein besonderes Jahr werden wird. Doch es gibt noch andere wichtige Jubiläen und Events im kommenden Kulturjahr.",
+   "link": "https://www.dw.com/de/beethoven-bowie-documenta-neun-kultur-highlights-2027/a-80159615?maca=de-rss-de-all-1119-rdf",
+   "published": ""
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "es",
+  "score": 18,
+  "a": {
+   "title": "Cuba vows never to 'kneel' before US in wake of airstrike",
+   "summary": "A defiant Cuban President Miguel Diaz-Canel vowed Wednesday that his country will never \"kneel\" before the US \"empire,\" as Washington pressed for an end to the communist government following an airstrike on Havana. Diaz-Canel denied that Cuba's weapons ever posed a threat to the United States and vowed to defend the legacy of the 1959 communist revolution led by the late Fidel Castro. FRANCE 24's ",
+   "link": "https://www.france24.com/en/video/20261231-cuba-vows-never-to-kneel-before-us-in-wake-of-airstrike",
+   "published": "Thu, 31 Dec 2026 10:25:17 GMT"
+  },
+  "b": {
+   "title": "Tensión entre Cuba y EE. UU.: Díaz-Canel advierte que no se rendirán ante Trump",
+   "summary": "uba permanece en una tensa calma tras el ataque estadounidense contra instalaciones militares en La Habana. El presidente Miguel Díaz-Canel aseguró que los cubanos no se rendirán ante Washington y denunció las secuelas psicológicas entre la población. Mientras Estados Unidos justifica la ofensiva por una supuesta amenaza de drones cubanos, La Habana rechaza las acusaciones. El papa León XIV llama ",
+   "link": "https://www.france24.com/es/video/20261231-tensi%C3%B3n-entre-cuba-y-ee-uu-d%C3%ADaz-canel-advierte-que-no-se-rendir%C3%A1n-ante-trump",
+   "published": "Thu, 31 Dec 2026 01:28:45 GMT"
+  }
+ },
+ {
+  "newsroom": "France 24",
+  "lang_a": "en",
+  "lang_b": "fr",
+  "score": 18,
+  "a": {
+   "title": "Ten events that defined 2026: War in Iran, French student protests and the US midterms 'blunami'",
+   "summary": "From the capture of Venezuela's Nicolas Maduro to the war in Iran and from the French student protests to the \"blunami\" that positioned Democrats to rein in US President Donald Trump, FRANCE 24 looks back at 10 key events that shaped 2026.",
+   "link": "https://www.france24.com/en/americas/20261231-ten-events-that-defined-2026-war-in-iran-french-student-protests-and-the-us-midterms-blunami",
+   "published": "Thu, 31 Dec 2026 09:39:46 GMT"
+  },
+  "b": {
+   "title": "Trump, canicule, Coupe du monde et guerre en Iran : retour sur les temps forts de 2026",
+   "summary": "De la capture de Nicolas Maduro au blocus du détroit d'Ormuz, en passant par le sacre mondial de l'Espagne et la canicule historique en Europe, retour sur 12 événements majeurs qui ont marqué l'année 2026.",
+   "link": "https://www.france24.com/fr/am%C3%A9riques/20261231-trump-canicule-coupe-du-monde-guerre-iran-retour-sur-les-temps-forts-de-2026-retro",
+   "published": "Thu, 31 Dec 2026 09:36:40 GMT"
+  }
+ }
+]
