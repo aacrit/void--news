@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Thursday 31 December 2026",
+ "title": "On Air \u00b7 Friday 01 January 2027",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 43.089
+   "endTime": 29.749
   },
   {
-   "startTime": 43.089,
-   "title": "Tour Bus Crash Kills 23 and",
+   "startTime": 29.749,
+   "title": "Deadly Strikes Across Gaza Strip",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "53080869-1d0c-47d0-b4cd-703e80ef598f",
-   "endTime": 184.079
+   "cluster_id": "2c333b20-c9ad-48d9-86be-21b3b4a9b0a7",
+   "endTime": 124.749
   },
   {
-   "startTime": 184.079,
-   "title": "Donald Trump Weighs New Military Strikes",
+   "startTime": 124.749,
+   "title": "California Court Rejects Mass Clemency",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "52aeee05-671a-4a63-8711-c659b90e413d",
-   "endTime": 257.499
+   "cluster_id": "0a0d0d03-13ac-4bce-944f-682dbfecc425",
+   "endTime": 224.696
   },
   {
-   "startTime": 257.499,
+   "startTime": 224.696,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 440.739
+   "endTime": 412.255
   },
   {
-   "startTime": 440.739,
+   "startTime": 412.255,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Commercial Transit Fleets Cannot Outsource Winter Road Safety to Fate",
-   "endTime": 676.418
+   "subtitle": "Distance kills faster than ice.",
+   "endTime": 574.097
   },
   {
-   "startTime": 676.418,
-   "endTime": 690.618,
+   "startTime": 574.097,
+   "endTime": 588.297,
    "title": "Also from Void",
    "kind": "promo",
-   "subtitle": "History",
-   "promo": "history-01-sides"
+   "subtitle": "Weekly",
+   "promo": "weekly-06-week-in-bias"
   }
  ]
 }
