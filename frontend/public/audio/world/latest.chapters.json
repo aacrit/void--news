@@ -1,50 +1,50 @@
 {
  "version": "1.2.0",
- "title": "On Air \u00b7 Friday 01 January 2027",
+ "title": "On Air \u00b7 Saturday 02 January 2027",
  "author": "Void News",
  "chapters": [
   {
    "startTime": 0.0,
    "title": "Today",
    "kind": "headlines",
-   "endTime": 29.749
+   "endTime": 42.609
   },
   {
-   "startTime": 29.749,
-   "title": "Deadly Strikes Across Gaza Strip",
+   "startTime": 42.609,
+   "title": "Israeli Strikes Across Gaza",
    "kind": "story",
    "rank": 1,
-   "cluster_id": "2c333b20-c9ad-48d9-86be-21b3b4a9b0a7",
-   "endTime": 124.749
+   "cluster_id": "c5c21697-fbf4-4202-ac59-fe3649eacd38",
+   "endTime": 122.569
   },
   {
-   "startTime": 124.749,
-   "title": "California Court Rejects Mass Clemency",
+   "startTime": 122.569,
+   "title": "California Death Row Commutations",
    "kind": "story",
    "rank": 2,
-   "cluster_id": "0a0d0d03-13ac-4bce-944f-682dbfecc425",
-   "endTime": 224.696
+   "cluster_id": "e0cc690b-b435-4da0-b51c-5f7ef211d245",
+   "endTime": 187.509
   },
   {
-   "startTime": 224.696,
+   "startTime": 187.509,
    "title": "The desk",
    "kind": "briefs",
-   "endTime": 412.255
+   "endTime": 348.689
   },
   {
-   "startTime": 412.255,
+   "startTime": 348.689,
    "title": "Void Opinion",
    "kind": "opinion",
-   "subtitle": "Distance kills faster than ice.",
-   "endTime": 574.097
+   "subtitle": "Perpetual military operations in Gaza erode institutional discipline without delivering security",
+   "endTime": 532.638
   },
   {
-   "startTime": 574.097,
-   "endTime": 588.297,
+   "startTime": 532.638,
+   "endTime": 546.839,
    "title": "Also from Void",
    "kind": "promo",
    "subtitle": "Weekly",
-   "promo": "weekly-06-week-in-bias"
+   "promo": "weekly-05-cover"
   }
  ]
 }

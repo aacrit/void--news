@@ -1,0 +1,50 @@
+{
+ "version": "1.2.0",
+ "title": "On Air \u00b7 Saturday 02 January 2027",
+ "author": "Void News",
+ "chapters": [
+  {
+   "startTime": 0.0,
+   "title": "Today",
+   "kind": "headlines",
+   "endTime": 42.609
+  },
+  {
+   "startTime": 42.609,
+   "title": "Israeli Strikes Across Gaza",
+   "kind": "story",
+   "rank": 1,
+   "cluster_id": "c5c21697-fbf4-4202-ac59-fe3649eacd38",
+   "endTime": 122.569
+  },
+  {
+   "startTime": 122.569,
+   "title": "California Death Row Commutations",
+   "kind": "story",
+   "rank": 2,
+   "cluster_id": "e0cc690b-b435-4da0-b51c-5f7ef211d245",
+   "endTime": 187.509
+  },
+  {
+   "startTime": 187.509,
+   "title": "The desk",
+   "kind": "briefs",
+   "endTime": 348.689
+  },
+  {
+   "startTime": 348.689,
+   "title": "Void Opinion",
+   "kind": "opinion",
+   "subtitle": "Perpetual military operations in Gaza erode institutional discipline without delivering security",
+   "endTime": 532.638
+  },
+  {
+   "startTime": 532.638,
+   "endTime": 546.839,
+   "title": "Also from Void",
+   "kind": "promo",
+   "subtitle": "Weekly",
+   "promo": "weekly-05-cover"
+  }
+ ]
+}
